@@ -5,6 +5,28 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## Impedanciometría: el tope de los reflejos y la partida en 80 dB (2026-11-27)
+
+**Pedido.** "Revisa los pasos de impedanciometría que más fallan."
+
+**Revisión** contra las 2.000 series de reflejos de ETMP176 (cada vía y
+frecuencia de cada oído) y la técnica del libro (H7: se parte en 80 dB y se
+sube de 5 en 5; tope 105 dB HL):
+- **Reales:** "se sube de 5 en 5" (111 de 120 atenciones): de 4.233 subidas
+  sin respuesta, 1.066 fueron de 10 dB. Los avisos antes de medir ("se le
+  explica el examen", "oirá sonidos fuertes") tampoco se dan por el chat:
+  faltan de verdad. La prueba de trompa: la de membrana perforada en un oído
+  con timpanograma A.
+- **Del cálculo**, corregido en `ImpedanciometriaTecnica::busqueda`:
+  - Un reflejo que el caso tiene sobre el tope (más de 100 dB) exigía llegar
+    a él; el alumno que sube hasta el tope y para sin respuesta hace lo que se
+    enseña (lo informa ausente). Ahora cuenta como buscado, igual que un
+    reflejo ausente: 83 series.
+  - Subir hasta 80 dB desde más abajo (70 → 80) no es un salto: la búsqueda
+    parte ahí (`INICIO_REFLEJO_DB`). 15 series.
+- `EquiposTecnica::CACHE_VERSION` = 4. "Se encuentra el umbral" pasa de 54 a
+  46 atenciones incompletas (logro 87 % → 91 %).
+
 ## Entrevista: lo que fallaba era el patrón, salvo vértigo y plenitud (2026-11-27)
 
 **Pedido.** "Revisa los pasos de la entrevista que más fallan" (PDF del curso:

@@ -210,6 +210,12 @@ $b = ImpedanciometriaTecnica::busqueda([['dB' => 80], ['dB' => 85]], 85);
 t_eq([$b['pasos'], $b['llego']], [true, true], 'Z: 80 → 85 con umbral 85');
 $b = ImpedanciometriaTecnica::busqueda([['dB' => 80], ['dB' => 90], ['dB' => 95], ['dB' => 100]], null);
 t_eq([$b['pasos'], $b['llego']], [false, true], 'Z: sin reflejo, llegó a 100 pero con un salto de 10');
+$b = ImpedanciometriaTecnica::busqueda([['dB' => 70], ['dB' => 80], ['dB' => 85]], 85);
+t_eq($b['pasos'], true, 'Z: subir de 70 a 80 es llegar a la partida, no un salto');
+$b = ImpedanciometriaTecnica::busqueda([['dB' => 80], ['dB' => 85], ['dB' => 90], ['dB' => 95], ['dB' => 100], ['dB' => 105]], 110);
+t_eq($b['llego'], true, 'Z: reflejo a 110 y paró en el tope sin respuesta: buscado');
+$b = ImpedanciometriaTecnica::busqueda([['dB' => 80], ['dB' => 85], ['dB' => 90]], 110);
+t_eq($b['llego'], false, 'Z: reflejo a 110 y paró en 90: no lo buscó');
 // Instrucciones: antes del 31-10 la app no las tenía
 $viejo = EquiposTecnica::evaluar(eq_logs([[20, 'z_stimulus_click', $click('tymp', 'OD')]], '2026-10-09'), eq_caso())['impedanciometria'];
 t_eq(eq_busca(eq_reglas($viejo), 'explica el examen'), 'no está', 'Z: antes del 31-10 no se exigen las instrucciones');

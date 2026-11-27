@@ -18,9 +18,9 @@ require_once __DIR__ . '/CaseProfile.php';
  *   antes de los reflejos; en el menor de 6 meses, sonda de 1000 Hz.
  * - Timpanograma en cada oído realizable, antes de sus reflejos.
  * - Reflejos en 500, 1000, 2000 y 4000 Hz; contralaterales solo si el otro
- *   oído también se puede medir. Umbral buscado subiendo de 5 en 5 hasta la
- *   respuesta (con el umbral del caso: llegó a 5 dB de él, o subió hasta
- *   100 dB si no hay reflejo).
+ *   oído también se puede medir. Umbral buscado subiendo de 5 en 5 desde
+ *   80 dB hasta la respuesta (con el umbral del caso: llegó a 5 dB de él, o
+ *   subió hasta 100 dB si no hay reflejo o si está sobre ese tope).
  * - Deterioro: en 500 o 1000 Hz, con reflejo presente, 10 dB sobre su
  *   umbral; sin sospecha retrococlear no hacía falta (advertencia).
  * - Función tubaria: la prueba de membrana íntegra o la de perforada según
@@ -36,8 +36,13 @@ final class ImpedanciometriaTecnica
     public const FRECUENCIAS = ['500', '1000', '2000', '4000'];
     /** Fila de cada frecuencia en Reflex ipsi/contra del caso (contra tiene además NBN). */
     private const FILA = ['500' => 0, '1000' => 1, '2000' => 2, '4000' => 3, 'NBN' => 4];
-    /** Sin reflejo en el caso (o sobre el dial): se da por buscado si subió hasta acá. */
+    /**
+     * Sin reflejo en el caso, o con el reflejo más arriba (sobre el tope que
+     * enseña el libro, 105 dB HL): se da por buscado si subió hasta acá.
+     */
     public const AUSENTE_HASTA_DB = 100;
+    /** Donde parte la búsqueda del reflejo (libro, H7): subir hasta acá no es un salto. */
+    public const INICIO_REFLEJO_DB = 80;
     /** Edad (años) bajo la cual va la sonda de 1000 Hz. */
     public const EDAD_SONDA_1000 = 0.5;
 
@@ -376,7 +381,9 @@ final class ImpedanciometriaTecnica
             $antes = $clicks[$i - 1]['dB'];
             $ahora = $clicks[$i]['dB'];
             $respondio = $umbral !== null && $antes >= $umbral;
-            if (!$respondio && $ahora > $antes && $ahora - $antes !== 5) {
+            // Llegar al nivel de partida (80 dB) desde más abajo no es un
+            // salto de la búsqueda: la búsqueda empieza ahí.
+            if (!$respondio && $ahora > $antes && $ahora - $antes !== 5 && $ahora > self::INICIO_REFLEJO_DB) {
                 $pasos = false;
             }
         }
@@ -387,6 +394,11 @@ final class ImpedanciometriaTecnica
         } else {
             $sobre = array_filter($niveles, static function ($d) use ($umbral) { return $d >= $umbral; });
             $llego = $sobre !== [] && min($sobre) <= $umbral + 5;
+            // Reflejo sobre el tope: parar en el tope sin respuesta es lo que
+            // se enseña (se informa ausente), como si no hubiera reflejo.
+            if (!$llego && $sobre === [] && $umbral > self::AUSENTE_HASTA_DB && max($niveles) >= self::AUSENTE_HASTA_DB) {
+                $llego = true;
+            }
             $porque = $sobre === [] ? 'no llegó a la respuesta' : 'la primera respuesta quedó lejos del umbral';
         }
         return ['pasos' => $pasos, 'llego' => $llego, 'porque' => $porque];

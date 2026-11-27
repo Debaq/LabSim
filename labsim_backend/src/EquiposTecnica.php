@@ -86,8 +86,10 @@ final class EquiposTecnica
      * 3: entrevista: lado, ruido, antecedentes otológicos y motivo contado
      *    reconocen más frases del chat real; "oliva", "audífonos" y
      *    "sonidos fuertes" ya no descartan preguntas (2026-11-27).
+     * 4: reflejos: subir hasta 80 dB no es salto; un reflejo sobre el tope
+     *    (100 dB) se da por buscado si llegó al tope (2026-11-27).
      */
-    public const CACHE_VERSION = 3;
+    public const CACHE_VERSION = 4;
 
     /** Los equipos de una atención, leyendo de la base lo que hace falta. */
     public static function paraAtencion(int $appointmentId, int $studentId): array
