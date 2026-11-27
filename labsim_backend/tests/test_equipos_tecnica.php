@@ -396,3 +396,13 @@ $acuRet = eq_logs([
 ]);
 t_eq(eq_busca(eq_reglas(EquiposTecnica::evaluar($acuRet, eq_caso())['acumetria']), 'En el Rinne se pregunta'), true,
     'Diapasones: se pone, se saca y se pregunta (como en la consulta)');
+
+// Ficha: con la app de antes solo llega ficha_ver y el "se cerró" (como en
+// prod el 27-11): el tiempo a la vista se cuenta desde ficha_ver.
+$fichaVieja = eq_logs([
+    [0, 'ficha_ver', ['abrir' => true]],
+    [43, 'ficha_visible', ['visible' => false]],
+    [44, 'atencion_inicio', ['trae' => [], 'registra' => ['ficha'], 'ficha_abierta' => false]],
+]);
+$r = FichaTecnica::evaluar($fichaVieja, eq_caso());
+t_eq([$r['reglas'][0]['cumple'], $r['reglas'][0]['detalle_docente']], [true, 'Ficha a la vista: 43 s.'], 'Ficha: el tiempo a la vista desde ficha_ver');

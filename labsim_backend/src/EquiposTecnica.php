@@ -109,8 +109,9 @@ final class EquiposTecnica
      *    la sección 'abr' pasa a 'peatc' (2026-11-27).
      * 8: explicar el examen también por el chat; en los diapasones la
      *    pregunta cuenta con el diapasón recién retirado (2026-11-27).
+     * 9: ficha: el tiempo a la vista se cuenta desde ficha_ver (2026-11-27).
      */
-    public const CACHE_VERSION = 8;
+    public const CACHE_VERSION = 9;
 
     /** Los equipos de una atención, leyendo de la base lo que hace falta. */
     public static function paraAtencion(int $appointmentId, int $studentId): array

@@ -9,12 +9,21 @@ pytest pasaba todos los tests y terminaba con violación de segmento.
 Cerrar o borrar las ventanas entre tests no sirve: cambia lo que prueban
 (test_abr_montaje falla) y el borrado final igual se cae con pyqtgraph.
 Los tests que se corren como script (`python tests/test_x.py`) no pasan
-por acá.
+por acá: para no tocar los datos del equipo, correrlos con
+`LABSIM_DATA_DIR=$(mktemp -d)` o con pytest.
 """
 import os
 import sys
+import tempfile
 
 import pytest
+
+# Los datos del equipo (la cola del registro, los respaldos de informes, las
+# acciones pendientes) de los tests van a una carpeta temporal: sin esto la
+# cola del registro era la del repo, la de la app de desarrollo, y lo que
+# dejaban los tests lo subía a prod la siguiente sesión (2026-11-27). Va
+# antes de que cualquier test importe la app.
+os.environ.setdefault("LABSIM_DATA_DIR", tempfile.mkdtemp(prefix="labsim-tests-"))
 
 _estado = 0
 

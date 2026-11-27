@@ -72,12 +72,21 @@ final class FichaTecnica
         return ['hecha' => true, 'reglas' => $reglas, 'oidos' => [], 'observaciones' => [], 'revisada' => $antes || $vistas !== []];
     }
 
-    /** Segundos con la ficha abierta (de ficha_visible), en palabras. */
+    /**
+     * Segundos con la ficha abierta (de ficha_visible), en palabras. Las
+     * apps de antes del 2026-11-27 no mandaban el "se mostró" (la agenda la
+     * mostraba antes de anotar de qué paciente era): ahí la cuenta parte en
+     * ficha_ver, que sí llega.
+     */
     private static function tiempoVisible(array $logs, float $t0): string
     {
         $total = 0.0;
         $desde = null;
         foreach ($logs as $l) {
+            if ($l['action'] === 'ficha_ver') {
+                $desde = $desde ?? EquiposTecnica::t($l);
+                continue;
+            }
             if ($l['action'] !== 'ficha_visible') {
                 continue;
             }

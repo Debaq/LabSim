@@ -5,6 +5,37 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## Prueba de punta a punta de la ficha, sin esperar a marzo (2026-11-27)
+
+**Pedido.** "No puede quedar para marzo, debemos buscar una forma de
+comprobar que funciona."
+
+**Hecho.** `tests/test_e2e_ficha.py`: la MainWindow, la agenda y la ficha
+reales, con un servidor falso (un estado con una cita y el caso 165, que
+trae dos exámenes, en `tests/fixtures/caso_con_previos.json`). Un alumno
+elige al paciente, abre la ficha, la mira, abre uno de los dos exámenes,
+atiende y cierra. Lo que la app deja en su cola de registro (lo que subiría
+al servidor) pasa tal cual por `FichaTecnica` (PHP).
+
+**Lo que encontró.**
+- **El "se mostró" de la ficha nunca llegaba.** La agenda mostraba la ficha
+  antes de anotar de qué paciente era (`_ficha_ids`), y `ficha_visible`
+  (true) salía sin ids y se perdía: en prod solo había `visible: false`, así
+  que el docente veía siempre "sin registro de cuánto rato". Arreglado en
+  `Agenda._mostrar_ficha`; la prueba falla sin el arreglo y pasa con él. En
+  el backend, para las apps que ya están en los laboratorios, el tiempo se
+  cuenta desde `ficha_ver` (con los 4 registros de prod: 43 s y 3 s).
+- **Los tests escribían en la cola del registro de la app de desarrollo**
+  (`resources/local_cache/logs.db`), sin usuario, y la siguiente sesión los
+  habría subido a prod con la cuenta de quien la abriera. Había 8 filas de
+  tests anteriores y 19 de esta prueba: se borraron (en prod no había
+  llegado ninguna). Ahora `get_log_queue` usa `LABSIM_DATA_DIR` si está
+  definida y `tests/conftest.py` la define para pytest. En los laboratorios
+  no cambia nada: no la definen, y el actualizador conserva
+  `resources/local_cache`.
+
+`EquiposTecnica::CACHE_VERSION` = 9.
+
 ## Revisión de lo que se guarda: otoscopía, diapasones, audiometría (2026-11-27)
 
 **Pedido.** "Dale con 1, revisa bien a fondo qué se guarda" (fase 1 del

@@ -132,8 +132,18 @@ def get_log_queue() -> "LocalLogQueue":
     circular contra main.py -- apunta al mismo sqlite que main.py."""
     global _SHARED_QUEUE
     if _SHARED_QUEUE is None:
-        src_dir = Path(__file__).resolve().parents[2]
-        _SHARED_QUEUE = LocalLogQueue(src_dir / 'resources' / 'local_cache' / 'logs.db')
+        # Con LABSIM_DATA_DIR (los tests, la verificación del bundle) la cola
+        # va ahí: si no, los tests escribían en la cola del repo, la de la
+        # app de desarrollo, y lo subía a prod la siguiente sesión con la
+        # cuenta de quien la abriera (2026-11-27). Sin la variable (los
+        # equipos del laboratorio) sigue en resources/local_cache, que el
+        # actualizador conserva.
+        propia = os.environ.get("LABSIM_DATA_DIR", "").strip()
+        if propia:
+            ruta = Path(propia) / 'logs.db'
+        else:
+            ruta = Path(__file__).resolve().parents[2] / 'resources' / 'local_cache' / 'logs.db'
+        _SHARED_QUEUE = LocalLogQueue(ruta)
     return _SHARED_QUEUE
 
 

@@ -1,0 +1,893 @@
+{
+ "gender": 1,
+ "id": 165,
+ "Aerea": [
+  [
+   5,
+   15
+  ],
+  [
+   5,
+   15
+  ],
+  [
+   5,
+   20
+  ],
+  [
+   5,
+   25
+  ],
+  [
+   5,
+   35
+  ],
+  [
+   5,
+   45
+  ],
+  [
+   10,
+   55
+  ],
+  [
+   10,
+   60
+  ],
+  [
+   15,
+   70
+  ]
+ ],
+ "Osea": [
+  [
+   5,
+   15
+  ],
+  [
+   5,
+   15
+  ],
+  [
+   5,
+   20
+  ],
+  [
+   5,
+   25
+  ],
+  [
+   5,
+   35
+  ],
+  [
+   5,
+   45
+  ],
+  [
+   10,
+   55
+  ],
+  [
+   10,
+   60
+  ],
+  [
+   15,
+   70
+  ]
+ ],
+ "LDL": [
+  [
+   115,
+   115
+  ],
+  [
+   115,
+   115
+  ],
+  [
+   115,
+   115
+  ],
+  [
+   115,
+   115
+  ],
+  [
+   115,
+   115
+  ],
+  [
+   115,
+   120
+  ],
+  [
+   115,
+   120
+  ],
+  [
+   115,
+   120
+  ],
+  [
+   115,
+   120
+  ]
+ ],
+ "Aerea_mkg": [
+  [
+   5,
+   15
+  ],
+  [
+   5,
+   15
+  ],
+  [
+   5,
+   20
+  ],
+  [
+   5,
+   25
+  ],
+  [
+   5,
+   35
+  ],
+  [
+   5,
+   45
+  ],
+  [
+   10,
+   55
+  ],
+  [
+   10,
+   60
+  ],
+  [
+   15,
+   70
+  ]
+ ],
+ "Osea_mkg": [
+  [
+   5,
+   15
+  ],
+  [
+   5,
+   15
+  ],
+  [
+   5,
+   20
+  ],
+  [
+   5,
+   25
+  ],
+  [
+   5,
+   35
+  ],
+  [
+   5,
+   45
+  ],
+  [
+   10,
+   55
+  ],
+  [
+   10,
+   60
+  ],
+  [
+   15,
+   70
+  ]
+ ],
+ "Z_OD": "A",
+ "Z_OI": "A",
+ "Z1000_OD": "auto",
+ "Z1000_OI": "auto",
+ "Rinne": {
+  "500": {
+   "od": "positivo",
+   "oi": "positivo"
+  },
+  "1000": {
+   "od": "positivo",
+   "oi": "positivo"
+  }
+ },
+ "Weber": {
+  "500": "od",
+  "1000": "od"
+ },
+ "sector": "Camara_sono",
+ "edad": 52,
+ "edad_horas": null,
+ "nacimiento": [],
+ "volume": [
+  1.73,
+  1.24,
+  "N/D"
+ ],
+ "volume_cae": [
+  "normal",
+  "normal"
+ ],
+ "UMD": [
+  {
+   "int": 35,
+   "percentage": 100
+  },
+  {
+   "int": 55,
+   "percentage": 44
+  }
+ ],
+ "SDT": [
+  0,
+  15
+ ],
+ "SRT": [
+  5,
+  20
+ ],
+ "Fowler": {
+  "enabled": true,
+  "patterns": {
+   "3": "none",
+   "4": "none",
+   "5": "none"
+  },
+  "diplacusia": {
+   "3": false,
+   "4": false,
+   "5": false
+  }
+ },
+ "Stenger": [
+  false,
+  false
+ ],
+ "SISI": [
+  0,
+  10
+ ],
+ "box": "Box_1",
+ "result": 1,
+ "state_login": 1,
+ "recruit": [
+  false,
+  false
+ ],
+ "decay": [
+  false,
+  false
+ ],
+ "Carhart": [
+  [
+   0,
+   30
+  ],
+  [
+   0,
+   30
+  ],
+  [
+   0,
+   30
+  ],
+  [
+   0,
+   30
+  ]
+ ],
+ "Stat": [
+  [
+   0,
+   30
+  ],
+  [
+   0,
+   30
+  ],
+  [
+   0,
+   30
+  ]
+ ],
+ "Rosemberg": [
+  [
+   0,
+   30
+  ],
+  [
+   0,
+   30
+  ],
+  [
+   0,
+   30
+  ],
+  [
+   0,
+   30
+  ]
+ ],
+ "Reflex": {
+  "ipsi": [
+   [
+    90,
+    130
+   ],
+   [
+    85,
+    130
+   ],
+   [
+    90,
+    130
+   ],
+   [
+    90,
+    130
+   ]
+  ],
+  "contra": [
+   [
+    130,
+    95
+   ],
+   [
+    130,
+    90
+   ],
+   [
+    130,
+    95
+   ],
+   [
+    130,
+    95
+   ],
+   [
+    130,
+    95
+   ]
+  ],
+  "tipo": {
+   "od": "normal",
+   "oi": "normal"
+  },
+  "decay": {
+   "od": false,
+   "oi": true
+  }
+ },
+ "ETF": [
+  "Normal",
+  "Normal"
+ ],
+ "Anamnesis": {
+  "antecedentes": {
+   "hipoacusia_familiar": false,
+   "ototoxicos": false,
+   "trauma_acustico": false,
+   "otitis": false,
+   "meningitis": false,
+   "tce": false,
+   "diabetes": false,
+   "hta": true
+  },
+  "medicamentos": "Losartán 50 mg al día por presión alta.",
+  "cirugias": "",
+  "otros": "Tiene 52 años y es secretaria en un juzgado de familia. Hace un año y medio empezó a notar que por el oído izquierdo oía \"como apagado\", sobre todo al contestar el teléfono de la oficina, que siempre se ponía en ese lado; ahora lo usa con el derecho porque por el izquierdo escucha la voz pero no entiende lo que le dicen. En el mismo tiempo apareció un pitido agudo en el oído izquierdo que no se le quita nunca y que nota más de noche. Desde hace unos meses siente una inestabilidad leve, \"como si el piso estuviera blando\", sobre todo al darse vuelta rápido o caminar en la oscuridad; nunca ha tenido vértigo que gire ni vómitos, ni crisis. No ha tenido dolor ni secreción de oídos. Nada parecido en la familia. Le hicieron una audiometría y una impedanciometría hace tres semanas y el otorrino le pidió una resonancia, que está en lista de espera en el hospital; le dijeron que este examen servía para ver si había que adelantarla. Está preocupada porque no entiende por qué le piden tantos exámenes si solo oye un poco menos.",
+  "ia": {
+   "generado": false,
+   "verificado": false,
+   "generado_en": "",
+   "verificado_por": "",
+   "verificado_en": ""
+  }
+ },
+ "PatientBehavior": "Ordenada y precisa; trae sus papeles en una carpeta y cuenta las fechas con exactitud. Algo preocupada por la resonancia pendiente: pregunta si el examen va a mostrar algo grave. Coopera bien y se queda quieta.",
+ "PatientDisposition": 0,
+ "Sala": {
+  "version": 1,
+  "personas": [
+   {
+    "id": "p1",
+    "rol": "paciente",
+    "nombre": "Ximena",
+    "edad": 52,
+    "genero": 1,
+    "es_paciente": true,
+    "informante": true,
+    "interrumpe": 20,
+    "conciencia": 85,
+    "confiabilidad": 92,
+    "version": "",
+    "comportamiento": "Ordenada y precisa; trae sus papeles en una carpeta y cuenta las fechas con exactitud. Algo preocupada por la resonancia pendiente: pregunta si el examen va a mostrar algo grave. Coopera bien y se queda quieta.",
+    "disposicion": 0
+   }
+  ]
+ },
+ "Tinnitus": {
+  "presente": true,
+  "lateralidad": "unilateral",
+  "oido": "oi",
+  "predominio": null,
+  "pulsatil": false,
+  "permanente": true,
+  "ruido": "Pitido",
+  "frecuencia": 4000,
+  "sonoridad_sl": null,
+  "nme_sl": null,
+  "inhibicion": "auto",
+  "inhibicion_mantiene": "auto"
+ },
+ "Otoscopia": {
+  "fases": [
+   {
+    "texto": ""
+   }
+  ]
+ },
+ "Perfil": {
+  "version": 1,
+  "OD": {
+   "cce_pct": 100,
+   "retro": {
+    "i_iii_ms": 0.2,
+    "iii_v_ms": 0.2,
+    "global_delay_ms": 0,
+    "bloqueo": "ninguno",
+    "v_i_factor": 0.45,
+    "microfonica": "normal",
+    "desincronia": "ninguna",
+    "sensibilidad_tasa": "severa"
+   }
+  },
+  "OI": {
+   "cce_pct": 20,
+   "retro": {
+    "i_iii_ms": 0.45,
+    "iii_v_ms": 0.35,
+    "global_delay_ms": 0,
+    "bloqueo": "ninguno",
+    "v_i_factor": 0.4,
+    "microfonica": "normal",
+    "desincronia": "leve",
+    "sensibilidad_tasa": "severa"
+   }
+  },
+  "auto": {
+   "abr": true,
+   "eoas": true,
+   "reflex": true,
+   "recruit": true,
+   "logo": true
+  },
+  "ldl_tolerancia_db": 115
+ },
+ "ABR": {
+  "OD": {
+   "type": "normal",
+   "umbral": 10,
+   "umbral_por_estimulo": {
+    "tone_burst_500Hz": 25,
+    "tone_burst_1000Hz": 20,
+    "tone_burst_2000Hz": 15,
+    "tone_burst_4000Hz": 20,
+    "nb_ce_chirp_ls_500Hz": 20,
+    "nb_ce_chirp_ls_1000Hz": 15,
+    "nb_ce_chirp_ls_2000Hz": 10,
+    "nb_ce_chirp_ls_4000Hz": 15,
+    "click": 10,
+    "ce_chirp": 10,
+    "ce_chirp_ls": 10
+   },
+   "umbral_por_estimulo_oseo": {
+    "tone_burst_500Hz": 40,
+    "tone_burst_1000Hz": 35,
+    "tone_burst_2000Hz": 30,
+    "tone_burst_4000Hz": 35,
+    "nb_ce_chirp_ls_500Hz": 35,
+    "nb_ce_chirp_ls_1000Hz": 30,
+    "nb_ce_chirp_ls_2000Hz": 25,
+    "nb_ce_chirp_ls_4000Hz": 30,
+    "click": 25,
+    "ce_chirp": 25,
+    "ce_chirp_ls": 25
+   },
+   "neural": {
+    "i_iii_ms": 0.2,
+    "iii_v_ms": 0.2,
+    "global_delay_ms": 0,
+    "bloqueo": "ninguno",
+    "v_i_factor": 0.45,
+    "microfonica": "normal",
+    "desincronia": "ninguna",
+    "sensibilidad_tasa": "severa"
+   },
+   "repro": false,
+   "repro_var": 0.2,
+   "inquietud": 0,
+   "pam": 0,
+   "falsa_v": {
+    "amp": 0,
+    "lat": 5.6,
+    "int_min": 0,
+    "int_max": 120,
+    "mitad": "auto"
+   },
+   "ecochg": {
+    "sp_ap": 0.25,
+    "tasa": 1,
+    "rar_cond_ms": 0.1,
+    "mc": "normal"
+   },
+   "average_objetivo": 2000,
+   "desviaciones": {
+    "onda_I": {
+     "lat": 0,
+     "amp": 0
+    },
+    "onda_III": {
+     "lat": 0,
+     "amp": 0
+    },
+    "onda_V": {
+     "lat": 0,
+     "amp": 0
+    }
+   },
+   "nivel_referencia": null,
+   "barridos_criterio": 2000,
+   "respuesta_en_referencia": "presente",
+   "fsp_puntos": {
+    "800": 2.3,
+    "2000": 2.8,
+    "objetivo": 3
+   }
+  },
+  "OI": {
+   "type": "neural",
+   "umbral": 50,
+   "umbral_por_estimulo": {
+    "tone_burst_500Hz": 40,
+    "tone_burst_1000Hz": 40,
+    "tone_burst_2000Hz": 45,
+    "tone_burst_4000Hz": 65,
+    "nb_ce_chirp_ls_500Hz": 35,
+    "nb_ce_chirp_ls_1000Hz": 35,
+    "nb_ce_chirp_ls_2000Hz": 40,
+    "nb_ce_chirp_ls_4000Hz": 60,
+    "click": 50,
+    "ce_chirp": 45,
+    "ce_chirp_ls": 45
+   },
+   "umbral_por_estimulo_oseo": {
+    "tone_burst_500Hz": 55,
+    "tone_burst_1000Hz": 55,
+    "tone_burst_2000Hz": null,
+    "tone_burst_4000Hz": null,
+    "nb_ce_chirp_ls_500Hz": 50,
+    "nb_ce_chirp_ls_1000Hz": 50,
+    "nb_ce_chirp_ls_2000Hz": 55,
+    "nb_ce_chirp_ls_4000Hz": null,
+    "click": null,
+    "ce_chirp": null,
+    "ce_chirp_ls": null
+   },
+   "neural": {
+    "i_iii_ms": 0.45,
+    "iii_v_ms": 0.35,
+    "global_delay_ms": 0,
+    "bloqueo": "ninguno",
+    "v_i_factor": 0.4,
+    "microfonica": "normal",
+    "desincronia": "leve",
+    "sensibilidad_tasa": "severa"
+   },
+   "repro": false,
+   "repro_var": 0.2,
+   "inquietud": 0,
+   "pam": 0,
+   "falsa_v": {
+    "amp": 0,
+    "lat": 5.6,
+    "int_min": 0,
+    "int_max": 120,
+    "mitad": "auto"
+   },
+   "ecochg": {
+    "sp_ap": 0.25,
+    "tasa": 1,
+    "rar_cond_ms": 0.1,
+    "mc": "normal"
+   },
+   "average_objetivo": 2000,
+   "desviaciones": {
+    "onda_I": {
+     "lat": 0,
+     "amp": 0
+    },
+    "onda_III": {
+     "lat": 0,
+     "amp": 0
+    },
+    "onda_V": {
+     "lat": 0,
+     "amp": 0
+    }
+   },
+   "nivel_referencia": null,
+   "barridos_criterio": 2000,
+   "respuesta_en_referencia": "presente",
+   "fsp_puntos": {
+    "800": 2.3,
+    "2000": 2.8,
+    "objetivo": 3
+   }
+  },
+  "autor": {
+   "set": "__default__",
+   "label": "LabSim (default)",
+   "poblacion": "adult_female",
+   "baseline": {
+    "I": {
+     "lat": 1.46,
+     "amp": 0.44
+    },
+    "III": {
+     "lat": 3.65,
+     "amp": 0.47
+    },
+    "V": {
+     "lat": 5.54,
+     "amp": 0.54
+    }
+   }
+  }
+ },
+ "EOAS": {
+  "OD": {
+   "type": "normal",
+   "umbral": 0,
+   "desviaciones": {
+    "500": 0,
+    "1000": 0,
+    "1500": 0,
+    "2000": 0,
+    "3000": 0,
+    "4000": 0,
+    "6000": 0,
+    "8000": 0
+   },
+   "atten_db": 0,
+   "ruido_db": 0,
+   "sello_pct": 85,
+   "variabilidad_db": 2.5,
+   "soae_mode": "auto",
+   "soae_peaks": []
+  },
+  "OI": {
+   "type": "neural",
+   "umbral": 0,
+   "desviaciones": {
+    "500": 0,
+    "1000": 0,
+    "1500": 0,
+    "2000": 0,
+    "3000": 0,
+    "4000": 0,
+    "6000": 0,
+    "8000": 0
+   },
+   "atten_db": 0,
+   "ruido_db": 0,
+   "sello_pct": 85,
+   "variabilidad_db": 2.5,
+   "soae_mode": "auto",
+   "soae_peaks": []
+  }
+ },
+ "VEMP": {
+  "OD": {
+   "type": "normal",
+   "subtipos": {
+    "CVEMP": {
+     "peaks": [
+      "p13",
+      "n23"
+     ],
+     "umbral": 60,
+     "repro": true,
+     "repro_var": 0.2,
+     "average_objetivo": 200,
+     "desviaciones": {
+      "p13": {
+       "lat": 0,
+       "amp": 0
+      },
+      "n23": {
+       "lat": 0,
+       "amp": 0
+      }
+     }
+    },
+    "OVEMP": {
+     "peaks": [
+      "n10",
+      "p16"
+     ],
+     "umbral": 65,
+     "repro": true,
+     "repro_var": 0.2,
+     "average_objetivo": 300,
+     "desviaciones": {
+      "n10": {
+       "lat": 0,
+       "amp": 0
+      },
+      "p16": {
+       "lat": 0,
+       "amp": 0
+      }
+     }
+    },
+    "MVEMP": {
+     "peaks": [
+      "p13",
+      "n23"
+     ],
+     "umbral": 70,
+     "repro": true,
+     "repro_var": 0.2,
+     "average_objetivo": 300,
+     "desviaciones": {
+      "p13": {
+       "lat": 0,
+       "amp": 0
+      },
+      "n23": {
+       "lat": 0,
+       "amp": 0
+      }
+     }
+    }
+   }
+  },
+  "OI": {
+   "type": "neural",
+   "subtipos": {
+    "CVEMP": {
+     "peaks": [
+      "p13",
+      "n23"
+     ],
+     "umbral": 95,
+     "repro": true,
+     "repro_var": 0.2,
+     "average_objetivo": 200,
+     "desviaciones": {
+      "p13": {
+       "lat": 0,
+       "amp": 0
+      },
+      "n23": {
+       "lat": 0,
+       "amp": 0
+      }
+     }
+    },
+    "OVEMP": {
+     "peaks": [
+      "n10",
+      "p16"
+     ],
+     "umbral": 90,
+     "repro": true,
+     "repro_var": 0.2,
+     "average_objetivo": 300,
+     "desviaciones": {
+      "n10": {
+       "lat": 0,
+       "amp": 0
+      },
+      "p16": {
+       "lat": 0,
+       "amp": 0
+      }
+     }
+    },
+    "MVEMP": {
+     "peaks": [
+      "p13",
+      "n23"
+     ],
+     "umbral": 95,
+     "repro": true,
+     "repro_var": 0.2,
+     "average_objetivo": 300,
+     "desviaciones": {
+      "p13": {
+       "lat": 0,
+       "amp": 0
+      },
+      "n23": {
+       "lat": 0,
+       "amp": 0
+      }
+     }
+    }
+   }
+  }
+ },
+ "Central": {
+  "estado": "despierto",
+  "tension_cervical": 0.3,
+  "mlr_hemisferio": "ninguno",
+  "mlr_reduccion": 0,
+  "mlr_pa_retardo_ms": 0,
+  "mlr_oido": "ninguno",
+  "mlr_oido_reduccion": 0,
+  "p1_retardo_ms": 0,
+  "n1p2_reduccion": 0,
+  "p300_retardo_ms": 0,
+  "p300_reduccion": 0,
+  "mmn_reduccion": 0,
+  "conteo_error": 0
+ },
+ "Revision": {
+  "tabs": {
+   "paciente": true,
+   "sala": true,
+   "perfil": true,
+   "audiometria": true,
+   "otoscopia": true,
+   "timpanometria": true,
+   "abr": true,
+   "eoas": true,
+   "vemp": true,
+   "tinnitus": true,
+   "anamnesis": true
+  },
+  "at": "2026-11-12T10:42:42+00:00",
+  "by": "admin"
+ },
+ "tipo": "normal",
+ "examenes_previos": [
+  {
+   "dias": -21,
+   "prueba": "Audiometría",
+   "OD": "Normal",
+   "OI": "Alterado",
+   "conclusion": "OD: audición normal (5 a 15 dB HL), SRT 5 dB HL, discriminación 100 % a 35 dB HL. OI: hipoacusia sensorioneural descendente, leve en medios y moderada en agudos; SRT 20 dB HL, discriminación máxima 44 % a 55 dB HL, cae al subir la intensidad. Weber a OD. Fowler 1-3 kHz: OI sin reclutamiento."
+  },
+  {
+   "dias": -21,
+   "prueba": "Impedanciometría",
+   "OD": "Normal",
+   "OI": "Alterado",
+   "conclusion": "OD: timpanometría tipo A; reflejos con estímulo en OD presentes en rango normal, ipsi y contralateral. OI: timpanometría tipo A; reflejos con estímulo en OI ausentes, ipsi y contralateral."
+  }
+ ],
+ "paciente_snapshot": {
+  "nombre": "Ximena Andrea",
+  "apellido": "Sepúlveda Lagos",
+  "rut": "12614033",
+  "fecha_nac": "13-07-1974",
+  "procedimiento": "Evaluación electrofisiológica"
+ },
+ "historia_clinica": "{{-540}} Consulta en atención primaria por disminución auditiva izquierda progresiva y pitido en el mismo oído. Lavado de oídos sin cambio. Se deriva a otorrino.\n{{-180}} Otorrinolaringólogo: otoscopia normal; refiere además inestabilidad leve no rotatoria. Solicita audiometría e impedanciometría.\n{{-21}} Audiometría e impedanciometría. Trae los informes.\n{{-14}} Otorrinolaringólogo: hipoacusia asimétrica izquierda en estudio. Solicita resonancia magnética de conductos auditivos internos y ángulo pontocerebeloso con gadolinio (en lista de espera) y evaluación electrofisiológica."
+}
