@@ -5,6 +5,27 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## Diapasones: el Rinne va primero (2026-11-27)
+
+**Pedido.** "Revisa la regla del Weber primero": en el PDF del curso, "El
+Weber va primero" fallaba en 34 de 35 atenciones (logro 3 %).
+
+**Diagnóstico.** La regla medía bien (en prod 36 de 38 atenciones parten por
+el Rinne con el diapasón vibrando), pero exigía el orden de la BSA 2022 que
+tomó el libro, no el que se enseña: el protocolo ORL 2019 y, según él, la
+autora del capítulo, hacen el Rinne primero y después el Weber
+(`libro-orl/trabajo/notas/incongruencias_protocolo.md` #8, sin decidir).
+
+**Decisión.** `AcumetriaTecnica` exige "El Rinne va primero y después el
+Weber" (peso 1) y deja de pedir que el Rinne parta por el oído al que fue el
+Weber, que solo tiene sentido con el Weber primero. `EquiposTecnica::
+CACHE_VERSION` = 2 recalcula lo guardado. Bibliografía (T07) dice el orden
+nuevo. Al libro se le dejó el aviso en `pendientes_urgentes.md`; el capítulo
+no se tocó. En el curso: 34 de 35 cumplen; diapasones pasa de 76 % a 85 %.
+
+**Descartado.** Aceptar los dos órdenes como advertencia: la autora del
+capítulo fija uno y es el que se enseña.
+
 ## Panel reordenado: una sola técnica por atención (2026-11-27)
 
 **Pedido.** "Quiero actualizar el backend con esos cambios para facilidad de

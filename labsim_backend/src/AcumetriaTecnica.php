@@ -6,10 +6,14 @@ require_once __DIR__ . '/EquiposTecnica.php';
 
 /**
  * Técnica de la acumetría con diapasones (libro, H2): otoscopía primero,
- * explicar, diapasón de 512 Hz, Weber primero y en la línea media, Rinne
- * oído por oído (aire frente al conducto y hueso en la mastoides con el
- * mismo golpe) partiendo por el oído al que fue el Weber, preguntar lo que
- * corresponde y anotar lo que contestó el paciente.
+ * explicar, diapasón de 512 Hz, Rinne oído por oído (aire frente al
+ * conducto y hueso en la mastoides con el mismo golpe) y después el Weber
+ * en la línea media, preguntar lo que corresponde y anotar lo que contestó
+ * el paciente.
+ *
+ * Orden: el Rinne primero, como lo enseña la autora del capítulo y el
+ * protocolo del laboratorio (2026-11-27). La BSA 2022 hace el Weber primero
+ * y parte el Rinne por el oído al que lateralizó; eso no se exige.
  *
  * Lee ac_golpe, ac_apoyo (zona, oído, Hz, si vibraba), ac_instruccion y
  * ac_pregunta (con la zona y el oído donde estaba el diapasón). La verdad
@@ -91,10 +95,11 @@ final class AcumetriaTecnica
                 'peso' => 1,
             ];
             if ($rinne) {
+                $rinnePrimero = EquiposTecnica::t($rinne[0]) <= EquiposTecnica::t($weber[0]);
                 $reglas[] = [
-                    'texto' => 'El Weber va primero: su resultado dice por dónde empezar el Rinne.',
-                    'cumple' => EquiposTecnica::t($weber[0]) <= EquiposTecnica::t($rinne[0]),
-                    'detalle' => EquiposTecnica::t($weber[0]) <= EquiposTecnica::t($rinne[0]) ? 'Así fue.' : 'Partió por el Rinne.',
+                    'texto' => 'El Rinne va primero y después el Weber.',
+                    'cumple' => $rinnePrimero,
+                    'detalle' => $rinnePrimero ? 'Así fue.' : 'Partió por el Weber.',
                     'peso' => 1,
                 ];
             }
@@ -141,18 +146,6 @@ final class AcumetriaTecnica
                 'cumple' => $preguntoR === count($completos),
                 'logro' => $preguntoR / count($completos),
                 'detalle' => "Preguntó en {$preguntoR} de " . count($completos) . ' oído(s).',
-                'peso' => 1,
-            ];
-        }
-        $lateral = $caso['Weber']['500'] ?? null;
-        $oLat = EquiposTecnica::oido($lateral);
-        if ($weber && $rinne && $oLat !== null) {
-            $primero = EquiposTecnica::oido($rinne[0]['payload']['oido'] ?? null);
-            $reglas[] = [
-                'texto' => 'El Rinne parte por el oído al que fue el Weber.',
-                'cumple' => $primero === $oLat,
-                'detalle' => 'Partió por ' . ($primero === null ? '—' : self::OIDOS[$primero]) . '.',
-                'detalle_docente' => 'El Weber lateraliza a ' . self::OIDOS[$oLat] . '.',
                 'peso' => 1,
             ];
         }

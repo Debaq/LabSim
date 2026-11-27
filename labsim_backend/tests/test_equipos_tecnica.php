@@ -102,7 +102,24 @@ $apoyo = static function (string $zona, ?string $oido, string $hz = '500'): arra
 $preg = static function (string $clave, string $zona, ?string $oido): array {
     return ['clave' => $clave, 'zona' => $zona, 'oido' => $oido, 'retirado' => false];
 };
+// Rinne primero y después el Weber, como lo enseña la autora del capítulo.
 $acu = eq_logs([
+    [0, 'ot_otoscopio', $vista('od', true)],
+    [10, 'ac_instruccion', ['clave' => 'explicar_diapasones', 'zona' => null]],
+    [20, 'ac_golpe', ['hz' => '500']],
+    [21, 'ac_apoyo', $apoyo('pabellon', 'od')],
+    [24, 'ac_apoyo', $apoyo('mastoides', 'od')],
+    [26, 'ac_pregunta', $preg('donde_mas_fuerte', 'mastoides', 'od')],
+    [30, 'ac_golpe', ['hz' => '500']],
+    [31, 'ac_apoyo', $apoyo('pabellon', 'oi')],
+    [34, 'ac_apoyo', $apoyo('mastoides', 'oi')],
+    [36, 'ac_pregunta', $preg('donde_mas_fuerte', 'mastoides', 'oi')],
+    [40, 'ac_golpe', ['hz' => '500']],
+    [41, 'ac_apoyo', $apoyo('linea_media', 'frente')],
+    [43, 'ac_pregunta', $preg('donde_mas_fuerte', 'linea_media', 'frente')],
+]);
+// El mismo examen con el Weber primero (orden de la BSA 2022).
+$acuWeber = eq_logs([
     [0, 'ot_otoscopio', $vista('od', true)],
     [10, 'ac_instruccion', ['clave' => 'explicar_diapasones', 'zona' => null]],
     [12, 'ac_golpe', ['hz' => '500']],
@@ -112,10 +129,6 @@ $acu = eq_logs([
     [21, 'ac_apoyo', $apoyo('pabellon', 'od')],
     [24, 'ac_apoyo', $apoyo('mastoides', 'od')],
     [26, 'ac_pregunta', $preg('donde_mas_fuerte', 'mastoides', 'od')],
-    [30, 'ac_golpe', ['hz' => '500']],
-    [31, 'ac_apoyo', $apoyo('pabellon', 'oi')],
-    [34, 'ac_apoyo', $apoyo('mastoides', 'oi')],
-    [36, 'ac_pregunta', $preg('donde_mas_fuerte', 'mastoides', 'oi')],
 ]);
 $r = EquiposTecnica::evaluar($acu, eq_caso(), ['informe_otoscopia' => ['acumetria' => ['rinne' => ['500' => ['od' => 'positivo', 'oi' => 'positivo']], 'weber' => ['500' => 'centrado']]]]);
 t_eq($r['acumetria']['puntaje']['pct'], 100, 'Diapasones: técnica del libro completa y lo anotado calza');
@@ -132,14 +145,15 @@ $malAcu = eq_logs([
 ]);
 $sec = EquiposTecnica::evaluar($malAcu, eq_caso())['acumetria'];
 $rr = eq_reglas($sec);
-t_eq(eq_busca($rr, 'Weber va primero'), false, 'Diapasones: partió por el Rinne');
+t_eq(eq_busca($rr, 'El Rinne va primero'), true, 'Diapasones: partió por el Rinne, como se enseña');
 t_eq(eq_busca($rr, 'línea media (frente'), false, 'Diapasones: Weber a un lado de la línea media');
 t_eq(eq_busca($rr, 'Rinne en los dos oídos'), false, 'Diapasones: aire y hueso con golpes distintos no es un Rinne');
 t_true(in_array('Usó los diapasones sin otoscopía en esta atención: un tapón o una efusión cambian el resultado.', $sec['observaciones'], true), 'Diapasones: sin otoscopía es advertencia');
 // Rinne por el oído al que fue el Weber
 $lat = eq_caso(['Weber' => ['500' => 'oi']]);
-$rr = eq_reglas(EquiposTecnica::evaluar($acu, $lat)['acumetria']);
-t_eq(eq_busca($rr, 'parte por el oído al que fue el Weber'), false, 'Diapasones: Weber a OI y el Rinne partió por OD');
+$rr = eq_reglas(EquiposTecnica::evaluar($acuWeber, $lat)['acumetria']);
+t_eq(eq_busca($rr, 'El Rinne va primero'), false, 'Diapasones: partió por el Weber');
+t_eq(eq_busca($rr, 'oído al que fue el Weber'), 'no está', 'Diapasones: no se exige partir el Rinne por el oído del Weber');
 
 // ---- impedanciometría ------------------------------------------------------------------
 $click = static function (string $screen, string $side, array $extra = []): array {

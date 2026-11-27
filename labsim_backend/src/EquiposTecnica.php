@@ -81,8 +81,10 @@ final class EquiposTecnica
      * cambian las reglas de cualquiera de los equipos, o se siguen mostrando
      * las evaluaciones viejas de las atenciones cerradas.
      * 1: primera versión guardada (2026-11-27).
+     * 2: el Rinne va primero (como enseña la autora del capítulo) y sale
+     *    "el Rinne parte por el oído del Weber" (2026-11-27).
      */
-    public const CACHE_VERSION = 1;
+    public const CACHE_VERSION = 2;
 
     /** Los equipos de una atención, leyendo de la base lo que hace falta. */
     public static function paraAtencion(int $appointmentId, int $studentId): array
