@@ -5,6 +5,38 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## Entrevista: lo que fallaba era el patrón, salvo vértigo y plenitud (2026-11-27)
+
+**Pedido.** "Revisa los pasos de la entrevista que más fallan" (PDF del curso:
+vértigo 22 %, plenitud 31 %, ruido, dolor, antecedentes, fármacos, familia).
+
+**Revisión** contra los 139 chats cerrados de ETMP176 (las atenciones con
+el tema sin cubrir, mensaje por mensaje):
+- **Reales** (el alumno no lo pregunta ni el paciente lo cuenta): vértigo
+  (108 de 139), plenitud (96), dolor (73), ruido (73), fármacos (64),
+  familia (63), antecedentes otológicos (64). Las coincidencias sueltas eran
+  instrucciones de examen ("cualquier molestia me avisa") o golpes en la
+  cabeza.
+- **Del patrón**, corregido en `EntrevistaTecnica`:
+  - El filtro de instrucciones descartaba la pregunta entera si decía
+    "oliva": un alumno se apellida Oliva y se presenta con su nombre (su
+    "¿cuál es el motivo de su consulta?" no contaba). También descartaba
+    "¿usa audífonos?" y "¿ha estado expuesto a sonidos fuertes?". Ahora esas
+    palabras solo cuentan dentro de la instrucción ("una oliva", "los
+    audífonos", "escuchará sonidos fuertes").
+  - Motivo: el que cuenta el paciente al llegar ("vengo porque...", "me
+    mandaron...") cuenta, como en los demás temas (28 → 0 sin cubrir).
+  - Lado: una pregunta por un oído en particular ("¿del oído izquierdo
+    escucha bien?", "¿es solo en el oído derecho?") (52 → 16).
+  - Antecedentes otológicos: "enfermedad auditiva/previa del oído" (no la
+    de la familia, que es otro tema), "cirujía", "golpe en el oído".
+  - Ruido: "se expone a ruido". Secreción: sangrado y "líquido" mal escrito.
+- `EquiposTecnica::CACHE_VERSION` = 3. Entrevista del curso: 62 % → 65 %.
+
+**Para los docentes** (no es del indicador): vértigo y oído tapado casi no
+se preguntan; son los dos temas que más separan una anamnesis otológica de
+una general.
+
 ## Diapasones: el Rinne va primero (2026-11-27)
 
 **Pedido.** "Revisa la regla del Weber primero": en el PDF del curso, "El

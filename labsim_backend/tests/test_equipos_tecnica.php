@@ -263,6 +263,22 @@ t_eq(EntrevistaTecnica::preguntaAcufeno('ese silbido, es en ambos oidos?'), true
 t_eq(EntrevistaTecnica::preguntaAcufeno('ahora van a sonar unos pitidos, usted no tiene que moverse'), false, 'Entrevista: la instrucción de la audiometría no es una pregunta');
 t_eq(EntrevistaTecnica::preguntaAcufeno('le voy a colocar una gomita en el oido y va a escuchar pititos'), false, 'Entrevista: la instrucción de la Z tampoco');
 t_eq(EntrevistaTecnica::preguntaAcufeno('¿Desde cuándo oye menos?'), false, 'Entrevista: otra pregunta no cuenta');
+// Frases del chat real de ETMP176 que se escapaban (2026-11-27)
+t_eq(EntrevistaTecnica::pregunta('lado', 'entiendo, del oido izquierdo escucha bien?'), true, 'Entrevista: preguntar por un oído en particular es preguntar el lado');
+t_eq(EntrevistaTecnica::pregunta('lado', 'es solo en el oido drecho'), true, 'Entrevista: "solo en el oído" es el lado');
+t_eq(EntrevistaTecnica::pregunta('lado', 'ahora le reviso el oido derecho.'), false, 'Entrevista: anunciar un oído no es preguntar el lado');
+t_eq(EntrevistaTecnica::pregunta('ruido', 'se expone mucho a ruido normalmente?'), true, 'Entrevista: "se expone" a ruido');
+t_eq(EntrevistaTecnica::pregunta('otologicos', 'usted alguna vez ha tenido alguna enfermedad auditiva antes?'), true, 'Entrevista: enfermedad auditiva previa');
+t_eq(EntrevistaTecnica::pregunta('otologicos', 'a tenido golpes o cirujias en el oido?'), true, 'Entrevista: cirujía con j y golpe en el oído');
+t_eq(EntrevistaTecnica::pregunta('otologicos', 'tiene antecedentes familiares de enfermedades auditivas?'), false, 'Entrevista: la enfermedad auditiva de la familia es del tema familia');
+t_eq(EntrevistaTecnica::pregunta('motivo', 'buenas tardes mi nombre es javier oliva, cuenteme cual es su motivo de consulta?'), true, 'Entrevista: un alumno apellidado Oliva no da una instrucción de la Z');
+t_eq(EntrevistaTecnica::pregunta('acufeno', 'ahora le colocare una oliva en su oido y escuchara unos pititos'), false, 'Entrevista: la oliva de la Z sí es instrucción');
+t_eq(EntrevistaTecnica::pregunta('otologicos', 'Usó o usa audífonos?'), true, 'Entrevista: "¿usa audífonos?" es un antecedente, no la instrucción');
+t_eq(EntrevistaTecnica::pregunta('ruido', 'Ha estado expuesto a sonidos fuertes?'), true, 'Entrevista: "sonidos fuertes" en una pregunta es ruido');
+t_eq(EntrevistaTecnica::evaluar([['role' => 'user', 'content' => 'hola buenos dias'],
+    ['role' => 'assistant', 'content' => 'Buenos días. Vengo porque me mandaron a hacerme un examen de oído.']], eq_caso())['temas']['motivo'], true,
+    'Entrevista: el motivo que cuenta el paciente al llegar cuenta');
+t_eq(EntrevistaTecnica::pregunta('otorrea', 'tiene sangrado o liqueido en los oidos?'), true, 'Entrevista: sangrado del oído y líquido mal escrito son secreción');
 $chat = [['role' => 'user', 'content' => 'Buenos días, ¿qué lo trae?'], ['role' => 'assistant', 'content' => 'Oigo menos.'],
     ['role' => 'user', 'content' => '¿Tiene zumbidos?'], ['role' => 'assistant', 'content' => 'Sí, en el derecho.']];
 $acuf = static function (?array $sec): ?array {

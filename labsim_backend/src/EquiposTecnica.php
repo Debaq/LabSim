@@ -83,8 +83,11 @@ final class EquiposTecnica
      * 1: primera versión guardada (2026-11-27).
      * 2: el Rinne va primero (como enseña la autora del capítulo) y sale
      *    "el Rinne parte por el oído del Weber" (2026-11-27).
+     * 3: entrevista: lado, ruido, antecedentes otológicos y motivo contado
+     *    reconocen más frases del chat real; "oliva", "audífonos" y
+     *    "sonidos fuertes" ya no descartan preguntas (2026-11-27).
      */
-    public const CACHE_VERSION = 2;
+    public const CACHE_VERSION = 3;
 
     /** Los equipos de una atención, leyendo de la base lo que hace falta. */
     public static function paraAtencion(int $appointmentId, int $studentId): array

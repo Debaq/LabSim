@@ -13,6 +13,10 @@ require_once __DIR__ . '/CaseBuilder.php';
  * palabras en los mensajes, sin contar la instrucción de un examen ("van a
  * sonar unos pitidos, levante la mano"). Las palabras de cada tema se
  * probaron contra el chat real de ETMP176 y ETMP196 (2.312 mensajes).
+ * Revisadas de nuevo el 2026-11-27 contra los 139 chats cerrados de
+ * ETMP176: vértigo y plenitud fallan porque no se preguntan, no por el
+ * patrón; se agregaron frases reales de lado, ruido, otológicos y el motivo
+ * que cuenta el paciente al llegar ("vengo porque...").
  *
  * El acúfeno pesa el doble: sin esa pregunta no se sabe si corresponde la
  * tinnitumetría (T03). Los demás pesan 1. En el menor de 6 años la lista es
@@ -26,26 +30,26 @@ final class EntrevistaTecnica
     /** Tema => [texto de la regla, patrón]. Orden de la anamnesis del libro. */
     public const TEMAS = [
         'motivo' => ['Motivo de consulta: qué lo trae.',
-            '/por ?qu[eé] (vino|viene|consulta|est[aá] aqu)|qu[eé] (lo|la|te|le) trae|motivo|en qu[eé] (le|lo|la|te) (puedo|podemos) ayudar|c[uú][eé]nteme|qu[eé] (le|te) (pasa|pas[oó]|sucede|ocurre)|raz[oó]n de (su |la )?(visita|consulta)|a qu[eé] (se debe|viene)|para qu[eé] (vino|viene)|qu[eé] (lo|la) hizo venir|cu[aá]l es (su|el) problema/iu'],
+            '/por ?qu[eé] (vino|viene|consulta|est[aá] aqu)|qu[eé] (lo|la|te|le) trae|motivo|en qu[eé] (le|lo|la|te) (puedo|podemos) ayudar|c[uú][eé]nteme|qu[eé] (le|te) (pasa|pas[oó]|sucede|ocurre)|raz[oó]n de (su |la )?(visita|consulta)|a qu[eé] (se debe|viene)|para qu[eé] (vino|viene)|qu[eé] (lo|la) hizo venir|cu[aá]l es (su|el) problema|\bvengo (porque|por|a |para)|\bvine (porque|por|a |para)|me (mandaron|derivaron|enviaron|pidieron)/iu'],
         'evolucion' => ['Desde cuándo y cómo empezó (de golpe, de a poco, fluctuante).',
             '/desde cu[aá]ndo|hace cu[aá]nto|cu[aá]nto tiempo|cu[aá]ndo (empez|comenz|not|part|se dio|le pas|inici)|de golpe|repentin|s[uú]bit|progresiv|de a poco|poco a poco|ha ido (empeorando|aumentando|disminuyendo)|ha empeorado|fue (r[aá]pido|lento)|va y viene|fluct/iu'],
         'lado' => ['Un oído o los dos.',
-            '/(qu[eé]|cu[aá]l|en qu[eé]) o[ií]do|(un|uno de|ambos|los dos|cada) o[ií]dos?|derecho o (el )?izquierdo|izquierdo o (el )?derecho|de qu[eé] lado|en ambos|de los dos lados|un solo lado|ambos lados/iu'],
+            '/(qu[eé]|cu[aá]l|en qu[eé]) o[ií]do|(un|uno de|ambos|los dos|cada) o[ií]dos?|derecho o (el )?izquierdo|izquierdo o (el )?derecho|de qu[eé] lado|en ambos|de los dos lados|un solo lado|ambos lados|o[ií]do (derecho|izquierdo|drecho)[^.!]*\\?|solo (en |por )?(el )?o[ií]do/iu'],
         'acufeno' => ['Acúfeno (pito, zumbido, ruido en el oído).',
             '/tinnit|ac[uú]fen|zumbi|\bpit(o|ido|ito)s?\b|pitodo|silbid|ruidos? (en|dentro de) (el|los|su|tu|sus)? ?o[ií]d|ruido en la cabeza/iu'],
         'vertigo' => ['Vértigo o mareo.',
             '/v[eé]rtig|mare(o|a|ado)|\bgira|da vueltas|equilibrio|inestab|se (cae|ha ca[ií]do)/iu'],
         'otalgia' => ['Dolor de oído.', '/dolor|duel[ea]|otalgia/iu'],
-        'otorrea' => ['Secreción por el oído.', '/secreci|supur|\bpus\b|l[ií]quido|otorrea|le sale (algo|agua)|humed|flu[ij]/iu'],
+        'otorrea' => ['Secreción por el oído.', '/secreci|supur|\bpus\b|\bl[ií]qu|sangr|otorrea|otorragia|le sale (algo|agua)|humed|flu[ij]/iu'],
         'plenitud' => ['Oído tapado o plenitud.', '/tapad|taponad|plenitud|presi[oó]n (en|dentro)|lleno|sensaci[oó]n de (oc|ta)|oclu/iu'],
         'otologicos' => ['Antecedentes otológicos: otitis, perforaciones, cirugías, audífonos, exámenes anteriores.',
-            '/otitis|infecci|perforac|cirug|operad|operaci[oó]n|tubito|tubos? de ventilaci|colleras|aud[ií]fono(s)? (usa|tiene|ha usado|utiliza)|usa(do)? aud[ií]fono|ex[aá]men(es)? (anteriores|previos|antes)|se ha hecho (alg[uú]n|un|otros?|estos) (examen|ex[aá]menes|audiometr|estudio)|audiometr[ií]as? (antes|anteriores|previa)|le han hecho|ha (consultado|ido) (antes |al |a otro|con)/iu'],
+            '/otitis|infecci|perforac|cirug|ciruj|operad|^(?![\s\S]*famili)[\s\S]*enfermedad(es)? (auditiva|previa|del o[ií]do|de los o[ií]dos|en (el|los) o[ií]dos?)|golpes? en (el|los) o[ií]dos?|operaci[oó]n|tubito|tubos? de ventilaci|colleras|aud[ií]fono(s)? (usa|tiene|ha usado|utiliza)|usa(do)? aud[ií]fono|ex[aá]men(es)? (anteriores|previos|antes)|se ha hecho (alg[uú]n|un|otros?|estos) (examen|ex[aá]menes|audiometr|estudio)|audiometr[ií]as? (antes|anteriores|previa)|le han hecho|ha (consultado|ido) (antes |al |a otro|con)/iu'],
         'morbidos' => ['Antecedentes mórbidos: enfermedades, traumatismos.',
             '/enfermedad|diabet|hipertens|presi[oó]n (alta|arterial)|cr[oó]nic|patolog|m[oó]rbid|antecedentes|problemas? de salud|condici[oó]n|traumatismo|golpe(s)? en la cabeza|meningitis|radioterapia|c[aá]ncer|accidente/iu'],
         'farmacos' => ['Fármacos que usa o usó (ototóxicos).',
             '/medicament|f[aá]rmac|remedio|pastilla|toma (alg|usted)|est[aá] tomando|tomando alg|antibi[oó]tic|ototox|quimio|tratamiento/iu'],
         'ruido' => ['Exposición a ruido (trabajo, recreación).',
-            '/ruido (laboral|en (el|su) trabajo|fuerte|intenso)|ruidos fuertes|trabaj|expuest|exposici|ambiente ruidoso|m[uú]sica|maquinari|disparo|discoteca|conciert|protecci[oó]n auditiva|protector|ocupaci|a qu[eé] se dedica|ruidoso/iu'],
+            '/ruido (laboral|en (el|su) trabajo|fuerte|intenso)|ruidos fuertes|trabaj|expuest|exposici|se expone|exponerse|ambiente ruidoso|m[uú]sica|maquinari|disparo|discoteca|conciert|protecci[oó]n auditiva|protector|ocupaci|a qu[eé] se dedica|ruidoso/iu'],
         'familiares' => ['Hipoacusia en la familia.',
             '/famili|hered|gen[eé]tic|(padres?|mam[aá]|pap[aá]|herman\w*|abuel\w*|t[ií]os?)\b[^?]{0,40}(o[ií]d|audici|sord|escuch|problem|enferm|aud[ií]fon)/iu'],
         'perinatal' => ['Embarazo, parto y tamizaje auditivo neonatal.',
@@ -64,8 +68,14 @@ final class EntrevistaTecnica
     /** Edad (años) bajo la cual va la lista del niño. */
     public const EDAD_NINO = 6;
 
-    /** Lo que delata una instrucción de examen, no una pregunta de la entrevista. */
-    private const INSTRUCCION = '/van a sonar|vas? a escuchar|escuchar[aá] (unos|un|una)|levant(e|a|ar) la mano|levanatar|cuando escuche|cada vez que|le voy a (colocar|poner)|le colocar[eé]|le pondr[eé]|le podr[eé]|sonar[aá]|sonidos? fuertes|aud[ií]fonos|\bfonos\b|oliva|gomita|avise cuando/iu';
+    /**
+     * Lo que delata una instrucción de examen, no una pregunta de la
+     * entrevista. "Oliva", "audífonos" y "sonidos fuertes" solo dentro de la
+     * instrucción: un alumno se apellida Oliva y se presenta con su nombre,
+     * "¿usa audífonos?" es un antecedente y "¿ha estado expuesto a sonidos
+     * fuertes?" es la pregunta por ruido (chat real de ETMP176, 2026-11-27).
+     */
+    private const INSTRUCCION = '/van a sonar|vas? a escuchar|escuchar[aá] (unos|un|una)|levant(e|a|ar) la mano|levanatar|cuando escuche|cada vez que|le voy a (colocar|poner)|le colocar[eé]|le pondr[eé]|le podr[eé]|sonar[aá]|(escuchar[aá]|oir[aá]|sentir[aá]|unos) sonidos? fuertes|(los|unos|estos) aud[ií]fonos|\bfonos\b|(una|la|esta|las|unas) olivas?|gomita|avise cuando/iu';
 
     /**
      * $mensajes: el chat de UNA atención en orden ('role' user | assistant,
