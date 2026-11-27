@@ -4,21 +4,28 @@ declare(strict_types=1);
 
 /**
  * Indicadores de la ficha del alumno (admin/student.php) armados a partir de
- * lo que ya se mide: la técnica de la audiometría por atención
- * (AudiometriaTecnica::evaluar), las duraciones y los informes. Sin base:
+ * lo que ya se mide: la técnica de cada atención (AtencionTecnica, o solo
+ * AudiometriaTecnica::evaluar), las duraciones y los informes. Sin base:
  * recibe los resultados ya calculados, así se puede testear.
  */
 final class AlumnoIndicadores
 {
-    private const SECCIONES = ['orden' => 'Orden', 'pertinencia' => 'Pruebas que correspondían', 'aereos' => 'Aéreos',
-        'oseos' => 'Óseos', 'enmascaramiento' => 'Enmascaramiento', 'tinnitus' => 'Tinnitumetría'];
+    /**
+     * Secciones que se recorren: las de la audiometría y las de los demás
+     * exámenes de la atención (AtencionTecnica las deja en el primer nivel).
+     * Un resultado de solo audiometría no trae las últimas y se salta igual.
+     */
+    private const SECCIONES = ['ficha' => 'Ficha', 'entrevista' => 'Entrevista', 'otoscopia' => 'Otoscopía',
+        'acumetria' => 'Diapasones', 'orden' => 'Orden', 'pertinencia' => 'Pruebas que correspondían', 'aereos' => 'Aéreos',
+        'oseos' => 'Óseos', 'enmascaramiento' => 'Enmascaramiento', 'tinnitus' => 'Tinnitumetría',
+        'impedanciometria' => 'Impedanciometría'];
 
     /**
      * Pasos de la técnica que el alumno no cumplió, sumados entre atenciones:
      * "Se parte por el oído mejor" falló en 3 de 4. Una regla cuenta una vez
      * por atención aunque se repita por oído (falló si falló en alguno).
      *
-     * @param array<int,array> $tecnicas resultados de AudiometriaTecnica::evaluar
+     * @param array<int,array> $tecnicas resultados de AtencionTecnica::combinar (o AudiometriaTecnica::evaluar)
      * @return array<int,array{seccion:string, texto:string, fallos:int, evaluadas:int}>
      *         los que fallaron al menos una vez, el que más falla primero
      */

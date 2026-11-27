@@ -76,86 +76,242 @@ final class EquiposTecnica
         return $out;
     }
 
+    /**
+     * Versión del cálculo guardado en equipos_tecnica_cache: subirla cuando
+     * cambian las reglas de cualquiera de los equipos, o se siguen mostrando
+     * las evaluaciones viejas de las atenciones cerradas.
+     * 1: primera versión guardada (2026-11-27).
+     */
+    public const CACHE_VERSION = 1;
+
     /** Los equipos de una atención, leyendo de la base lo que hace falta. */
     public static function paraAtencion(int $appointmentId, int $studentId): array
     {
+        return self::deAtenciones($studentId, [$appointmentId])[$appointmentId] ?? self::vacio();
+    }
+
+    /** Ningún equipo evaluado. */
+    public static function vacio(): array
+    {
+        return array_fill_keys(array_keys(self::EQUIPOS), null);
+    }
+
+    /**
+     * Los equipos de varias atenciones de un alumno: [appointment_id =>
+     * resultado de evaluar()]. Como AudiometriaTecnica::deAtenciones: las
+     * cerradas se guardan en equipos_tecnica_cache con una clave que resume
+     * lo que mueve el resultado (CACHE_VERSION, la ficha, la atención, el
+     * informe de otoscopía y la anamnesis del curso); lo que falta se calcula
+     * leyendo los registros del alumno UNA vez. Sin la tabla se calcula igual.
+     *
+     * @param array<int,int> $appointmentIds
+     * @return array<int,array>
+     */
+    public static function deAtenciones(int $studentId, array $appointmentIds): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $appointmentIds)));
+        if (!$ids) {
+            return [];
+        }
         $pdo = Db::get();
+        $ph = implode(',', array_fill(0, count($ids), '?'));
         $stmt = $pdo->prepare(
-            "SELECT a.case_id, a.course_id, c.data, att.id AS attendance_id FROM appointments a
+            "SELECT a.id, a.case_id, a.course_id, c.data, c.updated_at AS caso_at,
+                    att.id AS attendance_id, att.estado, att.updated_at AS att_at
+               FROM appointments a
                LEFT JOIN cases c ON c.id = a.case_id
                LEFT JOIN attendances att ON att.appointment_id = a.id AND att.student_id = ?
-              WHERE a.id = ?"
+              WHERE a.id IN ({$ph})"
         );
-        $stmt->execute([$studentId, $appointmentId]);
-        $cita = $stmt->fetch();
+        $stmt->execute(array_merge([$studentId], $ids));
+        $filas = $stmt->fetchAll();
         $stmt->closeCursor();
-        $caso = $cita && $cita['data'] ? json_decode((string) $cita['data'], true) : null;
-        if (!is_array($caso)) {
-            return ['ficha' => null, 'entrevista' => null, 'otoscopia' => null, 'acumetria' => null, 'impedanciometria' => null];
+
+        $informes = self::informes(array_values(array_filter(array_map(static function ($f) {
+            return $f['attendance_id'] !== null ? (int) $f['attendance_id'] : null;
+        }, $filas))));
+        $completa = [];
+        $citas = [];
+        foreach ($filas as $f) {
+            $caso = $f['data'] ? json_decode((string) $f['data'], true) : null;
+            $curso = $f['course_id'] !== null ? (int) $f['course_id'] : null;
+            if (!array_key_exists((string) $curso, $completa)) {
+                $completa[(string) $curso] = self::anamnesisCompleta($curso);
+            }
+            $inf = $f['attendance_id'] !== null ? ($informes[(int) $f['attendance_id']] ?? null) : null;
+            $citas[(int) $f['id']] = [
+                'caso' => is_array($caso) ? $caso : null,
+                'case_id' => (string) $f['case_id'],
+                'completa' => $completa[(string) $curso],
+                'informe' => $inf['data'] ?? null,
+                'cerrada' => $f['estado'] === 'atendido',
+                'clave' => sha1(json_encode([self::CACHE_VERSION, $f['caso_at'], $f['att_at'], $inf['updated_at'] ?? null, $completa[(string) $curso]])),
+            ];
         }
 
-        $stmt = $pdo->prepare(
+        $out = [];
+        $guardadas = self::leerCache($studentId, array_keys($citas));
+        $faltan = [];
+        foreach ($citas as $ap => $c) {
+            if ($c['caso'] === null) {
+                $out[$ap] = self::vacio();
+            } elseif ($c['cerrada'] && isset($guardadas[$ap]) && $guardadas[$ap]['clave'] === $c['clave']) {
+                $out[$ap] = $guardadas[$ap]['resultado'];
+            } else {
+                $faltan[] = $ap;
+            }
+        }
+        if (!$faltan) {
+            return $out;
+        }
+
+        $logs = self::logsPorCita($studentId, $faltan);
+        $chats = self::chats($studentId, $faltan);
+        $tiposPorCaso = [];
+        foreach ($faltan as $ap) {
+            $c = $citas[$ap];
+            if (!isset($tiposPorCaso[$c['case_id']])) {
+                $tiposPorCaso[$c['case_id']] = self::tiposOtoscopia($c['case_id']);
+            }
+            $res = self::evaluar($logs[$ap] ?? [], $c['caso'], [
+                'informe_otoscopia' => $c['informe'], 'tipos_otoscopia' => $tiposPorCaso[$c['case_id']],
+                'chat' => $chats[$ap] ?? [], 'anamnesis_completa' => $c['completa'],
+            ]);
+            $out[$ap] = $res;
+            if ($c['cerrada']) {
+                self::guardarCache($ap, $studentId, $c['clave'], $res);
+            }
+        }
+        return $out;
+    }
+
+    /** Filas de los equipos del alumno repartidas por cita (solo las pedidas). */
+    private static function logsPorCita(int $studentId, array $citas): array
+    {
+        $quiero = array_flip($citas);
+        $stmt = Db::get()->prepare(
             "SELECT client_ts, action, payload FROM action_logs WHERE user_id = ?
                 AND (action LIKE 'z\\_%' ESCAPE '\\' OR action LIKE 'ot\\_%' ESCAPE '\\' OR action LIKE 'ac\\_%' ESCAPE '\\'
                      OR action LIKE 'ficha\\_%' ESCAPE '\\' OR action = 'atencion_inicio')
               ORDER BY id"
         );
         $stmt->execute([$studentId]);
-        $logs = [];
+        $out = [];
         while (($l = $stmt->fetch()) !== false) {
-            if (!preg_match('/"appointment_id":"?(\d+)/', (string) $l['payload'], $m) || (int) $m[1] !== $appointmentId) {
+            if (!preg_match('/"appointment_id":"?(\d+)/', (string) $l['payload'], $m) || !isset($quiero[(int) $m[1]])) {
                 continue;
             }
             $p = json_decode((string) $l['payload'], true);
             if (is_array($p)) {
-                $logs[] = ['client_ts' => $l['client_ts'], 'action' => $l['action'], 'payload' => $p];
+                $out[(int) $m[1]][] = ['client_ts' => $l['client_ts'], 'action' => $l['action'], 'payload' => $p];
             }
         }
-        $stmt->closeCursor();
+        $stmt->closeCursor();   // antes de guardar (ver Db::get)
+        return $out;
+    }
 
-        $informe = null;
-        if ($cita['attendance_id'] !== null) {
-            try {
-                $stmt = $pdo->prepare("SELECT data FROM reports WHERE attendance_id = ? AND tipo = 'OTOSCOPIA'");
-                $stmt->execute([(int) $cita['attendance_id']]);
-                $d = $stmt->fetchColumn();
-                $stmt->closeCursor();
-                $informe = $d ? json_decode((string) $d, true) : null;
-            } catch (PDOException $e) {
-                $informe = null;
-            }
+    /** Informe OTOSCOPIA de cada atención: [attendance_id => ['data' => array, 'updated_at' => string]]. */
+    private static function informes(array $attendanceIds): array
+    {
+        if (!$attendanceIds) {
+            return [];
         }
+        try {
+            $ph = implode(',', array_fill(0, count($attendanceIds), '?'));
+            $stmt = Db::get()->prepare("SELECT attendance_id, data, updated_at FROM reports WHERE tipo = 'OTOSCOPIA' AND attendance_id IN ({$ph})");
+            $stmt->execute($attendanceIds);
+            $out = [];
+            foreach ($stmt->fetchAll() as $r) {
+                $d = json_decode((string) $r['data'], true);
+                $out[(int) $r['attendance_id']] = ['data' => is_array($d) ? $d : null, 'updated_at' => (string) $r['updated_at']];
+            }
+            return $out;
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
+    /** ['od' => tipo de la biblioteca de otoscopías o nada, 'oi' => ...] del caso. */
+    private static function tiposOtoscopia(string $caseId): array
+    {
         $tipos = [];
         try {
-            $stmt = $pdo->prepare(
+            $stmt = Db::get()->prepare(
                 "SELECT u.side, b.tipo FROM otoscopia_biblioteca_uso u JOIN otoscopia_biblioteca b ON b.id = u.biblioteca_id
                   WHERE u.case_id = ? ORDER BY u.fase"
             );
-            $stmt->execute([(string) $cita['case_id']]);
+            $stmt->execute([$caseId]);
             foreach ($stmt->fetchAll() as $f) {
                 $tipos[strtolower((string) $f['side'])] = $tipos[strtolower((string) $f['side'])] ?? $f['tipo'];
             }
         } catch (PDOException $e) {
             $tipos = [];
         }
-        $chat = [];
+        return $tipos;
+    }
+
+    /** Mensajes del chat con el paciente de cada cita: [appointment_id => [[role, content], ...]]. */
+    private static function chats(int $studentId, array $citas): array
+    {
         try {
-            $stmt = $pdo->prepare('SELECT role, content FROM llm_chat_logs WHERE appointment_id = ? AND student_id = ? ORDER BY id');
-            $stmt->execute([$appointmentId, $studentId]);
-            $chat = $stmt->fetchAll();
-            $stmt->closeCursor();
+            $ph = implode(',', array_fill(0, count($citas), '?'));
+            $stmt = Db::get()->prepare("SELECT appointment_id, role, content FROM llm_chat_logs WHERE student_id = ? AND appointment_id IN ({$ph}) ORDER BY id");
+            $stmt->execute(array_merge([$studentId], $citas));
+            $out = [];
+            foreach ($stmt->fetchAll() as $m) {
+                $out[(int) $m['appointment_id']][] = ['role' => $m['role'], 'content' => $m['content']];
+            }
+            return $out;
         } catch (PDOException $e) {
-            $chat = [];
+            return [];
         }
-        $completa = true;
+    }
+
+    /** ¿El curso exige la anamnesis completa? (entrevista.anamnesis, por defecto sí). */
+    private static function anamnesisCompleta(?int $courseId): bool
+    {
         try {
-            $cfg = AppConfig::getEffective('entrevista.anamnesis', $cita['course_id'] !== null ? (int) $cita['course_id'] : null);
-            $completa = (float) ($cfg['anamnesis']['general']['completa'] ?? 1) >= 1;
+            $cfg = AppConfig::getEffective('entrevista.anamnesis', $courseId);
+            return (float) ($cfg['anamnesis']['general']['completa'] ?? 1) >= 1;
         } catch (Throwable $e) {
-            $completa = true;
+            return true;
         }
-        return self::evaluar($logs, $caso, ['informe_otoscopia' => is_array($informe) ? $informe : null, 'tipos_otoscopia' => $tipos,
-            'chat' => $chat, 'anamnesis_completa' => $completa]);
+    }
+
+    /** @return array<int,array{clave:string, resultado:array}> */
+    private static function leerCache(int $studentId, array $ids): array
+    {
+        if (!$ids) {
+            return [];
+        }
+        try {
+            $ph = implode(',', array_fill(0, count($ids), '?'));
+            $stmt = Db::get()->prepare("SELECT appointment_id, clave, resultado FROM equipos_tecnica_cache WHERE student_id = ? AND appointment_id IN ({$ph})");
+            $stmt->execute(array_merge([$studentId], $ids));
+            $out = [];
+            foreach ($stmt->fetchAll() as $f) {
+                $res = json_decode((string) $f['resultado'], true);
+                if (is_array($res)) {
+                    $out[(int) $f['appointment_id']] = ['clave' => (string) $f['clave'], 'resultado' => $res + self::vacio()];
+                }
+            }
+            return $out;
+        } catch (PDOException $e) {
+            return [];   // sin la tabla todavía: se calcula sin guardar
+        }
+    }
+
+    /** Guardar es un extra: si la base está ocupada o falta la tabla, la página sigue igual. */
+    private static function guardarCache(int $appointmentId, int $studentId, string $clave, array $resultado): void
+    {
+        try {
+            Db::get()->prepare(
+                'INSERT INTO equipos_tecnica_cache (appointment_id, student_id, clave, resultado) VALUES (?, ?, ?, ?)
+                 ON CONFLICT(appointment_id, student_id) DO UPDATE SET clave = excluded.clave, resultado = excluded.resultado, created_at = CURRENT_TIMESTAMP'
+            )->execute([$appointmentId, $studentId, $clave, json_encode($resultado, JSON_UNESCAPED_UNICODE)]);
+        } catch (PDOException $e) {
+            error_log('[EquiposTecnica] no se pudo guardar la evaluación: ' . $e->getMessage());
+        }
     }
 
     // ---- ayudas comunes ------------------------------------------------------

@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../src/HistoriaClinica.php';
 require_once __DIR__ . '/../../src/Oirs.php';
 require_once __DIR__ . '/../../src/ReportFile.php';
 require_once __DIR__ . '/../../src/AudiometriaTecnicaVista.php';
-require_once __DIR__ . '/../../src/EquiposTecnica.php';
+require_once __DIR__ . '/../../src/AtencionTecnica.php';
 require_once __DIR__ . '/../../src/AlumnoIndicadores.php';
 require_once __DIR__ . '/../../views/indicadores/faltas_graves.php';
 
@@ -105,9 +105,9 @@ $stmt = $pdo->prepare(
 $stmt->execute([(int) $attendance['id']]);
 $reports = $stmt->fetchAll();
 
-// Pasos de la técnica de audiometría (ver AudiometriaTecnica): lo mismo que
-// ve el docente, sin los umbrales del paciente.
-$tecnica = AudiometriaTecnica::paraAtencion($appointmentId, (int) $me['id']);
+// Pasos de la técnica de la atención, todos los exámenes que hizo (ver
+// AtencionTecnica): lo mismo que ve el docente, sin los valores del paciente.
+$tecnica = AtencionTecnica::paraAtencion($appointmentId, (int) $me['id']);
 $faltas = FaltasGraves::deAtenciones((int) $me['id'], [$appointmentId])[$appointmentId] ?? [];
 
 $reportLabels = ReportFile::LABELS;
@@ -219,6 +219,10 @@ student_header($paciente, $me);
         <b>Cita:</b> <?= htmlspecialchars($appointment['fecha'] ?: '—') ?> <?= htmlspecialchars($appointment['hora'] ?: '') ?><br>
         <b>Tiempo con el paciente:</b> <?= $duracionS !== null ? htmlspecialchars(AlumnoIndicadores::minutos($duracionS)) : '—' ?><br>
         <b>Preguntas que le hiciste:</b> <?= $nPreguntas ?>
+        <?php if ($tecnica !== null): ?><br>
+        <b>Técnica:</b> <a href="#tecnica" style="color:<?= AudiometriaTecnicaVista::color($tecnica['puntaje']['pct']) ?>; font-weight:700;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($tecnica['puntaje']['pct'])) ?></a>
+        &nbsp;<?php AudiometriaTecnicaVista::chips($tecnica); ?>
+        <?php endif; ?>
     </p>
     <?php if ($attendanceComments['procedimiento']): ?>
     <p class="legend" style="margin-top:0.8rem;">Comentarios de tu docente sobre el procedimiento:</p>
@@ -243,19 +247,9 @@ student_header($paciente, $me);
 
 <?php if ($tecnica !== null): ?>
 <div class="card" id="tecnica">
-    <h2>Pasos de la técnica de audiometría</h2>
-    <?php AudiometriaTecnicaVista::render($tecnica, false); ?>
-</div>
-<?php endif; ?>
-
-<?php $equipos = EquiposTecnica::paraAtencion($appointmentId, (int) $me['id']); ?>
-<?php if (array_filter($equipos)): ?>
-<div class="card" id="tecnica-equipos">
-    <h2>Pasos de la entrevista, la otoscopía, los diapasones y la impedanciometría</h2>
-    <p class="help">Solo de lo que hiciste con el paciente.</p>
-    <?php foreach (EquiposTecnica::EQUIPOS as $k => $titulo): ?>
-    <?php if ($equipos[$k] !== null) { AudiometriaTecnicaVista::seccion($titulo, $equipos[$k], false); } ?>
-    <?php endforeach; ?>
+    <h2>Pasos de la técnica</h2>
+    <p class="help">Solo de los exámenes que hiciste con el paciente. Abre cada uno para ver qué pasos cumpliste.</p>
+    <?php AudiometriaTecnicaVista::atencion($tecnica, false); ?>
 </div>
 <?php endif; ?>
 

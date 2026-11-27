@@ -8,7 +8,7 @@ require_once __DIR__ . '/../../src/Courses.php';
 require_once __DIR__ . '/../../src/ReportFile.php';
 require_once __DIR__ . '/../../views/indicadores/faltas_graves.php';
 require_once __DIR__ . '/../../src/AudiometriaTecnicaVista.php';
-require_once __DIR__ . '/../../src/EquiposTecnica.php';
+require_once __DIR__ . '/../../src/AtencionTecnica.php';
 require_once __DIR__ . '/../../src/AdminAudit.php';
 
 $me = Auth::requireAdminSession();
@@ -216,6 +216,10 @@ function chat_initials(string $name): string
     return $initials ?: '?';
 }
 
+// Técnica de la atención con todos los exámenes (ver AtencionTecnica): el
+// total y un chip por examen arriba, el detalle en su tarjeta.
+$tecnica = AtencionTecnica::paraAtencion($appointmentId, $studentId);
+
 admin_add_css('chat.css');
 admin_header('Atención: ' . $student['display_name'], $me);
 ?>
@@ -226,9 +230,34 @@ admin_header('Atención: ' . $student['display_name'], $me);
         <div class="meta">
             Cita #<?= (int) $appointment['id'] ?> · <?= htmlspecialchars($appointment['fecha'] ?: '—') ?> <?= htmlspecialchars($appointment['hora'] ?: '') ?>
             · <?= htmlspecialchars($appointment['procedimiento']) ?>
+            · <a href="dashboard.php?appointment_id=<?= (int) $appointmentId ?>">los demás alumnos con este paciente</a>
         </div>
     </div>
-    <span class="badge"><?= count($log) ?> mensajes</span>
+    <a class="badge" href="#conversacion"><?= count($log) ?> mensajes</a>
+</div>
+
+<?php // Lo que el docente busca primero, sin bajar: cuánto logró, en qué examen, y los informes. ?>
+<div class="card atencion-resumen">
+    <?php if ($tecnica !== null): ?>
+    <a class="atencion-total" href="#tecnica" style="color:<?= AudiometriaTecnicaVista::color($tecnica['puntaje']['pct']) ?>;"
+       title="Técnica de la atención, todos los exámenes juntos"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($tecnica['puntaje']['pct'])) ?></a>
+    <span class="atencion-chips"><span class="help help--xs">Técnica</span> <?php AudiometriaTecnicaVista::chips($tecnica); ?></span>
+    <?php else: ?>
+    <span class="help">Sin exámenes evaluables en esta atención.</span>
+    <?php endif; ?>
+    <span class="atencion-chips">
+        <span class="help help--xs">Informes</span>
+        <?php foreach ($reports as $r): ?>
+        <a class="tag" href="report_pdf.php?id=<?= (int) $r['id'] ?>" target="_blank"
+           title="<?= htmlspecialchars(($reportLabels[$r['tipo']] ?? $r['tipo']) . ' · actualizado ' . $r['updated_at']) ?>"><?= htmlspecialchars(ReportFile::SHORT_LABELS[$r['tipo']] ?? $r['tipo']) ?> (PDF)</a>
+        <?php endforeach; ?>
+        <?php if (!$reports): ?><span class="muted">ninguno</span><?php endif; ?>
+    </span>
+    <nav class="atencion-nav" aria-label="Partes de la atención">
+        <a href="#registro">Registro</a>
+        <?php if ($tecnica !== null): ?><a href="#tecnica">Técnica</a><?php endif; ?>
+        <a href="#conversacion">Conversación</a>
+    </nav>
 </div>
 
 <?php
@@ -236,8 +265,8 @@ function render_section_comments(string $section, string $label, string $text, a
                                  array $hilos, bool $puedeResponder, string $alumno): void
 {
     ?>
-    <div class="card section-panel">
-        <h3><?= htmlspecialchars($label) ?></h3>
+    <div class="registro-bloque">
+        <h4><?= htmlspecialchars($label) ?></h4>
         <div class="section-text"><?= $text !== '' ? nl2br(htmlspecialchars($text)) : '<span style="color:var(--color-muted);">Sin registro todavía.</span>' ?></div>
         <div class="section-comments">
             <?php foreach ($comments as $c): $cid = (int) $c['id']; ?>
@@ -277,53 +306,34 @@ function render_section_comments(string $section, string $label, string $text, a
     <?php
 }
 
-if ($attendance) {
-    render_section_comments('evolucion', 'Evolución del alumno', (string) $attendance['nota'], $attendanceComments['evolucion'],
-        $hilos, $puedeResponder, (string) $student['display_name']);
-    render_section_comments('procedimiento', 'Procedimiento', (string) $appointment['procedimiento'], $attendanceComments['procedimiento'],
-        $hilos, $puedeResponder, (string) $student['display_name']);
-}
 ?>
 
 <?php faltas_graves_recuadro(FaltasGraves::deAtenciones($studentId, [$appointmentId])[$appointmentId] ?? [], true); ?>
 
-<?php $tecnica = AudiometriaTecnica::paraAtencion($appointmentId, $studentId); ?>
+<?php if ($attendance): ?>
+<div class="card section-panel" id="registro">
+    <h3>Registro del alumno</h3>
+    <div class="registro-grid">
+    <?php
+    render_section_comments('evolucion', 'Evolución', (string) $attendance['nota'], $attendanceComments['evolucion'],
+        $hilos, $puedeResponder, (string) $student['display_name']);
+    render_section_comments('procedimiento', 'Procedimiento', (string) $appointment['procedimiento'], $attendanceComments['procedimiento'],
+        $hilos, $puedeResponder, (string) $student['display_name']);
+    ?>
+    </div>
+</div>
+<?php endif; ?>
+
 <?php if ($tecnica !== null): ?>
 <div class="card section-panel" id="tecnica">
-    <h3>Técnica de audiometría</h3>
-    <p class="help">Comparada con las técnicas T00-T02 de la <a href="bibliografia.php#tecnicas">Bibliografía</a>, con los valores del curso. El alumno ve lo mismo en su atención, sin los umbrales del paciente.</p>
-    <?php AudiometriaTecnicaVista::render($tecnica, true); ?>
+    <h3>Técnica de la atención</h3>
+    <p class="help">Solo los exámenes que el alumno hizo con el paciente: no hacer uno no descuenta, lo que faltó de uno ya empezado sí. Técnicas T00-T05 de la <a href="bibliografia.php#tecnicas">Bibliografía</a> (audiometría, con los valores del curso) y capítulos H1, H2 y H7 del libro (otoscopía, diapasones, impedanciometría). El alumno ve lo mismo en su atención, sin los valores del paciente.</p>
+    <?php AudiometriaTecnicaVista::atencion($tecnica, true); ?>
 </div>
 <?php endif; ?>
 
-<?php $equipos = EquiposTecnica::paraAtencion($appointmentId, $studentId); ?>
-<?php if (array_filter($equipos)): ?>
-<div class="card section-panel" id="tecnica-equipos">
-    <h3>Entrevista, otoscopía, diapasones e impedanciometría</h3>
-    <p class="help">Solo los equipos que el alumno usó con el paciente: no hacer un examen no descuenta. Técnica de los capítulos H1, H2 y H7 del libro; lo que no se hizo de un examen ya empezado sí cuenta. El alumno ve lo mismo, sin los valores del paciente.</p>
-    <?php foreach (EquiposTecnica::EQUIPOS as $k => $titulo): ?>
-    <?php if ($equipos[$k] !== null) { AudiometriaTecnicaVista::seccion($titulo, $equipos[$k], true); } ?>
-    <?php endforeach; ?>
-</div>
-<?php endif; ?>
-
-<?php if ($reports): ?>
-<div class="card section-panel">
-    <h3>Informes del alumno</h3>
-    <table>
-        <tr><th>Examen</th><th>Actualizado</th><th></th></tr>
-        <?php foreach ($reports as $r): ?>
-        <tr>
-            <td><?= htmlspecialchars($reportLabels[$r['tipo']] ?? $r['tipo']) ?></td>
-            <td><?= htmlspecialchars($r['updated_at']) ?></td>
-            <td><a href="report_pdf.php?id=<?= (int) $r['id'] ?>" target="_blank">Ver PDF</a></td>
-        </tr>
-        <?php endforeach; ?>
-    </table>
-</div>
-<?php endif; ?>
-
-<div class="card chat-panel">
+<div class="card chat-panel" id="conversacion">
+    <h3>Conversación con el paciente <span class="help help--xs">(<?= count($log) ?> mensajes)</span></h3>
     <p class="chat-legend">Globos amarillos = retroalimentación docente sobre ese turno puntual. Solo la ve el equipo docente, el alumno no la ve.</p>
     <div class="chat-grid">
         <?php foreach ($log as $turn):

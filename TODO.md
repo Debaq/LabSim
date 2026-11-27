@@ -187,11 +187,13 @@ gap significativo. § Parámetros de audiometría configurables por curso
       resultado; y describir las fases 2 en adelante. § Lo que muestra la
       foto de otoscopía, en la ficha del caso
 - [ ] 82. Otoscopía, diapasones e impedanciometría ya se evalúan por
-      atención (T06-T08). Falta: sumarlos a la pestaña Avance y al PDF del
-      curso (guardar su resultado como la audiometría), registrar acción por
+      atención (T06-T08) y entran a la técnica del dashboard, la ficha del
+      alumno y Avance (guardados en `equipos_tecnica_cache`). Falta: el PDF
+      del curso (`~/Escritorio/indicadores_etmp176`), registrar acción por
       acción EOA, potenciales y VEMP en la app (hoy solo queda el informe
       final) y, con eso, sus indicadores. § Técnica de otoscopía, diapasones
-      e impedanciometría en la atención
+      e impedanciometría en la atención · § Panel reordenado: una sola
+      técnica por atención
 - [ ] 80. Indicador del deterioro tonal: con `audio_deterioro_tonal` (qué
       prueba dedujo el motor, oído, frecuencia, `inicio_sl`) decir "hizo
       Carhart en OD 1000 Hz partiendo en el umbral" y revisar el cronómetro

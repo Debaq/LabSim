@@ -91,6 +91,21 @@ function student_footer(): void
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
     paint();
 })();
+
+// Un enlace a "#algo" que está dentro de un <details> cerrado (los chips de
+// la técnica saltan a "#tec-otoscopia") abre ese plegable y los de afuera.
+(function () {
+    function abrir() {
+        var id = decodeURIComponent((location.hash || '').slice(1));
+        var el = id ? document.getElementById(id) : null;
+        for (var n = el; n; n = n.parentElement) {
+            if (n.tagName === 'DETAILS') n.open = true;
+        }
+        if (el) el.scrollIntoView();
+    }
+    window.addEventListener('hashchange', abrir);
+    if (location.hash) abrir();
+})();
 </script>
 <?php if (!empty($_SESSION['student_user_id'])): ?>
 <?php // Sin destino: el alumno no tiene login propio (entra por Moodle), así

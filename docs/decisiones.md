@@ -5,6 +5,64 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## Panel reordenado: una sola técnica por atención (2026-11-27)
+
+**Pedido.** "Quiero actualizar el backend con esos cambios para facilidad de
+uso, es muy enredado actualmente" (después de agregar entrevista, ficha,
+otoscopía, diapasones e impedanciometría como indicadores); eligió
+"reordenar todo el panel".
+
+**Diagnóstico** (visto en prod con la consola remota):
+- Los indicadores nuevos solo existían dentro de cada atención, en una
+  tarjeta aparte de la audiometría. Dashboard, ficha del alumno, Avance y
+  Mis pacientes seguían diciendo "Técnica de audiometría": un alumno con
+  otoscopía al 62 % y entrevista al 57 % no aparecía en ningún resumen.
+- La atención apilaba siete tarjetas (evolución, procedimiento, faltas,
+  técnica de audiometría, técnica de equipos, informes, chat); para saber
+  cuánto logró había que bajar tres.
+- El menú tenía cinco desplegables y hasta el Dashboard estaba dentro de
+  "Docencia".
+- Avance ponía los objetivos (vacíos en los tres cursos) arriba de todo y la
+  tabla de alumnos al final, después de las estadísticas largas.
+
+**Decisión.**
+- `AtencionTecnica`: la técnica de una atención es UN puntaje con todos los
+  exámenes que el alumno hizo (ficha, entrevista, otoscopía, diapasones,
+  audiometría, impedanciometría), el mismo `AudiometriaTecnica::sumar` sobre
+  todos los pasos: cada paso pesa lo suyo y cuenta una vez, y un examen no
+  hecho no descuenta. Ese número es "Técnica" en el dashboard, la ficha del
+  alumno, Avance y Mis pacientes, con el puntaje de cada examen al lado
+  (chips, columnas, `title`). "Lo que más le cuesta" cuenta los pasos de
+  todos los exámenes.
+- `EquiposTecnica::deAtenciones` guarda las atenciones cerradas en
+  `equipos_tecnica_cache`, como la audiometría (clave: versión, ficha,
+  atención, informe de otoscopía y anamnesis del curso). Si cambian las
+  reglas de un equipo, subir `EquiposTecnica::CACHE_VERSION`. Sin la tabla
+  se calcula igual, sin guardar.
+- "Audiometría del curso" (`CursoEstadisticas`) sigue siendo solo de
+  audiometría: sus cortes y recomendaciones son de esa técnica.
+- Atención (docente): cabecera, una franja con el total, un chip por examen
+  (salta a su plegable y lo abre), los informes en PDF y saltos a Registro,
+  Técnica y Conversación; evolución y procedimiento lado a lado en una
+  tarjeta; una sola tarjeta "Técnica de la atención" con un plegable por
+  examen (la audiometría con sus secciones adentro); la conversación con
+  título. El alumno ve la misma técnica en su atención.
+- Menú: Dashboard, Cursos, Agendas, Fichas clínicas, Bandeja y OSCE a un
+  clic; lo de admin completo en un solo "Más" con cuatro columnas
+  (Contenido, Sistema, Datos e IA, Integraciones).
+- Avance: cifras → necesitan atención / lo que más cuesta → alumnos (con una
+  columna por examen) → semana a semana → audiometría del curso → agenda →
+  objetivos.
+- Ficha del alumno: la nota de cada atención en tres líneas (entera en el
+  `title` y en "Ver atención").
+- Indicadores para objetivos: `tecnica_promedio` y `tecnica_ultima` pasan a
+  ser la técnica de la atención (ningún objetivo de prod los usaba) y se
+  agrega uno por examen (`tecnica_entrevista`, `tecnica_otoscopia`...).
+
+**Descartado.** Promediar los exámenes con el mismo peso: un examen de 6
+pasos valdría lo mismo que una audiometría de 38, y contradice "un error, un
+descuento, con su peso".
+
 ## Revisión de la ficha del paciente (2026-11-27)
 
 **Pedido.** "A los lactantes se les hace a la mamá, a la ficha; no sé cómo

@@ -236,3 +236,27 @@
 }
 .comment-actions form { margin: 0; }
 .comment-edit-botones { display: flex; gap: var(--space-2); }
+
+/* Resumen de la atención bajo la cabecera: el total de la técnica, un chip
+ * por examen (salta a su plegable), los informes en PDF y los saltos a cada
+ * parte. Antes había que bajar tres tarjetas para ver cuánto logró. */
+.chat-hero a.badge { color: var(--color-primary-contrast); font-size: 0.8rem; }
+.atencion-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-4) var(--space-7);
+  margin-bottom: var(--space-6);
+}
+.atencion-total { font-size: 1.8rem; font-weight: 700; text-decoration: none; line-height: 1; }
+.atencion-chips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.atencion-chips .tag { text-decoration: none; }
+.atencion-nav { margin-left: auto; display: flex; gap: var(--space-4); font-size: 0.85rem; }
+
+/* Evolución y procedimiento lado a lado, cada uno con sus comentarios. */
+.registro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--space-6); }
+.registro-bloque h4 { margin: 0 0 var(--space-2); font-size: 0.9rem; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.section-panel .registro-bloque .section-text { margin-bottom: var(--space-3); }
+.chat-panel h3 { margin: var(--space-4) 0 var(--space-1); font-size: 1rem; }
+.section-panel details[id], .chat-panel, .section-panel { scroll-margin-top: var(--space-4); }

@@ -172,55 +172,44 @@ function admin_header(string $title, ?array $currentUser = null): void
                 basename(parse_url($href, PHP_URL_PATH) ?: '') === $currentPage
                     ? ' aria-current="page"' : '';
             ?>
-            <details class="nav-group" name="labsim-nav">
-                <summary class="nav-label">Docencia<span class="nav-caret">▾</span></summary>
-                <div class="nav-dropdown">
-                    <a href="dashboard.php"<?= $ariaCurrent('dashboard.php') ?>>Dashboard</a>
-                    <hr>
-                    <a href="agenda.php"<?= $ariaCurrent('agenda.php') ?>>Agendas</a>
-                    <a href="patients.php"<?= $ariaCurrent('patients.php') ?>>Fichas Clínicas</a>
-                    <a href="osce.php"<?= $ariaCurrent('osce.php') ?>>OSCE</a>
-                    <?php if ($isFullAdmin): ?>
-                    <a href="practica.php"<?= $ariaCurrent('practica.php') ?>>Práctica libre</a>
-                    <a href="otoscopias.php"<?= $ariaCurrent('otoscopias.php') ?>>Base de otoscopias</a>
-                    <?php endif; ?>
-                    <hr>
-                    <a href="courses.php"<?= $ariaCurrent('courses.php') ?>>Cursos</a>
-                    <a href="inbox_send.php"<?= $ariaCurrent('inbox_send.php') ?>>Bandeja de entrada</a>
-                </div>
-            </details>
+            <?php
+            // Lo del día a día, a un clic: el docente vive en estas seis.
+            // Todo lo demás (contenido, sistema, datos, integraciones) es de
+            // admin completo y va en un solo "Más", agrupado. Antes eran cinco
+            // menús y hasta el dashboard estaba dentro de "Docencia".
+            $navDirecto = [
+                'dashboard.php' => 'Dashboard',
+                'courses.php' => 'Cursos',
+                'agenda.php' => 'Agendas',
+                'patients.php' => 'Fichas clínicas',
+                'inbox_send.php' => 'Bandeja',
+                'osce.php' => 'OSCE',
+            ];
+            $navMas = [
+                'Contenido' => ['practica.php' => 'Práctica libre', 'otoscopias.php' => 'Base de otoscopias',
+                    'normativas.php' => 'Normativas', 'bibliografia.php' => 'Bibliografía'],
+                'Sistema' => ['index.php' => 'Estado', 'users.php' => 'Usuarios', 'tokens.php' => 'Sesiones',
+                    'audit.php' => 'Auditoría', 'versiones.php' => 'Versiones de la app', 'tickets.php' => 'Tickets de la app'],
+                'Datos e IA' => ['llm.php' => 'IA Paciente', 'database.php' => 'Base de datos', 'consola.php' => 'Consola remota'],
+                'Integraciones' => ['lti.php' => 'LTI'],
+            ];
+            $enMas = $isFullAdmin && in_array($currentPage, array_merge(...array_map('array_keys', array_values($navMas))), true);
+            ?>
+            <?php foreach ($navDirecto as $href => $label): ?>
+            <a class="nav-link" href="<?= $href ?>"<?= $ariaCurrent($href) ?>><?= htmlspecialchars($label) ?></a>
+            <?php endforeach; ?>
             <?php if ($isFullAdmin): ?>
-            <details class="nav-group" name="labsim-nav">
-                <summary class="nav-label">Sistema<span class="nav-caret">▾</span></summary>
-                <div class="nav-dropdown">
-                    <a href="index.php"<?= $ariaCurrent('index.php') ?>>Estado</a>
-                    <hr>
-                    <a href="users.php"<?= $ariaCurrent('users.php') ?>>Usuarios</a>
-                    <a href="tokens.php"<?= $ariaCurrent('tokens.php') ?>>Sesiones</a>
-                    <a href="audit.php"<?= $ariaCurrent('audit.php') ?>>Auditoría</a>
-                    <a href="versiones.php"<?= $ariaCurrent('versiones.php') ?>>Versiones de la app</a>
-                    <a href="tickets.php"<?= $ariaCurrent('tickets.php') ?>>Tickets de la app</a>
-                </div>
-            </details>
-            <details class="nav-group" name="labsim-nav">
-                <summary class="nav-label">Integraciones<span class="nav-caret">▾</span></summary>
-                <div class="nav-dropdown">
-                    <a href="lti.php"<?= $ariaCurrent('lti.php') ?>>LTI</a>
-                </div>
-            </details>
-            <details class="nav-group" name="labsim-nav">
-                <summary class="nav-label">Datos e IA<span class="nav-caret">▾</span></summary>
-                <div class="nav-dropdown">
-                    <a href="llm.php"<?= $ariaCurrent('llm.php') ?>>IA Paciente</a>
-                    <a href="database.php"<?= $ariaCurrent('database.php') ?>>Base de datos</a>
-                    <a href="consola.php"<?= $ariaCurrent('consola.php') ?>>Consola remota</a>
-                </div>
-            </details>
-            <details class="nav-group" name="labsim-nav">
-                <summary class="nav-label">Configuración<span class="nav-caret">▾</span></summary>
-                <div class="nav-dropdown">
-                    <a href="normativas.php"<?= $ariaCurrent('normativas.php') ?>>Normativas</a>
-                    <a href="bibliografia.php"<?= $ariaCurrent('bibliografia.php') ?>>Bibliografía</a>
+            <details class="nav-group nav-group--mas" name="labsim-nav">
+                <summary class="nav-label<?= $enMas ? ' nav-label--actual' : '' ?>">Más<span class="nav-caret">▾</span></summary>
+                <div class="nav-dropdown nav-dropdown--grupos">
+                    <?php foreach ($navMas as $grupo => $links): ?>
+                    <div class="nav-columna">
+                        <span class="nav-titulo"><?= htmlspecialchars($grupo) ?></span>
+                        <?php foreach ($links as $href => $label): ?>
+                        <a href="<?= $href ?>"<?= $ariaCurrent($href) ?>><?= htmlspecialchars($label) ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php endforeach; ?>
                 </div>
             </details>
             <?php endif; ?>
@@ -301,6 +290,21 @@ function admin_footer(): void
     // Si el sistema cambia de tema mientras la página está abierta, sincroniza el icono.
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
     paint();
+})();
+
+// Un enlace a "#algo" que está dentro de un <details> cerrado (los chips de
+// la técnica saltan a "#tec-otoscopia") abre ese plegable y los de afuera.
+(function () {
+    function abrir() {
+        var id = decodeURIComponent((location.hash || '').slice(1));
+        var el = id ? document.getElementById(id) : null;
+        for (var n = el; n; n = n.parentElement) {
+            if (n.tagName === 'DETAILS') n.open = true;
+        }
+        if (el) el.scrollIntoView();
+    }
+    window.addEventListener('hashchange', abrir);
+    if (location.hash) abrir();
 })();
 
 // Nav dropdowns (<details class="nav-group">) y menús de fila

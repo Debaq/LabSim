@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/AlumnoIndicadores.php';
-require_once __DIR__ . '/AudiometriaTecnica.php';
+require_once __DIR__ . '/AtencionTecnica.php';
 require_once __DIR__ . '/Metrics.php';
 require_once __DIR__ . '/ReportFile.php';
 
@@ -39,10 +39,13 @@ final class CourseAvance
     {
         $out = [
             'atenciones' => ['label' => 'Atenciones cerradas', 'unidad' => '', 'comparar' => '>='],
-            'tecnica_promedio' => ['label' => 'Técnica de audiometría, promedio', 'unidad' => '%', 'comparar' => '>='],
-            'tecnica_ultima' => ['label' => 'Técnica de audiometría, la última', 'unidad' => '%', 'comparar' => '>='],
+            'tecnica_promedio' => ['label' => 'Técnica de la atención (todos los exámenes), promedio', 'unidad' => '%', 'comparar' => '>='],
+            'tecnica_ultima' => ['label' => 'Técnica de la atención, la última', 'unidad' => '%', 'comparar' => '>='],
             'informes' => ['label' => 'Informes entregados (cualquier examen)', 'unidad' => '', 'comparar' => '>='],
         ];
+        foreach (AtencionTecnica::EXAMENES as $k => $label) {
+            $out['tecnica_' . $k] = ['label' => 'Técnica de ' . mb_strtolower($label) . ', promedio', 'unidad' => '%', 'comparar' => '>='];
+        }
         foreach (ReportFile::LABELS as $tipo => $label) {
             $out['informes_' . $tipo] = ['label' => 'Informes de ' . $label, 'unidad' => '', 'comparar' => '>='];
         }
@@ -174,8 +177,10 @@ final class CourseAvance
     /**
      * Los valores de cada alumno del curso (sin el demo), por id. Para cada
      * uno: los de indicadores() más 'nombre', 'username', 'ultima' (fecha de
-     * su última atención cerrada), 'serie' (técnica en orden cronológico:
-     * [fecha, pct]) y 'tecnicas' (resultados completos, para los pasos).
+     * su última atención cerrada), 'serie' (técnica de la atención en orden
+     * cronológico: [fecha, pct]), 'globales' (AtencionTecnica de cada
+     * atención, para los pasos) y 'tecnicas' (solo las audiometrías, con su
+     * '_cita', para CursoEstadisticas).
      */
     public static function porAlumno(int $courseId): array
     {
@@ -193,8 +198,10 @@ final class CourseAvance
                 'atenciones' => 0, 'en_curso' => 0, 'practica' => 0, 'informes' => 0,
                 'felicitaciones' => 0, 'sugerencias' => 0,
                 'tecnica_promedio' => null, 'tecnica_ultima' => null, 'preguntas' => null, 'duracion' => null,
-                'ultima' => null, 'serie' => [], 'tecnicas' => [], 'duraciones' => [],
-            ] + array_fill_keys(array_map(static function (string $t): string {
+                'ultima' => null, 'serie' => [], 'tecnicas' => [], 'globales' => [], 'duraciones' => [],
+            ] + array_fill_keys(array_map(static function (string $k): string {
+                return 'tecnica_' . $k;
+            }, array_keys(AtencionTecnica::EXAMENES)), null) + array_fill_keys(array_map(static function (string $t): string {
                 return 'informes_' . $t;
             }, array_keys(ReportFile::LABELS)), 0);
         }
@@ -251,7 +258,7 @@ final class CourseAvance
         }
 
         // Técnica: una consulta por alumno solo para lo que no esté guardado
-        // (ver AudiometriaTecnica::deAtenciones). Antes se traían de una vez
+        // (ver AudiometriaTecnica::deAtenciones y EquiposTecnica::deAtenciones). Antes se traían de una vez
         // todas las filas del audiómetro del curso (~70 mil): 11 s y 70 MB.
         $citasAlumno = [];
         foreach ($atenciones as $a) {
@@ -259,10 +266,10 @@ final class CourseAvance
         }
         $tecnicas = [];
         foreach ($citasAlumno as $uid => $citas) {
-            $tecnicas[$uid] = AudiometriaTecnica::deAtenciones($uid, $citas);
+            $tecnicas[$uid] = AtencionTecnica::deAtenciones($uid, $citas);
         }
 
-        $duraciones = $preguntasAlumno = [];
+        $duraciones = $preguntasAlumno = $porExamen = [];
         foreach ($atenciones as $a) {
             $uid = (int) $a['student_id'];
             $ap = (int) $a['appointment_id'];
@@ -282,18 +289,25 @@ final class CourseAvance
             if (!$practica && isset($preguntas[$ap][$uid])) {
                 $preguntasAlumno[$uid][] = $preguntas[$ap][$uid];
             }
-            $tec = $tecnicas[$uid][$ap] ?? null;
-            if ($tec !== null) {
-                // de qué cita es, para las estadísticas por mes y por paciente (CursoEstadisticas)
-                $tec['_cita'] = [
-                    'fecha' => self::fechaCita((string) $a['cita_fecha']) ?? substr((string) $a['updated_at'], 0, 10),
-                    'paciente' => trim($a['pac_nombre'] . ' ' . $a['pac_apellido']),
-                    'case_id' => (string) $a['case_id'],
-                    'practica' => $practica,
-                ];
-                if ($tec['puntaje']['pct'] !== null) {
+            $glob = $tecnicas[$uid][$ap] ?? null;
+            if ($glob !== null && $glob['puntaje']['pct'] !== null) {
+                $alumnos[$uid]['globales'][] = $glob;
+                $alumnos[$uid]['serie'][] = [substr((string) $a['updated_at'], 0, 10), (int) $glob['puntaje']['pct']];
+                foreach ($glob['examenes'] as $k => $p) {
+                    if ($p['pct'] !== null) {
+                        $porExamen[$uid][$k][] = (int) $p['pct'];
+                    }
+                }
+                $tec = $glob['audiometria'];
+                if ($tec !== null) {
+                    // de qué cita es, para las estadísticas por mes y por paciente (CursoEstadisticas)
+                    $tec['_cita'] = [
+                        'fecha' => self::fechaCita((string) $a['cita_fecha']) ?? substr((string) $a['updated_at'], 0, 10),
+                        'paciente' => trim($a['pac_nombre'] . ' ' . $a['pac_apellido']),
+                        'case_id' => (string) $a['case_id'],
+                        'practica' => $practica,
+                    ];
                     $alumnos[$uid]['tecnicas'][] = $tec;
-                    $alumnos[$uid]['serie'][] = [substr((string) $a['updated_at'], 0, 10), (int) $tec['puntaje']['pct']];
                 }
             }
         }
@@ -302,6 +316,9 @@ final class CourseAvance
             $al['tecnica_promedio'] = AlumnoIndicadores::promedio($pcts);
             $al['tecnica_ultima'] = $pcts ? end($pcts) : null;
             $al['tendencia'] = AlumnoIndicadores::tendencia($pcts);
+            foreach ($porExamen[$uid] ?? [] as $k => $lista) {
+                $al['tecnica_' . $k] = AlumnoIndicadores::promedio($lista);
+            }
             $al['preguntas'] = AlumnoIndicadores::mediana($preguntasAlumno[$uid] ?? []);
             $med = AlumnoIndicadores::mediana($duraciones[$uid] ?? []);
             $al['duracion'] = $med !== null ? (int) round($med / 60) : null;
@@ -356,7 +373,7 @@ final class CourseAvance
 
     /**
      * Por semana (lunes): atenciones cerradas de prácticos, su duración
-     * promedio y el promedio de la técnica de las audiometrías de esa
+     * promedio y el promedio de la técnica de las atenciones de esa
      * semana. Semanas sin nada no salen.
      *
      * @return array<string,array{atenciones:int, duracion_s:?int, tecnica:?int, n_tecnica:int}> 'Y-m-d' del lunes => ...
@@ -406,7 +423,7 @@ final class CourseAvance
      * Pasos de la técnica que más le cuestan al curso, contando ALUMNOS (no
      * atenciones): "7 de 12 alumnos no parten por el oído mejor". Un alumno
      * cuenta como que falla un paso si lo falló en la mayoría de las
-     * audiometrías donde se evaluó, así un error de la primera semana no lo
+     * atenciones donde se evaluó, así un error de la primera semana no lo
      * deja marcado para siempre.
      *
      * @return array<int,array{seccion:string, texto:string, alumnos:int, evaluados:int}>
@@ -415,7 +432,7 @@ final class CourseAvance
     {
         $cuenta = [];
         foreach ($alumnos as $al) {
-            foreach (AlumnoIndicadores::conteoPasos($al['tecnicas']) as $k => $p) {
+            foreach (AlumnoIndicadores::conteoPasos($al['globales'] ?? $al['tecnicas']) as $k => $p) {
                 if (!isset($cuenta[$k])) {
                     $cuenta[$k] = ['seccion' => $p['seccion'], 'texto' => $p['texto'], 'alumnos' => 0, 'evaluados' => 0];
                 }

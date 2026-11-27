@@ -906,6 +906,19 @@ CREATE TABLE IF NOT EXISTS audiometria_tecnica_cache (
     PRIMARY KEY (appointment_id, student_id)
 );
 
+-- Lo mismo para la ficha, la entrevista, la otoscopía, los diapasones y la
+-- impedanciometría de cada atención (ver EquiposTecnica::deAtenciones). La
+-- técnica de la atención que muestran el dashboard, la ficha del alumno y
+-- Avance suma las dos (AtencionTecnica). También se puede vaciar entera.
+CREATE TABLE IF NOT EXISTS equipos_tecnica_cache (
+    appointment_id INTEGER NOT NULL,
+    student_id INTEGER NOT NULL,
+    clave TEXT NOT NULL,
+    resultado TEXT NOT NULL,          -- JSON de EquiposTecnica::evaluar()
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (appointment_id, student_id)
+);
+
 -- Base de otoscopias (ver src/OtoscopiaBiblioteca.php): fotos que se cargan
 -- una vez y se asignan a cualquier caso. El original vive en
 -- data/otoscopia_biblioteca/<id>_original.jpg; rotacion/centro/lado dicen

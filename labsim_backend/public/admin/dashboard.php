@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../src/Courses.php';
 require_once __DIR__ . '/../../src/AdminAudit.php';
 require_once __DIR__ . '/../../src/ReportFile.php';
 require_once __DIR__ . '/../../src/AlumnoIndicadores.php';
-require_once __DIR__ . '/../../src/AudiometriaTecnica.php';
+require_once __DIR__ . '/../../src/AtencionTecnica.php';
 require_once __DIR__ . '/../../src/AudiometriaTecnicaVista.php';
 require_once __DIR__ . '/../../src/CourseAvance.php';
 require_once __DIR__ . '/../../src/DashboardDatos.php';
@@ -199,7 +199,7 @@ if ($appointmentId !== null) {
     $informes = DashboardDatos::informes(array_column($atencionesCita, 'attendance_id'));
     $tecnicas = [];
     foreach (array_keys($porAlumno) as $uid) {
-        $tecnicas[$uid] = AudiometriaTecnica::deAtenciones($uid, [$appointmentId], $logsCita[$uid] ?? [])[$appointmentId] ?? null;
+        $tecnicas[$uid] = AtencionTecnica::deAtenciones($uid, [$appointmentId], $logsCita[$uid] ?? [])[$appointmentId] ?? null;
     }
 
     admin_add_css('dashboard.css');
@@ -234,6 +234,7 @@ if ($appointmentId !== null) {
         [$estadoTexto, $estadoClase] = $estados[$a['estado']] ?? [$a['estado'], 'tag--muted'];
         $d = $duracion($a);
         $tec = $tecnicas[$uid]['puntaje'] ?? null;
+        $tecDesglose = AtencionTecnica::desglose($tecnicas[$uid] ?? null);
         $susInformes = $informes[(int) $a['attendance_id']] ?? [];
         $uso = AlumnoIndicadores::usoEquipos($logsCita[$uid] ?? []);
         $nombre = (string) $a['display_name'];
@@ -248,10 +249,11 @@ if ($appointmentId !== null) {
         <dl class="dash-datos">
             <div><dt>Tiempo con el paciente</dt><dd><?= $d !== null ? htmlspecialchars(AlumnoIndicadores::minutos($d)) : ($a['estado'] === 'atendiendo' ? 'abierta ' . htmlspecialchars($haceDe((string) $a['updated_at'])) : '—') ?></dd></div>
             <div><dt>Preguntas al paciente</dt><dd><?= $preguntas[$appointmentId][$uid] ?? 0 ?></dd></div>
-            <div><dt>Técnica de audiometría</dt><dd>
+            <div><dt>Técnica</dt><dd>
                 <?php if ($tec !== null && $tec['pct'] !== null): ?>
                 <a href="chat_detail.php?appointment_id=<?= $appointmentId ?>&amp;student_id=<?= $uid ?>#tecnica" style="color:<?= AudiometriaTecnicaVista::color($tec['pct']) ?>; font-weight:700;"
-                   title="<?= (int) $tec['cumple'] ?> de <?= (int) $tec['total'] ?> pasos"><?= (int) $tec['pct'] ?> %</a>
+                   title="<?= htmlspecialchars($tecDesglose) ?> (<?= (int) $tec['cumple'] ?> de <?= (int) $tec['total'] ?> pasos)"><?= (int) $tec['pct'] ?> %</a>
+                <span class="help help--xs"><?= htmlspecialchars($tecDesglose) ?></span>
                 <?php else: ?>—<?php endif; ?>
             </dd></div>
             <div><dt>Informes</dt><dd>
@@ -341,18 +343,20 @@ if ($appointmentId !== null) {
 $todas = DashboardDatos::atenciones($permitidos);
 $preguntas = DashboardDatos::preguntas(array_column($todas, 'appointment_id'));
 $informes = DashboardDatos::informes(array_column($todas, 'attendance_id'));
-// Técnica: guardada para las cerradas (ver AudiometriaTecnica::deAtenciones).
+// Técnica de la atención (todos los exámenes): guardada para las cerradas
+// (ver AtencionTecnica::deAtenciones).
 $citasPorAlumno = [];
 foreach ($todas as $a) {
     if ($a['estado'] === 'atendido') {
         $citasPorAlumno[(int) $a['student_id']][] = (int) $a['appointment_id'];
     }
 }
-$tecnica = [];
+$tecnica = $tecDesglose = [];
 foreach ($citasPorAlumno as $uid => $citas) {
-    foreach (AudiometriaTecnica::deAtenciones($uid, $citas) as $ap => $t) {
+    foreach (AtencionTecnica::deAtenciones($uid, $citas) as $ap => $t) {
         if ($t !== null && $t['puntaje']['pct'] !== null) {
             $tecnica[$ap][$uid] = (int) $t['puntaje']['pct'];
+            $tecDesglose[$ap][$uid] = AtencionTecnica::desglose($t);
         }
     }
 }
@@ -462,8 +466,8 @@ if ($contextCourseName !== null) {
     <div class="dash-kpi">
         <?php $tp = AlumnoIndicadores::promedio($tecSemana); ?>
         <div class="dash-kpi-valor" style="color:<?= AudiometriaTecnicaVista::color($tp) ?>;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($tp)) ?></div>
-        <div class="dash-kpi-nombre">Técnica de audiometría</div>
-        <div class="dash-kpi-pie">promedio de <?= count($tecSemana) ?> audiometría(s) esta semana</div>
+        <div class="dash-kpi-nombre">Técnica de la atención</div>
+        <div class="dash-kpi-pie">promedio de <?= count($tecSemana) ?> atención(es) esta semana, todos los exámenes</div>
     </div>
 </div>
 
@@ -504,7 +508,7 @@ if ($contextCourseName !== null) {
             <td><?= htmlspecialchars($a['procedimiento'] ?: '—') ?></td>
             <td class="nowrap"><?= $d !== null ? htmlspecialchars(AlumnoIndicadores::minutos($d)) : '—' ?></td>
             <td><?= $preguntas[$ap][$uid] ?? 0 ?></td>
-            <td><?php if ($t !== null): ?><span style="color:<?= AudiometriaTecnicaVista::color($t) ?>; font-weight:700;"><?= $t ?> %</span><?php else: ?>—<?php endif; ?></td>
+            <td><?php if ($t !== null): ?><a href="chat_detail.php?appointment_id=<?= $ap ?>&amp;student_id=<?= $uid ?>#tecnica" style="color:<?= AudiometriaTecnicaVista::color($t) ?>; font-weight:700;" title="<?= htmlspecialchars($tecDesglose[$ap][$uid] ?? '') ?>"><?= $t ?> %</a><?php else: ?>—<?php endif; ?></td>
             <td><?php foreach ($informes[(int) $a['attendance_id']] ?? [] as $r): ?><span class="tag"><?= htmlspecialchars(ReportFile::SHORT_LABELS[$r['tipo']] ?? $r['tipo']) ?></span><?php endforeach; ?></td>
             <td class="nowrap"><a href="chat_detail.php?appointment_id=<?= $ap ?>&amp;student_id=<?= $uid ?>">Ver atención</a></td>
         </tr>

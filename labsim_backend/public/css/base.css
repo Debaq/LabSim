@@ -403,3 +403,6 @@ details:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+/* Un salto a un plegable con id (los chips de la técnica, "#tec-otoscopia")
+ * no queda tapado por el encabezado fijo del panel. */
+details[id] { scroll-margin-top: 6rem; }

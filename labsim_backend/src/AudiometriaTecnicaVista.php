@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/AudiometriaTecnica.php';
+require_once __DIR__ . '/AtencionTecnica.php';
 
 /**
  * Cómo se muestran los indicadores de AudiometriaTecnica. Lo ven el docente
@@ -13,7 +14,9 @@ require_once __DIR__ . '/AudiometriaTecnica.php';
  * - Alumno: "Para revisar" en vez de un error (mismo criterio que la OIRS)
  *   y sin los umbrales del paciente: ve si su umbral corresponde, no cuál
  *   era.
- * Solo pinta el contenido; la tarjeta la pone cada página.
+ * Solo pinta el contenido; la tarjeta la pone cada página. La atención
+ * completa (todos los exámenes, AtencionTecnica) se pinta con atencion():
+ * un plegable por examen, con la audiometría y sus secciones adentro.
  */
 final class AudiometriaTecnicaVista
 {
@@ -35,21 +38,68 @@ final class AudiometriaTecnicaVista
         'tinnitus' => 'Tinnitumetría',
     ];
 
+    /** Solo la audiometría: el puntaje grande y sus secciones. */
     public static function render(array $res, bool $docente): void
     {
-        $p = $res['puntaje'];
+        self::cabeza($res['puntaje'], 'Logro de la técnica, con cada paso según su peso y cuánto se cumplió');
+        self::seccionesAudiometria($res, $docente);
+    }
+
+    /**
+     * La técnica de la atención completa (AtencionTecnica::combinar): el
+     * puntaje de todo junto, los chips de cada examen y un plegable por
+     * examen en el orden de la atención. Cada plegable lleva id
+     * "tec-<examen>" para que los chips y otras páginas salten a él.
+     */
+    public static function atencion(array $tec, bool $docente): void
+    {
+        self::cabeza($tec['puntaje'], 'Logro de la técnica de la atención, con todos los exámenes que se hicieron: cada paso según su peso y cuánto se cumplió');
+        foreach ($tec['examenes'] as $k => $p) {
+            $titulo = AtencionTecnica::EXAMENES[$k];
+            if ($k !== 'audiometria') {
+                self::seccion($titulo, $tec[$k], $docente, 'tec-' . $k);
+                continue;
+            }
+            ?>
+            <details id="tec-audiometria" style="margin:0.5rem 0; border-top:1px solid var(--color-border, #ddd); padding-top:0.4rem;">
+                <summary style="cursor:pointer;"><?php self::resumen($titulo, $p, $docente, []); ?></summary>
+                <div style="margin:0.2rem 0 0.4rem 1.1rem;"><?php self::seccionesAudiometria($tec['audiometria'], $docente); ?></div>
+            </details>
+            <?php
+        }
+    }
+
+    /**
+     * Un chip por examen con su porcentaje, que salta al plegable del
+     * examen ($href + "#tec-<examen>"). Para la cabecera de la atención.
+     */
+    public static function chips(array $tec, string $href = ''): void
+    {
+        foreach ($tec['examenes'] as $k => $p) {
+            ?><a class="tag" href="<?= htmlspecialchars($href) ?>#tec-<?= htmlspecialchars($k) ?>" title="<?= htmlspecialchars(AtencionTecnica::EXAMENES[$k]) ?>: <?= (int) $p['cumple'] ?> de <?= (int) $p['total'] ?> pasos"><?= htmlspecialchars(AtencionTecnica::CORTOS[$k]) ?> <strong style="color:<?= self::color($p['pct']) ?>;"><?= self::pct($p['pct']) ?></strong></a> <?php
+        }
+    }
+
+    /** El porcentaje grande con su barra. */
+    private static function cabeza(array $p, string $que): void
+    {
         ?>
         <div style="display:flex; align-items:center; gap:0.8rem; margin:0.3rem 0 0.5rem; flex-wrap:wrap;">
             <span style="font-size:1.8em; font-weight:700; color:<?= self::color($p['pct']) ?>;"><?= self::pct($p['pct']) ?></span>
             <span style="flex:1; min-width:8rem;">
                 <?php self::barra($p['pct']); ?>
-                <span style="font-size:0.85em; opacity:0.8;">Logro de la técnica, con cada paso según su peso y cuánto se cumplió: <?= (int) $p['cumple'] ?> de <?= (int) $p['total'] ?> pasos completos.</span>
+                <span style="font-size:0.85em; opacity:0.8;"><?= htmlspecialchars($que) ?>: <?= (int) $p['cumple'] ?> de <?= (int) $p['total'] ?> pasos completos.</span>
             </span>
         </div>
-        <?php if ($res['reconstruido']): ?>
-        <p class="help" style="opacity:0.8;">Atención registrada antes de la versión actual del audiómetro: lo que oyó el paciente se recalculó y la duración de los estímulos no se puede medir.</p>
-        <?php endif; ?>
         <?php
+    }
+
+    /** Las secciones de la audiometría que tienen algo, con el aviso de reconstrucción. */
+    private static function seccionesAudiometria(array $res, bool $docente): void
+    {
+        if (!empty($res['reconstruido'])): ?>
+        <p class="help" style="opacity:0.8;">Atención registrada antes de la versión actual del audiómetro: lo que oyó el paciente se recalculó y la duración de los estímulos no se puede medir.</p>
+        <?php endif;
         foreach (self::TITULOS as $k => $titulo) {
             $s = $res[$k] ?? null;
             if ($s === null) {
@@ -64,20 +114,11 @@ final class AudiometriaTecnicaVista
     }
 
     /** Una sección plegada: el título trae el porcentaje; adentro, el detalle. */
-    public static function seccion(string $titulo, array $s, bool $docente): void
+    public static function seccion(string $titulo, array $s, bool $docente, string $id = ''): void
     {
-        $p = $s['puntaje'];
-        $pendientes = $p['total'] - $p['cumple'];
         ?>
-        <details style="margin:0.5rem 0; border-top:1px solid var(--color-border, #ddd); padding-top:0.4rem;">
-            <summary style="cursor:pointer;">
-                <strong><?= htmlspecialchars($titulo) ?></strong>
-                · <span style="color:<?= self::color($p['pct']) ?>; font-weight:700;"><?= self::pct($p['pct']) ?></span>
-                <span style="opacity:0.75; font-size:0.9em;">(<?= (int) $p['cumple'] ?> de <?= (int) $p['total'] ?><?= $pendientes > 0 ? ' · ' . $pendientes . ($docente ? ' sin cumplir' : ' para revisar') : '' ?>)</span>
-                <?php foreach ($s['puntaje_oidos'] ?? [] as $oido => $po): ?>
-                <span style="opacity:0.75; font-size:0.9em;"> · <?= htmlspecialchars((string) $oido) ?> <?= self::pct($po['pct']) ?></span>
-                <?php endforeach; ?>
-            </summary>
+        <details<?= $id !== '' ? ' id="' . htmlspecialchars($id) . '"' : '' ?> style="margin:0.5rem 0; border-top:1px solid var(--color-border, #ddd); padding-top:0.4rem;">
+            <summary style="cursor:pointer;"><?php self::resumen($titulo, $s['puntaje'], $docente, $s['puntaje_oidos'] ?? []); ?></summary>
             <ul style="list-style:none; margin:0.3rem 0 0; padding:0;">
                 <?php foreach ($s['reglas'] as $r) { self::regla($r, $docente); } ?>
             </ul>
@@ -98,6 +139,20 @@ final class AudiometriaTecnicaVista
             <?php if (!empty($s['umbrales'])) { self::tabla($s['umbrales'], $docente); } ?>
             <?php if (!empty($s['resultado'])) { self::resultado($s['resultado'], $docente); } ?>
         </details>
+        <?php
+    }
+
+    /** "Otoscopía · 62 % (5 de 8 · 3 sin cumplir) · OD 60 %": la línea de un plegable. */
+    private static function resumen(string $titulo, array $p, bool $docente, array $oidos): void
+    {
+        $pendientes = $p['total'] - $p['cumple'];
+        ?>
+                <strong><?= htmlspecialchars($titulo) ?></strong>
+                · <span style="color:<?= self::color($p['pct']) ?>; font-weight:700;"><?= self::pct($p['pct']) ?></span>
+                <span style="opacity:0.75; font-size:0.9em;">(<?= (int) $p['cumple'] ?> de <?= (int) $p['total'] ?><?= $pendientes > 0 ? ' · ' . $pendientes . ($docente ? ' sin cumplir' : ' para revisar') : '' ?>)</span>
+                <?php foreach ($oidos as $oido => $po): ?>
+                <span style="opacity:0.75; font-size:0.9em;"> · <?= htmlspecialchars((string) $oido) ?> <?= self::pct($po['pct']) ?></span>
+                <?php endforeach; ?>
         <?php
     }
 

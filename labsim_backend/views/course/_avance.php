@@ -1,9 +1,11 @@
 <?php
 /**
- * Pestaña Avance: cómo va el curso. Cifras del curso, objetivos de
- * aprendizaje (texto del docente, opcionalmente atado a un indicador con
- * meta), quién necesita atención, lo que más le cuesta al curso, la marcha
- * por semana y la tabla de alumnos. Cálculo en CourseAvance.
+ * Pestaña Avance: cómo va el curso. Primero lo que se mira cada semana
+ * (cifras, quién necesita atención, lo que más cuesta, la tabla de alumnos
+ * y la marcha por semana); después el detalle largo (audiometría del curso,
+ * agenda con duración) y al final los objetivos de aprendizaje (texto del
+ * docente, opcionalmente atado a un indicador con meta). Cálculo en
+ * CourseAvance.
  *
  * Espera: $courseId, $objetivos, $faltaSchema, $avanceAlumnos,
  *         $avanceSemanas, $pasosCurso, $necesitan, $agendaAvance,
@@ -17,7 +19,15 @@ $informesCurso = array_sum(array_column($avanceAlumnos, 'informes'));
 $practicaCurso = array_sum(array_column($avanceAlumnos, 'practica'));
 $promedios = array_values(array_filter(array_column($avanceAlumnos, 'tecnica_promedio'), static fn($v): bool => $v !== null));
 $tecnicaCurso = AlumnoIndicadores::promedio($promedios);
-// Tendencia del curso: todas las audiometrías en orden de fecha.
+// Promedio de cada examen entre los alumnos que lo hicieron; solo los que alguien hizo.
+$examenesCurso = [];
+foreach (array_keys(AtencionTecnica::EXAMENES) as $k) {
+    $v = AlumnoIndicadores::promedio(array_values(array_filter(array_column($avanceAlumnos, 'tecnica_' . $k), static fn($x): bool => $x !== null)));
+    if ($v !== null) {
+        $examenesCurso[$k] = $v;
+    }
+}
+// Tendencia del curso: todas las atenciones con técnica en orden de fecha.
 $todas = [];
 foreach ($avanceAlumnos as $al) {
     foreach ($al['serie'] as $p) {
@@ -76,7 +86,7 @@ $selectIndicador = static function (string $elegido) use ($indicadores): void {
     </div>
     <div class="kpi-c">
         <div class="kpi-c-valor" style="color:<?= AudiometriaTecnicaVista::color($tecnicaCurso) ?>;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($tecnicaCurso)) ?></div>
-        <div class="kpi-c-nombre">Técnica de audiometría</div>
+        <div class="kpi-c-nombre">Técnica de la atención</div>
         <div class="kpi-c-pie">
             <?php if ($tendenciaCurso !== null): ?>
             <span class="<?= $tendenciaCurso > 0 ? 'kpi-sube' : ($tendenciaCurso < 0 ? 'kpi-baja' : '') ?>"><?= $tendenciaCurso > 0 ? '▲ +' : ($tendenciaCurso < 0 ? '▼ ' : '= ') ?><?= $tendenciaCurso ?> pts</span>
@@ -84,6 +94,9 @@ $selectIndicador = static function (string $elegido) use ($indicadores): void {
             <?php else: ?>
             promedio de los alumnos
             <?php endif; ?>
+            <?php foreach ($examenesCurso as $k => $v): ?>
+            <br><?= htmlspecialchars(AtencionTecnica::CORTOS[$k]) ?> <span style="color:<?= AudiometriaTecnicaVista::color($v) ?>; font-weight:600;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($v)) ?></span>
+            <?php endforeach; ?>
         </div>
     </div>
     <div class="kpi-c">
@@ -95,94 +108,6 @@ $selectIndicador = static function (string $elegido) use ($indicadores): void {
         <div class="kpi-c-nombre">Objetivos cumplidos</div>
         <div class="kpi-c-pie"><?= $medidos ? 'de los alumnos con datos, en ' . count($medidos) . ' objetivo(s) medido(s)' : 'sin objetivos medidos todavía' ?></div>
     </div>
-</div>
-
-<div class="card">
-    <strong>Objetivos de aprendizaje</strong>
-    <p class="help help--mt">
-        El texto lo escribe el docente. Si se elige un indicador y una meta, se cuenta qué alumnos la alcanzan con lo que ya
-        registra la app en este curso; un alumno sin datos para ese indicador todavía no cuenta ni a favor ni en contra.
-        Sin indicador, el objetivo solo se lista.
-    </p>
-
-    <?php if ($objetivos): ?>
-    <ol class="objetivos">
-        <?php foreach ($objetivos as $i => $o): ?>
-        <?php $evaluados = $o['cumplen'] + $o['no_cumplen']; $pct = $evaluados > 0 ? (int) round(100 * $o['cumplen'] / $evaluados) : null; ?>
-        <li class="objetivo">
-            <div class="objetivo-cabeza">
-                <span class="objetivo-texto"><?= htmlspecialchars($o['texto']) ?></span>
-                <span class="objetivo-acciones">
-                    <form method="post" class="inline">
-                    <?= csrf_field() ?>
-                        <input type="hidden" name="form_action" value="objective_move">
-                        <input type="hidden" name="course_id" value="<?= $courseId ?>">
-                        <input type="hidden" name="objective_id" value="<?= (int) $o['id'] ?>">
-                        <button type="submit" name="dir" value="up" class="btn btn--ghost btn--xs" title="Subir"<?= $i === 0 ? ' disabled' : '' ?>>▲</button>
-                        <button type="submit" name="dir" value="down" class="btn btn--ghost btn--xs" title="Bajar"<?= $i === count($objetivos) - 1 ? ' disabled' : '' ?>>▼</button>
-                    </form>
-                    <details class="row-menu objetivo-editar">
-                        <summary class="btn btn--ghost btn--xs" title="Editar">✎</summary>
-                        <div class="objetivo-panel">
-                            <form method="post" class="objetivo-form">
-                            <?= csrf_field() ?>
-                                <input type="hidden" name="course_id" value="<?= $courseId ?>">
-                                <input type="hidden" name="objective_id" value="<?= (int) $o['id'] ?>">
-                                <label class="field-label">Objetivo
-                                    <textarea name="texto" class="textarea objetivo-textarea" rows="2" required><?= htmlspecialchars($o['texto']) ?></textarea>
-                                </label>
-                                <label class="field-label">Se mide con <?php $selectIndicador((string) $o['indicador']); ?></label>
-                                <label class="field-label">Meta
-                                    <input type="text" inputmode="decimal" name="meta" class="input input--narrow" value="<?= $o['meta'] !== null ? htmlspecialchars(rtrim(rtrim((string) $o['meta'], '0'), '.')) : '' ?>">
-                                </label>
-                                <div class="row">
-                                    <button type="submit" name="form_action" value="objective_edit" class="btn btn--sm">Guardar</button>
-                                    <button type="submit" name="form_action" value="objective_delete" class="btn btn--danger btn--sm"
-                                            onclick="return confirm('¿Eliminar este objetivo?');">Eliminar</button>
-                                </div>
-                            </form>
-                        </div>
-                    </details>
-                </span>
-            </div>
-            <?php if ($o['indicador'] !== '' && isset($indicadores[$o['indicador']])): ?>
-            <div class="objetivo-medida">
-                <span class="tag"><?= htmlspecialchars($indicadores[$o['indicador']]['label']) ?> <?= htmlspecialchars(CourseAvance::metaTexto($o['indicador'], $o['meta'])) ?></span>
-                <span class="objetivo-barra" title="<?= $o['cumplen'] ?> cumplen · <?= $o['no_cumplen'] ?> no · <?= $o['sin_datos'] ?> sin datos">
-                    <span class="objetivo-barra-si" style="width:<?= $nAlumnos ? round(100 * $o['cumplen'] / $nAlumnos, 1) : 0 ?>%;"></span><span class="objetivo-barra-no" style="width:<?= $nAlumnos ? round(100 * $o['no_cumplen'] / $nAlumnos, 1) : 0 ?>%;"></span>
-                </span>
-                <span class="objetivo-cuenta">
-                    <strong><?= $o['cumplen'] ?></strong> de <?= $evaluados ?> con datos<?= $pct !== null ? " ({$pct} %)" : '' ?><?= $o['sin_datos'] ? ' · ' . $o['sin_datos'] . ' sin datos' : '' ?>
-                </span>
-            </div>
-            <?php else: ?>
-            <div class="objetivo-medida"><span class="help help--xs">Sin medición automática.</span></div>
-            <?php endif; ?>
-        </li>
-        <?php endforeach; ?>
-    </ol>
-    <?php elseif (!$faltaSchema): ?>
-    <p class="muted">Este curso todavía no tiene objetivos.</p>
-    <?php endif; ?>
-
-    <?php if (!$faltaSchema): ?>
-    <details class="section-sep objetivo-nuevo"<?= $objetivos ? '' : ' open' ?>>
-        <summary><strong>+ Agregar objetivo</strong></summary>
-        <form method="post" class="objetivo-form objetivo-form--linea">
-        <?= csrf_field() ?>
-            <input type="hidden" name="form_action" value="objective_add">
-            <input type="hidden" name="course_id" value="<?= $courseId ?>">
-            <label class="field-label objetivo-campo-texto">Objetivo
-                <input type="text" name="texto" class="input" maxlength="500" required>
-            </label>
-            <label class="field-label">Se mide con <?php $selectIndicador(''); ?></label>
-            <label class="field-label">Meta
-                <input type="text" inputmode="decimal" name="meta" class="input input--narrow">
-            </label>
-            <button type="submit" class="btn btn--sm">Agregar</button>
-        </form>
-    </details>
-    <?php endif; ?>
 </div>
 
 <div class="avance-columnas">
@@ -205,7 +130,7 @@ $selectIndicador = static function (string $elegido) use ($indicadores): void {
 
     <div class="card">
         <strong>Lo que más le cuesta al curso</strong>
-        <p class="help help--xs">Pasos de la técnica de audiometría que cada alumno no cumplió en la mayoría de sus audiometrías.</p>
+        <p class="help help--xs">Pasos de la técnica (todos los exámenes) que cada alumno no cumplió en la mayoría de las atenciones donde se evaluaron.</p>
         <?php if ($pasosCurso): ?>
         <div class="pasos-curso">
             <?php foreach ($pasosCurso as $p): ?>
@@ -224,6 +149,65 @@ $selectIndicador = static function (string $elegido) use ($indicadores): void {
         <?php endif; ?>
     </div>
 </div>
+
+<div class="card">
+    <strong>Alumnos (<?= $nAlumnos ?>)</strong>
+    <p class="help help--xs">Técnica: promedio de sus atenciones con todos los exámenes juntos; al lado, el promedio de cada examen que hizo. ✓ alcanza la meta · ✗ no la alcanza · — sin datos todavía. El nombre lleva a su ficha.</p>
+    <div class="table-wrap">
+    <table class="table-dense avance-tabla">
+        <tr>
+            <th>Alumno</th><th>Atenciones</th><th title="Mediana de sus atenciones cerradas">Duración</th><th>Técnica</th>
+            <?php foreach ($examenesCurso as $k => $_): ?><th class="col-examen"><?= htmlspecialchars(AtencionTecnica::CORTOS[$k]) ?></th><?php endforeach; ?>
+            <th>Informes</th><th>Última</th>
+            <?php foreach ($medidos as $j => $o): ?>
+            <th class="col-objetivo" title="<?= htmlspecialchars($o['texto'] . ' — ' . ($indicadores[$o['indicador']]['label'] ?? '') . ' ' . CourseAvance::metaTexto($o['indicador'], $o['meta'])) ?>">Obj. <?= $j + 1 ?></th>
+            <?php endforeach; ?>
+        </tr>
+        <?php foreach ($avanceAlumnos as $uid => $al): ?>
+        <tr>
+            <td><a href="student.php?id=<?= (int) $uid ?>"><?= htmlspecialchars($al['nombre']) ?></a></td>
+            <td><?= $al['atenciones'] ?><?= $al['en_curso'] ? ' <span class="help help--xs">+' . $al['en_curso'] . ' en curso</span>' : '' ?></td>
+            <td class="nowrap"><?= $al['duracion'] !== null ? $al['duracion'] . ' min' : '—' ?></td>
+            <td style="color:<?= AudiometriaTecnicaVista::color($al['tecnica_promedio']) ?>; font-weight:600;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($al['tecnica_promedio'])) ?></td>
+            <?php foreach ($examenesCurso as $k => $_): ?>
+            <td class="col-examen" style="color:<?= AudiometriaTecnicaVista::color($al['tecnica_' . $k]) ?>;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($al['tecnica_' . $k])) ?></td>
+            <?php endforeach; ?>
+            <td><?= $al['informes'] ?></td>
+            <td class="nowrap help"><?= htmlspecialchars($al['ultima'] ?? '—') ?></td>
+            <?php foreach ($medidos as $o): ?>
+            <?php $v = $al[$o['indicador']] ?? null; $c = CourseAvance::cumple($o['indicador'], $v, $o['meta']); ?>
+            <td class="col-objetivo <?= $c === null ? '' : ($c ? 'obj-si' : 'obj-no') ?>" title="<?= $v === null ? 'sin datos' : htmlspecialchars((string) $v . ($indicadores[$o['indicador']]['unidad'] !== '' ? ' ' . $indicadores[$o['indicador']]['unidad'] : '')) ?>">
+                <?= $c === null ? '—' : ($c ? '✓' : '✗') ?>
+            </td>
+            <?php endforeach; ?>
+        </tr>
+        <?php endforeach; ?>
+        <?php if (!$avanceAlumnos): ?>
+        <tr><td colspan="<?= 6 + count($examenesCurso) + count($medidos) ?>" class="muted">Sin alumnos matriculados.</td></tr>
+        <?php endif; ?>
+    </table>
+    </div>
+</div>
+
+<?php if ($avanceSemanas): ?>
+<div class="card">
+    <strong>Semana a semana</strong>
+    <p class="help help--xs">Atenciones cerradas (barra), su duración promedio y la técnica promedio de las atenciones de cada semana.</p>
+    <?php $maxAt = max(array_column($avanceSemanas, 'atenciones') ?: [1]) ?: 1; ?>
+    <div class="semanas">
+        <?php foreach ($avanceSemanas as $lunes => $s): ?>
+        <div class="semana">
+            <span class="semana-fecha"><?= htmlspecialchars(date('d-m', strtotime($lunes))) ?></span>
+            <span class="semana-barra"><span style="width:<?= round(100 * $s['atenciones'] / $maxAt, 1) ?>%;"></span></span>
+            <span class="semana-n"><?= $s['atenciones'] ?></span>
+            <span class="semana-dur" title="Duración promedio"><?= htmlspecialchars(AlumnoIndicadores::minutos($s['duracion_s'])) ?></span>
+            <span class="semana-tec" style="color:<?= AudiometriaTecnicaVista::color($s['tecnica']) ?>;"
+                  title="<?= $s['n_tecnica'] ?> atención(es) con técnica"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($s['tecnica'])) ?></span>
+        </div>
+        <?php endforeach; ?>
+    </div>
+</div>
+<?php endif; ?>
 
 <?php if (!empty($estadisticas['n'])): ?>
 <?php
@@ -367,56 +351,90 @@ $meses = ['01' => 'enero', '02' => 'febrero', '03' => 'marzo', '04' => 'abril', 
 </div>
 <?php endif; ?>
 
-<?php if ($avanceSemanas): ?>
 <div class="card">
-    <strong>Semana a semana</strong>
-    <p class="help help--xs">Atenciones cerradas (barra), su duración promedio y la técnica promedio de las audiometrías de cada semana.</p>
-    <?php $maxAt = max(array_column($avanceSemanas, 'atenciones') ?: [1]) ?: 1; ?>
-    <div class="semanas">
-        <?php foreach ($avanceSemanas as $lunes => $s): ?>
-        <div class="semana">
-            <span class="semana-fecha"><?= htmlspecialchars(date('d-m', strtotime($lunes))) ?></span>
-            <span class="semana-barra"><span style="width:<?= round(100 * $s['atenciones'] / $maxAt, 1) ?>%;"></span></span>
-            <span class="semana-n"><?= $s['atenciones'] ?></span>
-            <span class="semana-dur" title="Duración promedio"><?= htmlspecialchars(AlumnoIndicadores::minutos($s['duracion_s'])) ?></span>
-            <span class="semana-tec" style="color:<?= AudiometriaTecnicaVista::color($s['tecnica']) ?>;"
-                  title="<?= $s['n_tecnica'] ?> audiometría(s)"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($s['tecnica'])) ?></span>
-        </div>
-        <?php endforeach; ?>
-    </div>
-</div>
-<?php endif; ?>
+    <strong>Objetivos de aprendizaje</strong>
+    <p class="help help--mt">
+        El texto lo escribe el docente. Si se elige un indicador y una meta, se cuenta qué alumnos la alcanzan con lo que ya
+        registra la app en este curso; un alumno sin datos para ese indicador todavía no cuenta ni a favor ni en contra.
+        Sin indicador, el objetivo solo se lista.
+    </p>
 
-<div class="card">
-    <strong>Alumnos (<?= $nAlumnos ?>)</strong>
-    <p class="help help--xs">✓ alcanza la meta · ✗ no la alcanza · — sin datos todavía. El nombre lleva a su ficha.</p>
-    <div class="table-wrap">
-    <table class="table-dense avance-tabla">
-        <tr>
-            <th>Alumno</th><th>Atenciones</th><th title="Mediana de sus atenciones cerradas">Duración</th><th>Técnica</th><th>Informes</th><th>Última</th>
-            <?php foreach ($medidos as $j => $o): ?>
-            <th class="col-objetivo" title="<?= htmlspecialchars($o['texto'] . ' — ' . ($indicadores[$o['indicador']]['label'] ?? '') . ' ' . CourseAvance::metaTexto($o['indicador'], $o['meta'])) ?>">Obj. <?= $j + 1 ?></th>
-            <?php endforeach; ?>
-        </tr>
-        <?php foreach ($avanceAlumnos as $uid => $al): ?>
-        <tr>
-            <td><a href="student.php?id=<?= (int) $uid ?>"><?= htmlspecialchars($al['nombre']) ?></a></td>
-            <td><?= $al['atenciones'] ?><?= $al['en_curso'] ? ' <span class="help help--xs">+' . $al['en_curso'] . ' en curso</span>' : '' ?></td>
-            <td class="nowrap"><?= $al['duracion'] !== null ? $al['duracion'] . ' min' : '—' ?></td>
-            <td style="color:<?= AudiometriaTecnicaVista::color($al['tecnica_promedio']) ?>; font-weight:600;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($al['tecnica_promedio'])) ?></td>
-            <td><?= $al['informes'] ?></td>
-            <td class="nowrap help"><?= htmlspecialchars($al['ultima'] ?? '—') ?></td>
-            <?php foreach ($medidos as $o): ?>
-            <?php $v = $al[$o['indicador']] ?? null; $c = CourseAvance::cumple($o['indicador'], $v, $o['meta']); ?>
-            <td class="col-objetivo <?= $c === null ? '' : ($c ? 'obj-si' : 'obj-no') ?>" title="<?= $v === null ? 'sin datos' : htmlspecialchars((string) $v . ($indicadores[$o['indicador']]['unidad'] !== '' ? ' ' . $indicadores[$o['indicador']]['unidad'] : '')) ?>">
-                <?= $c === null ? '—' : ($c ? '✓' : '✗') ?>
-            </td>
-            <?php endforeach; ?>
-        </tr>
+    <?php if ($objetivos): ?>
+    <ol class="objetivos">
+        <?php foreach ($objetivos as $i => $o): ?>
+        <?php $evaluados = $o['cumplen'] + $o['no_cumplen']; $pct = $evaluados > 0 ? (int) round(100 * $o['cumplen'] / $evaluados) : null; ?>
+        <li class="objetivo">
+            <div class="objetivo-cabeza">
+                <span class="objetivo-texto"><?= htmlspecialchars($o['texto']) ?></span>
+                <span class="objetivo-acciones">
+                    <form method="post" class="inline">
+                    <?= csrf_field() ?>
+                        <input type="hidden" name="form_action" value="objective_move">
+                        <input type="hidden" name="course_id" value="<?= $courseId ?>">
+                        <input type="hidden" name="objective_id" value="<?= (int) $o['id'] ?>">
+                        <button type="submit" name="dir" value="up" class="btn btn--ghost btn--xs" title="Subir"<?= $i === 0 ? ' disabled' : '' ?>>▲</button>
+                        <button type="submit" name="dir" value="down" class="btn btn--ghost btn--xs" title="Bajar"<?= $i === count($objetivos) - 1 ? ' disabled' : '' ?>>▼</button>
+                    </form>
+                    <details class="row-menu objetivo-editar">
+                        <summary class="btn btn--ghost btn--xs" title="Editar">✎</summary>
+                        <div class="objetivo-panel">
+                            <form method="post" class="objetivo-form">
+                            <?= csrf_field() ?>
+                                <input type="hidden" name="course_id" value="<?= $courseId ?>">
+                                <input type="hidden" name="objective_id" value="<?= (int) $o['id'] ?>">
+                                <label class="field-label">Objetivo
+                                    <textarea name="texto" class="textarea objetivo-textarea" rows="2" required><?= htmlspecialchars($o['texto']) ?></textarea>
+                                </label>
+                                <label class="field-label">Se mide con <?php $selectIndicador((string) $o['indicador']); ?></label>
+                                <label class="field-label">Meta
+                                    <input type="text" inputmode="decimal" name="meta" class="input input--narrow" value="<?= $o['meta'] !== null ? htmlspecialchars(rtrim(rtrim((string) $o['meta'], '0'), '.')) : '' ?>">
+                                </label>
+                                <div class="row">
+                                    <button type="submit" name="form_action" value="objective_edit" class="btn btn--sm">Guardar</button>
+                                    <button type="submit" name="form_action" value="objective_delete" class="btn btn--danger btn--sm"
+                                            onclick="return confirm('¿Eliminar este objetivo?');">Eliminar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </details>
+                </span>
+            </div>
+            <?php if ($o['indicador'] !== '' && isset($indicadores[$o['indicador']])): ?>
+            <div class="objetivo-medida">
+                <span class="tag"><?= htmlspecialchars($indicadores[$o['indicador']]['label']) ?> <?= htmlspecialchars(CourseAvance::metaTexto($o['indicador'], $o['meta'])) ?></span>
+                <span class="objetivo-barra" title="<?= $o['cumplen'] ?> cumplen · <?= $o['no_cumplen'] ?> no · <?= $o['sin_datos'] ?> sin datos">
+                    <span class="objetivo-barra-si" style="width:<?= $nAlumnos ? round(100 * $o['cumplen'] / $nAlumnos, 1) : 0 ?>%;"></span><span class="objetivo-barra-no" style="width:<?= $nAlumnos ? round(100 * $o['no_cumplen'] / $nAlumnos, 1) : 0 ?>%;"></span>
+                </span>
+                <span class="objetivo-cuenta">
+                    <strong><?= $o['cumplen'] ?></strong> de <?= $evaluados ?> con datos<?= $pct !== null ? " ({$pct} %)" : '' ?><?= $o['sin_datos'] ? ' · ' . $o['sin_datos'] . ' sin datos' : '' ?>
+                </span>
+            </div>
+            <?php else: ?>
+            <div class="objetivo-medida"><span class="help help--xs">Sin medición automática.</span></div>
+            <?php endif; ?>
+        </li>
         <?php endforeach; ?>
-        <?php if (!$avanceAlumnos): ?>
-        <tr><td colspan="<?= 6 + count($medidos) ?>" class="muted">Sin alumnos matriculados.</td></tr>
-        <?php endif; ?>
-    </table>
-    </div>
+    </ol>
+    <?php elseif (!$faltaSchema): ?>
+    <p class="muted">Este curso todavía no tiene objetivos.</p>
+    <?php endif; ?>
+
+    <?php if (!$faltaSchema): ?>
+    <details class="section-sep objetivo-nuevo"<?= $objetivos ? '' : ' open' ?>>
+        <summary><strong>+ Agregar objetivo</strong></summary>
+        <form method="post" class="objetivo-form objetivo-form--linea">
+        <?= csrf_field() ?>
+            <input type="hidden" name="form_action" value="objective_add">
+            <input type="hidden" name="course_id" value="<?= $courseId ?>">
+            <label class="field-label objetivo-campo-texto">Objetivo
+                <input type="text" name="texto" class="input" maxlength="500" required>
+            </label>
+            <label class="field-label">Se mide con <?php $selectIndicador(''); ?></label>
+            <label class="field-label">Meta
+                <input type="text" inputmode="decimal" name="meta" class="input input--narrow">
+            </label>
+            <button type="submit" class="btn btn--sm">Agregar</button>
+        </form>
+    </details>
+    <?php endif; ?>
 </div>

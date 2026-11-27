@@ -9,6 +9,7 @@ require_once __DIR__ . '/../../src/Oirs.php';
 require_once __DIR__ . '/../../src/ReportFile.php';
 require_once __DIR__ . '/../../src/AlumnoIndicadores.php';
 require_once __DIR__ . '/../../src/CourseAvance.php';
+require_once __DIR__ . '/../../src/AtencionTecnica.php';
 require_once __DIR__ . '/../../views/indicadores/tecnica.php';
 require_once __DIR__ . '/../../views/indicadores/faltas_graves.php';
 
@@ -20,7 +21,8 @@ require_once __DIR__ . '/../../views/indicadores/faltas_graves.php';
  * Antes mostraba "bloques", "delta promedio" y "pausas largas", que salen
  * del registro de acciones y no le dicen nada a un alumno (y obligaban a
  * leer ese registro entero en cada visita). Ahora no se lee: la técnica
- * sale guardada (AudiometriaTecnica::deAtenciones).
+ * sale guardada (AtencionTecnica::deAtenciones: todos los exámenes de la
+ * atención juntos).
  */
 
 $me = Auth::requireStudentSession();
@@ -42,7 +44,7 @@ $todas = $stmt->fetchAll();
 $attendances = array_values(array_filter($todas, static fn (array $a): bool => $a['practice_id'] === null));
 $practicas = array_values(array_filter($todas, static fn (array $a): bool => $a['practice_id'] !== null));
 
-$tecnicas = array_filter(AudiometriaTecnica::deAtenciones($uid, array_map('intval', array_column($todas, 'appointment_id'))));
+$tecnicas = array_filter(AtencionTecnica::deAtenciones($uid, array_map('intval', array_column($todas, 'appointment_id'))));
 $faltas = FaltasGraves::deAtenciones($uid, array_map('intval', array_column($todas, 'appointment_id')));
 
 // Por cita: preguntas al paciente, informes, comentarios del docente y avisos.
@@ -79,7 +81,7 @@ $comentariosDe = static function (int $ap) use ($comentariosChat, $comentariosAt
 };
 
 // Indicadores de arriba (solo prácticos, salvo la técnica: la práctica
-// libre también es audiometría y cuenta para ver si mejora).
+// libre también se evalúa y cuenta para ver si mejora).
 $serie = [];
 foreach (array_reverse($todas) as $a) {
     $ap = (int) $a['appointment_id'];
@@ -165,7 +167,7 @@ $lista = static function (array $filas) use ($tecnicas, $preguntas, $informes, $
                 <?= faltas_graves_etiqueta($faltas[$ap] ?? []) ?>
                 <?php if ($duracionS !== null): ?><span class="dato" title="Desde que apretaste Atender hasta que cerraste">⏱ <?= htmlspecialchars(AlumnoIndicadores::minutos($duracionS)) ?></span><?php endif; ?>
                 <?php if (isset($preguntas[$ap])): ?><span class="dato" title="Preguntas que le hiciste al paciente">💬 <?= $preguntas[$ap] ?> pregunta<?= $preguntas[$ap] === 1 ? '' : 's' ?></span><?php endif; ?>
-                <?php if ($tec !== null && $tec['pct'] !== null): ?><span class="dato dato--fuerte" style="color:<?= AudiometriaTecnicaVista::color($tec['pct']) ?>;" title="<?= (int) $tec['cumple'] ?> de <?= (int) $tec['total'] ?> pasos de la técnica">Técnica <?= (int) $tec['pct'] ?> %</span><?php endif; ?>
+                <?php if ($tec !== null && $tec['pct'] !== null): ?><span class="dato dato--fuerte" style="color:<?= AudiometriaTecnicaVista::color($tec['pct']) ?>;" title="<?= htmlspecialchars(AtencionTecnica::desglose($tecnicas[$ap] ?? null)) ?> (<?= (int) $tec['cumple'] ?> de <?= (int) $tec['total'] ?> pasos de la técnica)">Técnica <?= (int) $tec['pct'] ?> %</span><?php endif; ?>
                 <?php foreach ($informes[$ap] ?? [] as $r): ?><span class="tag"><?= htmlspecialchars(ReportFile::SHORT_LABELS[$r['tipo']] ?? $r['tipo']) ?></span><?php endforeach; ?>
                 <?php if ($nComentarios > 0): ?><span class="tag tag--info">Tu docente comentó (<?= $nComentarios ?>)</span><?php endif; ?>
                 <?php foreach ($avisos[$ap] ?? [] as $m): ?>
@@ -187,14 +189,14 @@ $lista = static function (array $filas) use ($tecnicas, $preguntas, $informes, $
     </div>
     <div class="kpi">
         <div class="kpi-valor" style="color:<?= AudiometriaTecnicaVista::color($tecnicaPromedio) ?>;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($tecnicaPromedio)) ?></div>
-        <div class="kpi-nombre">Tu técnica de audiometría</div>
+        <div class="kpi-nombre">Tu técnica</div>
         <div class="kpi-pie">
             <?php if ($tendencia !== null && $tendencia !== 0): ?>
-            <span class="<?= $tendencia > 0 ? 'kpi-sube' : 'kpi-baja' ?>"><?= $tendencia > 0 ? '▲ subiste ' . $tendencia : '▼ bajaste ' . abs($tendencia) ?> puntos</span> desde tus primeras audiometrías
+            <span class="<?= $tendencia > 0 ? 'kpi-sube' : 'kpi-baja' ?>"><?= $tendencia > 0 ? '▲ subiste ' . $tendencia : '▼ bajaste ' . abs($tendencia) ?> puntos</span> desde tus primeras atenciones
             <?php elseif ($pcts): ?>
             pasos de la técnica que cumpliste, en promedio
             <?php else: ?>
-            cuando hagas una audiometría aparece acá
+            cuando atiendas un paciente aparece acá
             <?php endif; ?>
         </div>
     </div>
@@ -252,12 +254,12 @@ $lista = static function (array $filas) use ($tecnicas, $preguntas, $informes, $
 
 <?php if ($serie): ?>
 <div class="card">
-    <h2>Tu técnica de audiometría, atención por atención</h2>
-    <p class="legend">Cada punto es una audiometría: verde desde 85 %, ámbar desde 60 %. Los huecos son de práctica libre. Pincha un punto para ver qué pasos cumpliste.</p>
+    <h2>Tu técnica, atención por atención</h2>
+    <p class="legend">Cada punto es una atención, con todos los exámenes que hiciste: verde desde 85 %, ámbar desde 60 %. Los huecos son de práctica libre. Pincha un punto para ver qué pasos cumpliste.</p>
     <?php indicadores_tecnica_grafico($serie); ?>
     <?php if ($pasos): ?>
     <h2 style="margin-top:var(--space-6);">En qué fijarte</h2>
-    <p class="legend">Los pasos de la técnica que más se te pasan, y en cuántas audiometrías.</p>
+    <p class="legend">Los pasos de la técnica que más se te pasan, y en cuántas atenciones.</p>
     <?php indicadores_pasos($pasos); ?>
     <?php else: ?>
     <p class="legend" style="margin-top:var(--space-4);">Cumpliste todos los pasos que se pudieron revisar. ¡Bien!</p>

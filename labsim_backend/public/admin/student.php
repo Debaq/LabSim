@@ -10,6 +10,7 @@ require_once __DIR__ . '/../../src/Courses.php';
 require_once __DIR__ . '/../../src/ReportFile.php';
 require_once __DIR__ . '/../../src/ReportVersions.php';
 require_once __DIR__ . '/../../src/AudiometriaTecnicaVista.php';
+require_once __DIR__ . '/../../src/AtencionTecnica.php';
 require_once __DIR__ . '/../../src/AlumnoIndicadores.php';
 require_once __DIR__ . '/../../views/indicadores/tecnica.php';
 require_once __DIR__ . '/../../views/indicadores/faltas_graves.php';
@@ -170,11 +171,11 @@ if ($verRegistro) {
     }
 }
 
-// Técnica de la audiometría por atención (ver AudiometriaTecnica): pasos
-// cumplidos sobre los evaluables, con el detalle en "Ver atención". Se
-// guarda el resultado entero: de ahí salen los pasos que más le cuestan.
-// Las cerradas salen guardadas (ver AudiometriaTecnica::deAtenciones).
-$tecnicaCompleta = array_filter(AudiometriaTecnica::deAtenciones(
+// Técnica de cada atención con todos los exámenes juntos (ver
+// AtencionTecnica), con el detalle en "Ver atención". Se guarda el
+// resultado entero: de ahí salen los pasos que más le cuestan. Las cerradas
+// salen guardadas.
+$tecnicaCompleta = array_filter(AtencionTecnica::deAtenciones(
     $studentId,
     array_map('intval', array_column($todasLasAtenciones, 'appointment_id')),
     $verRegistro ? $allLogs : null
@@ -184,8 +185,18 @@ $faltasByAppt = FaltasGraves::deAtenciones($studentId, array_map('intval', array
 // (feedback al feedback): se avisan en el "Ver atención" de esa fila.
 $respuestasNuevas = ComentarioRespuestas::sinLeerDelAlumno($pdo, $studentId);
 $tecnicaByAppt = array_map(static function (array $t): array {
-    return $t['puntaje'];
+    return $t['puntaje'] + ['desglose' => AtencionTecnica::desglose($t)];
 }, $tecnicaCompleta);
+// Promedio de cada examen sobre las atenciones donde lo hizo.
+$examenesAlumno = [];
+foreach (array_keys(AtencionTecnica::EXAMENES) as $k) {
+    $v = AlumnoIndicadores::promedio(array_values(array_filter(array_map(static function (array $t) use ($k) {
+        return $t['examenes'][$k]['pct'] ?? null;
+    }, $tecnicaCompleta), static fn($x): bool => $x !== null)));
+    if ($v !== null) {
+        $examenesAlumno[$k] = $v;
+    }
+}
 
 // Serie cronológica del logro (la más vieja primero) para el gráfico y la
 // tendencia. Las atenciones vienen de la más nueva a la más vieja.
@@ -285,17 +296,20 @@ admin_header('Alumno: ' . $student['display_name'], $me);
     </div>
     <div class="kpi">
         <div class="kpi-valor" style="color:<?= AudiometriaTecnicaVista::color($tecnicaPromedio) ?>;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($tecnicaPromedio)) ?></div>
-        <div class="kpi-nombre">Técnica de audiometría</div>
+        <div class="kpi-nombre">Técnica de la atención</div>
         <div class="kpi-pie">
             <?php if ($tecnicaTendencia !== null): ?>
             <span class="<?= $tecnicaTendencia > 0 ? 'kpi-sube' : ($tecnicaTendencia < 0 ? 'kpi-baja' : '') ?>">
                 <?= $tecnicaTendencia > 0 ? '▲ +' : ($tecnicaTendencia < 0 ? '▼ ' : '= ') ?><?= $tecnicaTendencia ?> pts
             </span> de las primeras a las últimas
             <?php elseif ($pctsTecnica): ?>
-            de su única audiometría
+            de su única atención evaluada
             <?php else: ?>
-            sin audiometrías todavía
+            sin atenciones evaluadas todavía
             <?php endif; ?>
+            <?php foreach ($examenesAlumno as $k => $v): ?>
+            <br><?= htmlspecialchars(AtencionTecnica::CORTOS[$k]) ?> <span style="color:<?= AudiometriaTecnicaVista::color($v) ?>; font-weight:600;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($v)) ?></span>
+            <?php endforeach; ?>
         </div>
     </div>
     <div class="kpi">
@@ -336,7 +350,7 @@ admin_header('Alumno: ' . $student['display_name'], $me);
 <?php if ($serieTecnica): ?>
 <div class="card">
     <div class="row row--between" style="margin:0; align-items:baseline;">
-        <strong>Técnica de audiometría en el tiempo</strong>
+        <strong>Técnica en el tiempo</strong>
         <span class="help help--xs">verde ≥ 85 % · ámbar ≥ 60 % · rojo debajo · ○ práctica libre</span>
     </div>
     <?php indicadores_tecnica_grafico($serieTecnica); ?>
@@ -344,11 +358,11 @@ admin_header('Alumno: ' . $student['display_name'], $me);
     <?php if ($pasosDificiles): ?>
     <div class="section-sep">
         <strong>Lo que más le cuesta</strong>
-        <p class="help help--xs">Pasos de la técnica que no cumplió, sobre las audiometrías donde se podían evaluar.</p>
+        <p class="help help--xs">Pasos de la técnica (todos los exámenes) que no cumplió, sobre las atenciones donde se podían evaluar.</p>
         <?php indicadores_pasos($pasosDificiles); ?>
     </div>
     <?php elseif (count($serieTecnica) > 0): ?>
-    <p class="help section-sep">Cumplió todos los pasos evaluables en sus audiometrías.</p>
+    <p class="help section-sep">Cumplió todos los pasos evaluables en sus atenciones.</p>
     <?php endif; ?>
 </div>
 <?php endif; ?>
@@ -359,7 +373,7 @@ $tablaAtenciones = static function (array $filas, string $vacio) use ($statsByAp
     ?>
     <div class="table-wrap">
     <table class="table-dense">
-        <tr><th>Cita</th><th>Paciente</th><th>Procedimiento</th><th>Estado</th><th>Duración</th><th title="Preguntas que le hizo al paciente en el chat">Preguntas</th><th title="Logro de la técnica de audiometría (pasos cumplidos sobre los evaluables)">Técnica</th><th>Exámenes</th><th>Nota</th><th></th></tr>
+        <tr><th>Cita</th><th>Paciente</th><th>Procedimiento</th><th>Estado</th><th>Duración</th><th title="Preguntas que le hizo al paciente en el chat">Preguntas</th><th title="Logro de la técnica de la atención, todos los exámenes juntos">Técnica</th><th>Exámenes</th><th>Nota</th><th></th></tr>
         <?php foreach ($filas as $a):
             $aStats = $statsByAppt[(int) $a['appointment_id']] ?? null;
             // Duración real (Atender -> Atendido) siempre que esté cerrada;
@@ -382,7 +396,7 @@ $tablaAtenciones = static function (array $filas, string $vacio) use ($statsByAp
             <td><?= $preguntasByAppt[(int) $a['appointment_id']] ?? '—' ?></td>
             <td><?php $tec = $tecnicaByAppt[(int) $a['appointment_id']] ?? null; ?>
                 <?php if ($tec): ?><a href="chat_detail.php?appointment_id=<?= (int) $a['appointment_id'] ?>&student_id=<?= (int) $studentId ?>#tecnica"
-                   title="<?= (int) $tec['cumple'] ?> de <?= (int) $tec['total'] ?> pasos" style="color:<?= AudiometriaTecnicaVista::color($tec['pct']) ?>; font-weight:600;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($tec['pct'])) ?></a><?php else: ?><span class="muted">—</span><?php endif; ?></td>
+                   title="<?= htmlspecialchars($tec['desglose']) ?> (<?= (int) $tec['cumple'] ?> de <?= (int) $tec['total'] ?> pasos)" style="color:<?= AudiometriaTecnicaVista::color($tec['pct']) ?>; font-weight:600;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($tec['pct'])) ?></a><?php else: ?><span class="muted">—</span><?php endif; ?></td>
             <td>
                 <?php foreach ($reportsByAppt[(int) $a['appointment_id']] ?? [] as $r): ?>
                 <a class="tag" href="report_pdf.php?id=<?= (int) $r['id'] ?>" target="_blank"
@@ -394,7 +408,7 @@ $tablaAtenciones = static function (array $filas, string $vacio) use ($statsByAp
                 <?php endforeach; ?>
                 <?php if (empty($reportsByAppt[(int) $a['appointment_id']])): ?><span class="muted">—</span><?php endif; ?>
             </td>
-            <td class="help"><?= htmlspecialchars($a['nota'] ?: '') ?></td>
+            <td class="help"><div class="nota-corta" title="<?= htmlspecialchars($a['nota'] ?: '') ?>"><?= htmlspecialchars($a['nota'] ?: '') ?></div></td>
             <td class="nowrap"><a href="chat_detail.php?appointment_id=<?= (int) $a['appointment_id'] ?>&student_id=<?= (int) $studentId ?>">Ver atención</a>
                 <?php if (!empty($respuestasNuevas[(int) $a['appointment_id']])): $nResp = $respuestasNuevas[(int) $a['appointment_id']]; ?>
                 <a class="tag tag--warn" href="chat_detail.php?appointment_id=<?= (int) $a['appointment_id'] ?>&student_id=<?= (int) $studentId ?>"

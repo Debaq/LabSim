@@ -96,6 +96,31 @@ details.nav-group[open] .nav-dropdown { display: flex; }
   margin: 0.35rem 0;
 }
 
+/* Enlaces directos del menú (Dashboard, Cursos...): la página actual
+ * subrayada, como pestaña. */
+nav.admin-nav > a.nav-link { padding: 0.15rem 0; border-bottom: 2px solid transparent; }
+nav.admin-nav > a.nav-link[aria-current="page"] { opacity: 1; font-weight: 600; border-bottom-color: currentColor; }
+details.nav-group > summary.nav-label--actual { font-weight: 600; text-decoration: underline; text-underline-offset: 0.3rem; }
+
+/* "Más": un solo desplegable con los grupos en columnas. */
+/* Se ancla a la nav (no al "Más", que queda a la derecha): así las cuatro
+ * columnas parten bajo "Dashboard" y no se salen de la pantalla. */
+nav.admin-nav { position: relative; }
+details.nav-group--mas { position: static; }
+.nav-group .nav-dropdown--grupos { flex-direction: row; gap: var(--space-2); padding: var(--space-3) var(--space-2); left: 0; right: auto; top: calc(100% + 0.3rem); }
+details.nav-group[open] .nav-dropdown--grupos { display: flex; }
+.nav-columna { display: flex; flex-direction: column; min-width: 10rem; }
+.nav-titulo {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.6;
+  padding: var(--space-1) 0.9rem var(--space-2);
+}
+@media (max-width: 60rem) {
+  .nav-group .nav-dropdown--grupos { flex-direction: column; }
+}
+
 /* Main: ancho completo con padding generoso (vs student que usa max-width) */
 main { width: 100%; margin: var(--space-8) auto; padding: 0 var(--space-8); }
 
