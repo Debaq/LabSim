@@ -6,7 +6,7 @@ Al cerrar un ítem se borra de acá; si deja una decisión, va como sección nue
 en `docs/decisiones.md`.
 
 Cada ítem tiene un número fijo para nombrarlo. Al cerrar uno no se renumera
-el resto; un ítem nuevo toma el número siguiente al más alto (hoy 86).
+el resto; un ítem nuevo toma el número siguiente al más alto (hoy 87).
 
 Revisado contra el código el 2026-09-24.
 
@@ -173,6 +173,14 @@ gap significativo. § Parámetros de audiometría configurables por curso
 - [ ] 55. Compliance y presión exactas en la ficha: sortearlas en el backend al
       crear el caso y que la app las lea. § La compliance y la presión del
       timpanograma no se pueden anticipar
+
+### Respaldos
+- [ ] 87. Mejorar los respaldos (él, 2026-11-27: "debemos mejorar mucho el
+      sistema de respaldo", para después). Hoy: manuales, solo la base (no
+      informes ni fotos de data/), sin comprimir, sin retención (13 copias,
+      1,8 GB) y todos en el mismo hosting. Idea conversada: diario por el
+      Cron de cPanel (sí hay), comprimido y verificado, retención 7/4/6 más
+      los marcados a mano, y una copia fuera del servidor.
 
 ### Seguimiento del estudiante
 - [ ] 86. Roadmap en `docs/roadmap_seguimiento.md`: estado de cada examen,
