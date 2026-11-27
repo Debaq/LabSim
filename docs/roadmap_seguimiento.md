@@ -21,7 +21,7 @@ Reglas que valen para todo:
 - Cambiar una regla de un equipo = subir `EquiposTecnica::CACHE_VERSION`; de
   la audiometría, `AudiometriaTecnica::CACHE_VERSION`.
 
-## Estado por examen (2026-11-27, ETMP176)
+## Estado por examen (2026-11-27; ETMP176 cerró ese día, ETMP196 y ETMP172 siguen)
 
 | Examen | Registro en la app | Indicador | Revisado con datos reales | Logro del curso |
 |---|---|---|---|---|
@@ -33,8 +33,7 @@ Reglas que valen para todo:
 | Impedanciometría | `z_*` | sí (T08) | sí, 27-11 | 91 % |
 | PEATC (ABR) | informe ABR + verdad del generador (`report_verdad`: la app la manda; la de antes, recalculada) | sí (T10, reglas del OSCE, con marcaje y umbral) | sí, 27-11 (ETMP196) | 67 % |
 | ECochG, MLR, CAEP, P300, MMN, VEMP | informe + verdad (`report_verdad`) | sí (T10, reglas del OSCE) | sí, 27-11 (ETMP196; VEMP sin informes todavía) | ECochG 89 %, CAEP 59 %, MMN 76 %, P300 74 % |
-| ASSR, AABR, EOA | informe | no | — | — |
-| EOA, AABR | informe final | no | — | — |
+| ASSR, AABR, EOA | informe final | no | — | — |
 | Polisomnografía (ETMP172) | `psg_*` | no (hay `revisar_psg.py` aparte) | — | — |
 | Equipos nasales | `rm_`, `ra_`, `rs_`... (demo interna) | no | — | — |
 | Conclusión / informe escrito | texto libre | no (solo en el OSCE, con IA) | — | — |
@@ -65,40 +64,20 @@ Reglas que valen para todo:
 
 ## Fase 3: electrofisiología con las reglas del OSCE
 
-El OSCE no adivina: al entregar, la app manda el panel, las curvas en el
-orden en que se tomaron con las marcas del alumno y la **verdad de cada
-curva** (si había respuesta, la latencia de cada onda, el umbral:
-`AbrMainWindow.osce_entrega`, `VempMainWindow.osce_verdad`), y `OsceApp`
-corrige configuración, marcaje y estrategia. En una atención común el
-informe (`reports.data` del ABR) ya trae la configuración de cada curva
-(estímulo, polaridad, intensidad, tasa, filtros, promediaciones, oído,
-enmascaramiento), su calidad (FSP, ruido residual, replicabilidad), el
-montaje (electrodos, impedancias, errores de la piel, fonos), las marcas
-(LatAmp, marcas del gráfico), hallazgos y conclusión. Le faltan dos cosas:
-- **La verdad**: a propósito no va en el informe, porque el alumno lo vuelve
-  a abrir. Va a action_logs, como el resto de los equipos ("la verdad en el
-  payload"): un `abr_curva` / `vemp_curva` por curva terminada, con su
-  configuración y su verdad.
-- **El orden** en que se tomaron las curvas (para la estrategia): sale de
-  la hora de esos mismos registros.
-
-Pasos:
-- [ ] App: `abr_curva` y `vemp_curva` al terminar cada curva (ABR, ECochG,
-  corticales, VEMP; el ASSR con lo suyo).
-- [x] PEATC desde el informe (`AbrTecnica`, T10), 27-11: configuración,
-  estrategia y montaje con las reglas del OSCE.
-- [x] ECochG, corticales y VEMP (`PotencialesTecnica`), 27-11.
-- [x] Marcaje y umbral del PEATC con la verdad (`report_verdad`), 27-11.
-- [ ] Backend: lo mismo para los demás exámenes con las reglas de
-  `OsceApp` (parámetros esperados por examen, marcaje contra la verdad,
-  estrategia y umbral) más lo del informe (montaje, impedancias, FSP y
-  ruido residual), como sección de `AtencionTecnica`.
-- [ ] Las atenciones anteriores (sin `abr_curva`): se pueden evaluar desde
-  el informe la configuración, el montaje, la calidad y la estrategia según
-  lo que el alumno marcó (el OSCE la juzga así); el marcaje contra la
-  verdad, solo desde que la app la registre.
-- [ ] Después: EOA y AABR (registrar), la PSG (pasar `revisar_psg.py` a una
-  técnica) y los nasales (TODO 74).
+Hecho el 27-11 (§ PEATC en la atención…, § PEATC: ventana, ganancia, marcaje
+y umbral, § ECochG, corticales y VEMP, en decisiones.md):
+- [x] `PotencialesTecnica`: un examen por informe (PEATC, ECochG, MLR, CAEP,
+  P300, MMN, cVEMP, oVEMP) con las tablas del OSCE: configuración por
+  curva, estrategia por oído, montaje, marcaje y umbral.
+- [x] La verdad de cada curva en `report_verdad`, aparte del informe: la
+  app la manda al subirlo (ABR y VEMP); la de los 88 informes anteriores se
+  recalculó con el generador (`scripts/verdad_informes.py`) y solo se usa
+  donde reproduce el trazo guardado.
+- [ ] ASSR y AABR (tienen informe, falta su técnica) y EOA (registrar).
+- [ ] PSG (pasar `revisar_psg.py` a una técnica) y los nasales (TODO 74).
+- [ ] Decisiones de él: ventana/ganancia por defecto de la app (ABR, CAEP),
+  tarea del P300 ("botón"), rarefacción sola, y en el OSCE "sube a 90-100"
+  contra "sube de 10 en 10".
 
 ## Fase 4: seguimiento del alumno
 
