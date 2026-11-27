@@ -49,7 +49,7 @@ python3 scripts/consola.py leer ruta [-o archivo]  un archivo de data/ (.gz desc
 python3 scripts/consola.py otoscopia 41 oi 0 foto.jpg   la otoscopía de un oído y fase (0 = única o primera)
 python3 scripts/consola.py rostro 41 cara.png [--persona id]   la cara del paciente o de un acompañante
 python3 scripts/consola.py pagina "admin/chat_detail.php?appointment_id=178&student_id=15" [-o x.html]
-python3 scripts/consola.py pagina "student/atencion.php?id=178" --alumno 15
+python3 scripts/consola.py pagina "student/atencion.php?appointment_id=178" --alumno 15
 ```
 
 `pagina` arma en el servidor una página del panel (como el admin dueño del
