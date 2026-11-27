@@ -856,7 +856,11 @@ class AbrMainWindow(QMainWindow, Ui_MainWindow):
         # aparte (ver test_changed), asi que no hay sesiones mezcladas que
         # puedan quedar mal rotuladas.
         return {"appointment_id": appointment_id, "tipo": self.report_tipo(),
-                "data": self.session_payload(), "images": self.export_images}
+                "data": self.session_payload(), "images": self.export_images,
+                # La verdad de cada curva va aparte del informe (el alumno lo
+                # vuelve a abrir): el servidor la guarda en report_verdad
+                # para corregir el marcaje y el umbral, como en el OSCE.
+                "verdad": {nombre: v for nombre, v in self.verdad_curvas.items() if nombre in self.memory}}
 
     def report_jobs(self):
         """Todos los informes de la atencion: el de la prueba en pantalla
@@ -1595,8 +1599,9 @@ class AbrMainWindow(QMainWindow, Ui_MainWindow):
         i_xy, c_xy, repro, metadata = self.test_test(side)
         self.last_metadata = metadata
         # Lo que el equipo no muestra (latencia verdadera de cada onda y si
-        # hay respuesta): solo viaja en la entrega del OSCE (osce_entrega),
-        # nunca en el informe que el alumno puede volver a abrir.
+        # hay respuesta): viaja en la entrega del OSCE (osce_entrega) y, al
+        # subir el informe, en un campo aparte (report_job): nunca dentro
+        # del informe que el alumno puede volver a abrir.
         ondas = {w: {'lat': float(d.get('lat', 0.0)), 'amp': float(d.get('amp', 0.0))}
                  for w, d in (metadata.get('waves') or {}).items()}
         if self.es_ecochg():

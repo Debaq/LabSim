@@ -650,11 +650,11 @@ final class Bibliografia
             'fuentes' => [],
             'nota' => 'Meter la sonda en un oído no realizable es falta grave (FaltasGraves) y no se cuenta de nuevo aquí. Las instrucciones se exigen desde el 31-10-2026 y la otoscopía previa desde el 06-11-2026, cuando llegaron a la app.',
         ],
-        'T09' => [
+        'T10' => [
             'titulo' => 'PEATC (ABR)',
             'resumen' => 'Las reglas de la estación de protocolo del OSCE (OsceApp), sobre el informe ABR que sube la app. Se evalúa si el alumno subió el informe.',
             'pasos' => [
-                'Cada curva con polaridad alternada (rarefacción y condensación solo en par, mismo oído y nivel), tasa 21,1 (u 81,1) y filtros 100-3000 Hz.',
+                'Cada curva con polaridad alternada (rarefacción y condensación solo en par, mismo oído y nivel), tasa 21,1 (u 81,1), filtros 100-3000 Hz, fono de inserción y ventana de 10 ms; ganancia ×10.000.',
                 'Se evalúan los dos oídos y cada uno parte en 80 dB nHL.',
                 'Con respuesta (onda V marcada) se baja de 20 en 20; sin respuesta se sube de 10 en 10, y si no hay respuesta al partir, a 90-100.',
                 'Se replica la curva en la intensidad máxima y en el umbral.',

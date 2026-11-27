@@ -730,7 +730,10 @@ class VempMainWindow(QMainWindow):
             'conclusion': self.informe.conclusion(),
         }
         return {"appointment_id": appointment_id, "tipo": 'VEMP', "data": data,
-                "images": self._exportar_imagenes}
+                "images": self._exportar_imagenes,
+                # Aparte del informe (ver core/report_autosave.py): para
+                # corregir el marcaje y el umbral fuera del OSCE.
+                "verdad": self.osce_verdad()}
 
     def restore_report(self, data):
         """Retomar la atención: vuelven las curvas y el informe que ya se

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../../src/ReportFile.php';
+require_once __DIR__ . '/../../src/ReportVerdad.php';
 
 /**
  * Sube (o rehace) el informe de un módulo "de examen" (ABR/EOA/VEMP/
@@ -33,6 +34,9 @@ require_once __DIR__ . '/../../src/ReportFile.php';
  * actualiza nada.)
  *
  * Opcional: version_base (int), ver reports.version / report_versions.
+ * Opcional: verdad (JSON), la verdad del generador de cada curva (ABR, VEMP):
+ * va a report_verdad, nunca a data, para que el alumno no la vea al volver a
+ * abrir su informe.
  * Responde {ok, report_id, version}.
  */
 
@@ -188,6 +192,11 @@ if (!$versionado) {
 // reconstruye recién cuando alguien lo pida (report_pdf.php). Las
 // imágenes NO se borran en bloque: cada suffix se sobreescribe solo si
 // viene en este request (ver ReportFile::deletePdf()).
+$verdad = json_decode((string) ($_POST['verdad'] ?? ''), true);
+if (is_array($verdad) && $verdad !== []) {
+    ReportVerdad::guardarDeApp($pdo, $reportId, $verdad);
+}
+
 ReportFile::deletePdf($reportId);
 foreach ($imageFiles as $suffix => $tmpPath) {
     // (string): PHP convierte las claves '0' y '1' (OD/OI del ABR y del

@@ -910,6 +910,20 @@ CREATE TABLE IF NOT EXISTS audiometria_tecnica_cache (
 -- impedanciometría de cada atención (ver EquiposTecnica::deAtenciones). La
 -- técnica de la atención que muestran el dashboard, la ficha del alumno y
 -- Avance suma las dos (AtencionTecnica). También se puede vaciar entera.
+-- La verdad del generador de cada curva de un informe de electrofisiología
+-- (ver src/ReportVerdad.php): si había respuesta, la latencia de cada onda y
+-- el umbral. Va aparte de reports.data a propósito: el alumno vuelve a abrir
+-- su informe (my_report.php) y no debe ver la respuesta. 'app' = la mandó la
+-- app al subir el informe; 'recalculada' = scripts/verdad_informes.py la
+-- recalculó con el generador para informes de antes, con la correlación de
+-- cada curva entre el trazo regenerado y el guardado.
+CREATE TABLE IF NOT EXISTS report_verdad (
+    report_id INTEGER PRIMARY KEY REFERENCES reports(id),
+    verdad TEXT NOT NULL,             -- JSON {curva: {visible, waves: {onda: {lat, amp}}, threshold, r?}}
+    origen TEXT NOT NULL CHECK (origen IN ('app', 'recalculada')),
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS equipos_tecnica_cache (
     appointment_id INTEGER NOT NULL,
     student_id INTEGER NOT NULL,

@@ -5,6 +5,43 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## PEATC: ventana, ganancia, marcaje y umbral (2026-11-27)
+
+**Pedido.** "Deberíamos ver ventana y ganancia, no tomes esas decisiones; y
+los marcajes y umbral, necesito todito."
+
+**Decisión.**
+- Ventana (10 ms), ganancia (×10.000) y transductor (fono de inserción) se
+  evalúan como en el OSCE (`ESPERADO_PEATC`, `ESPERADO_CURVAS`). En prod
+  fallan en todos los informes: la configuración estándar del ABR de la app
+  (`src/abr/protocols.py`, STANDARD_SETUP) pone 12 ms y ×100.000 y nadie la
+  cambia. Cambiar ese estándar es decisión de él.
+- La verdad del generador (si hay respuesta, latencia de cada onda, umbral)
+  va en una tabla aparte, `report_verdad`, nunca en `reports.data`: el
+  alumno vuelve a abrir su informe. La app la manda en un campo aparte al
+  subir el informe (ABR y VEMP; `report_job()['verdad']`), y el servidor la
+  mezcla con la que ya tenía (al retomar, la app solo conoce la de las
+  curvas nuevas).
+- Para los informes de antes, `scripts/verdad_informes.py` corre el
+  generador de la app con lo mismo que usó al registrar (configuración de
+  la curva, equipo, fonos) y guarda la correlación `r` entre el trazo
+  regenerado y el guardado. Solo se usan las curvas con r ≥ 0,9
+  (`ReportVerdad::R_MIN`): si el trazo no se reproduce, esa no es la verdad
+  que tuvo el alumno. En los 54 informes de ETMP196: 707 de 883 curvas
+  (80 %). Verificado con el informe 959: el generador reproduce el trazo
+  guardado (r = 1,0 en el OD) y en el OI el alumno marcó la respuesta
+  cruzada del OD (sin enmascarar), que el marcaje cuenta como error.
+- Marcaje: las ondas del OSCE (I, III y V en la intensidad máxima de cada
+  oído, V en las demás) a ±0,2 ms de la real, sin marca donde ese oído no
+  responde; basta una réplica por nivel. Peso 2. Umbral: la regla "umbral"
+  del OSCE (±10 dB), peso 2 como en el OSCE.
+- En prod: marcaje con logro medio 45 %, umbral 48 %; el PEATC completo baja
+  de 85 % a 67 %.
+
+**Para revisar con él.** Cerca del umbral la verdad dice "hay respuesta"
+aunque en el trazo apenas se vea; el OSCE lo corrige igual (sus curvas de
+marcaje no bajan de 20 dB).
+
 ## PEATC en la atención, con las reglas del OSCE (2026-11-27)
 
 **Pedido.** "En los de electrofisiología deberíamos tener las configuraciones,
@@ -23,7 +60,7 @@ verdad del generador (a propósito: el alumno lo vuelve a abrir).
 **Decisión.** `AbrTecnica` evalúa el PEATC del informe con las MISMAS reglas
 de la estación de protocolo del OSCE (`OsceApp::ESPERADO_CURVAS` y
 `ESTRATEGIA_BASE['peatc']`, reusando `evaluarItem`), como sección "PEATC
-(ABR)" de la técnica de la atención (T09 en Bibliografía):
+(ABR)" de la técnica de la atención (T10 en Bibliografía):
 - Por curva: polaridad alternada (rarefacción y condensación solo en par,
   mismo oído y nivel), tasa 21,1 u 81,1, filtros 100-3000 Hz.
 - Estrategia: los dos oídos, partir en 80, bajar de 20 en 20 con respuesta,

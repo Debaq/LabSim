@@ -20,7 +20,9 @@ lo del servidor, y el próximo tick lo sube.
 
 Contrato con los módulos: `report_job()` devuelve None (nada que subir) o
 un dict {appointment_id, tipo, data, images}, donde `images` es un callable
-que exporta los JPEG y devuelve {sufijo: ruta}. Un módulo que sube más de un
+que exporta los JPEG y devuelve {sufijo: ruta}. Opcional `verdad`: lo que el
+equipo no muestra de cada curva (ABR, VEMP), que el servidor guarda aparte
+para corregir el marcaje; no entra en la huella. Un módulo que sube más de un
 informe por atención (el ABR: un ABR y un ECochG) expone además
 `report_jobs()`, con la lista entera. Las imágenes se exportan
 solo si `data` cambió: exportar los gráficos cuesta y no hace falta en cada
@@ -86,7 +88,8 @@ def subir(job, client=None) -> None:
     try:
         respuesta = client.upload_report(int(job["appointment_id"]), job["tipo"], job["data"],
                                          job.get("images_listas") or {},
-                                         version_base=registro.get("version") or 0)
+                                         version_base=registro.get("version") or 0,
+                                         verdad=job.get("verdad"))
     except requests.HTTPError as exc:
         if getattr(exc.response, "status_code", None) == 409:
             # Atención ya cerrada: el servidor no lo va a aceptar nunca.

@@ -9,6 +9,7 @@ require_once __DIR__ . '/ImpedanciometriaTecnica.php';
 require_once __DIR__ . '/EntrevistaTecnica.php';
 require_once __DIR__ . '/FichaTecnica.php';
 require_once __DIR__ . '/AbrTecnica.php';
+require_once __DIR__ . '/ReportVerdad.php';
 
 /**
  * Técnica de la atención fuera del audiómetro: la entrevista (chat con el
@@ -64,7 +65,7 @@ final class EquiposTecnica
             'otoscopia' => OtoscopiaTecnica::evaluar($logs, $caso, $extra['informe_otoscopia'] ?? null, $extra['tipos_otoscopia'] ?? []),
             'acumetria' => AcumetriaTecnica::evaluar($logs, $caso, $extra['informe_otoscopia'] ?? null),
             'impedanciometria' => ImpedanciometriaTecnica::evaluar($logs, $caso),
-            'abr' => AbrTecnica::evaluar($extra['informe_abr'] ?? null),
+            'abr' => AbrTecnica::evaluar($extra['informe_abr'] ?? null, $extra['verdad_abr'] ?? null),
         ];
         foreach ($out as $k => $sec) {
             if ($sec !== null) {
@@ -92,8 +93,9 @@ final class EquiposTecnica
      * 4: reflejos: subir hasta 80 dB no es salto; un reflejo sobre el tope
      *    (100 dB) se da por buscado si llegó al tope (2026-11-27).
      * 5: PEATC desde el informe ABR, con las reglas del OSCE (2026-11-27).
+     * 6: PEATC con ventana, ganancia, transductor, marcaje y umbral (2026-11-27).
      */
-    public const CACHE_VERSION = 5;
+    public const CACHE_VERSION = 6;
 
     /** Los equipos de una atención, leyendo de la base lo que hace falta. */
     public static function paraAtencion(int $appointmentId, int $studentId): array
@@ -156,6 +158,7 @@ final class EquiposTecnica
                 'completa' => $completa[(string) $curso],
                 'informe' => $inf['OTOSCOPIA']['data'] ?? null,
                 'informe_abr' => $inf['ABR']['data'] ?? null,
+                'verdad_abr' => $inf['ABR']['verdad'] ?? null,
                 'cerrada' => $f['estado'] === 'atendido',
                 'clave' => sha1(json_encode([self::CACHE_VERSION, $f['caso_at'], $f['att_at'], $inf['OTOSCOPIA']['updated_at'] ?? null, $inf['ABR']['updated_at'] ?? null, $completa[(string) $curso]])),
             ];
@@ -188,6 +191,7 @@ final class EquiposTecnica
             $res = self::evaluar($logs[$ap] ?? [], $c['caso'], [
                 'informe_otoscopia' => $c['informe'], 'tipos_otoscopia' => $tiposPorCaso[$c['case_id']],
                 'chat' => $chats[$ap] ?? [], 'anamnesis_completa' => $c['completa'], 'informe_abr' => $c['informe_abr'],
+                'verdad_abr' => $c['verdad_abr'],
             ]);
             $out[$ap] = $res;
             if ($c['cerrada']) {
@@ -230,12 +234,26 @@ final class EquiposTecnica
         }
         try {
             $ph = implode(',', array_fill(0, count($attendanceIds), '?'));
-            $stmt = Db::get()->prepare("SELECT attendance_id, tipo, data, updated_at FROM reports WHERE tipo IN ('OTOSCOPIA', 'ABR') AND attendance_id IN ({$ph})");
-            $stmt->execute($attendanceIds);
+            $sql = "SELECT r.attendance_id, r.tipo, r.data, r.updated_at%s FROM reports r%s
+                     WHERE r.tipo IN ('OTOSCOPIA', 'ABR') AND r.attendance_id IN ({$ph})";
+            try {
+                // Con la verdad del generador (report_verdad), si ya está la tabla.
+                $stmt = Db::get()->prepare(sprintf($sql, ', v.verdad, v.origen, v.updated_at AS verdad_at',
+                    ' LEFT JOIN report_verdad v ON v.report_id = r.id'));
+                $stmt->execute($attendanceIds);
+            } catch (PDOException $e) {
+                $stmt = Db::get()->prepare(sprintf($sql, '', ''));
+                $stmt->execute($attendanceIds);
+            }
             $out = [];
             foreach ($stmt->fetchAll() as $r) {
                 $d = json_decode((string) $r['data'], true);
-                $out[(int) $r['attendance_id']][(string) $r['tipo']] = ['data' => is_array($d) ? $d : null, 'updated_at' => (string) $r['updated_at']];
+                $v = isset($r['verdad']) ? json_decode((string) $r['verdad'], true) : null;
+                $out[(int) $r['attendance_id']][(string) $r['tipo']] = [
+                    'data' => is_array($d) ? $d : null,
+                    'updated_at' => (string) $r['updated_at'] . '|' . (string) ($r['verdad_at'] ?? ''),
+                    'verdad' => is_array($v) ? ReportVerdad::utilizable($v, (string) $r['origen']) : null,
+                ];
             }
             return $out;
         } catch (PDOException $e) {
