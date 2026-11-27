@@ -178,7 +178,8 @@ gap significativo. § Parámetros de audiometría configurables por curso
 - [ ] 86. Roadmap en `docs/roadmap_seguimiento.md`: estado de cada examen,
       revisar contra el registro real lo que ya se mide (fase 1: otoscopía
       explicada por el chat, preguntas de los diapasones), lo que falta del
-      audiómetro (62, 64, 80, 81), registrar EOA/potenciales/VEMP (82),
+      audiómetro (62, 64, 80, 81), electrofisiología con las reglas del
+      OSCE (82),
       seguimiento en el tiempo por alumno y lo que escribe el alumno (83).
       § Panel reordenado: una sola técnica por atención
 

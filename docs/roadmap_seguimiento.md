@@ -31,7 +31,8 @@ Reglas que valen para todo:
 | Diapasones | `ac_*` (desde 06-11) | sí (T07) | sí, 27-11 (orden) | 85 % |
 | Audiometría | `audio_*` | sí (T00-T05) | sí (sesiones anteriores) | 52 % |
 | Impedanciometría | `z_*` | sí (T08) | sí, 27-11 | 91 % |
-| EOA, ABR/ECochG, corticales, VEMP, AABR, ASSR | solo el informe final (`abr_` registra fonos y montaje) | no | — | — |
+| ABR/ECochG, corticales, ASSR, VEMP | el informe trae la configuración de cada curva, la calidad (FSP, ruido, impedancias, montaje) y las marcas; no trae la verdad ni el orden | no (solo en el OSCE) | — | — |
+| EOA, AABR | informe final | no | — | — |
 | Polisomnografía (ETMP172) | `psg_*` | no (hay `revisar_psg.py` aparte) | — | — |
 | Equipos nasales | `rm_`, `ra_`, `rs_`... (demo interna) | no | — | — |
 | Conclusión / informe escrito | texto libre | no (solo en el OSCE, con IA) | — | — |
@@ -60,15 +61,38 @@ Reglas que valen para todo:
 - [ ] TODO 64: técnica de la logoaudiometría y de cada supraliminar.
 - [ ] TODO 62: enmascaramiento, nivel inicial y meseta paso a paso.
 
-## Fase 3: registrar los demás equipos acción por acción
+## Fase 3: electrofisiología con las reglas del OSCE
 
-TODO 82. Hoy de EOA, potenciales y VEMP solo queda el informe final: no se
-sabe cómo se llegó a él. Por equipo: qué acciones registrar (con la verdad
-del caso en el payload, como el audiómetro), después su técnica del libro y
-su sección en `AtencionTecnica::EXAMENES`. Orden sugerido por uso en los
-prácticos: ABR (y ECochG/corticales, que viven ahí), EOA, VEMP, AABR, ASSR.
-Después, la PSG (pasar `revisar_psg.py` a una técnica) y los nasales
-(TODO 74).
+El OSCE no adivina: al entregar, la app manda el panel, las curvas en el
+orden en que se tomaron con las marcas del alumno y la **verdad de cada
+curva** (si había respuesta, la latencia de cada onda, el umbral:
+`AbrMainWindow.osce_entrega`, `VempMainWindow.osce_verdad`), y `OsceApp`
+corrige configuración, marcaje y estrategia. En una atención común el
+informe (`reports.data` del ABR) ya trae la configuración de cada curva
+(estímulo, polaridad, intensidad, tasa, filtros, promediaciones, oído,
+enmascaramiento), su calidad (FSP, ruido residual, replicabilidad), el
+montaje (electrodos, impedancias, errores de la piel, fonos), las marcas
+(LatAmp, marcas del gráfico), hallazgos y conclusión. Le faltan dos cosas:
+- **La verdad**: a propósito no va en el informe, porque el alumno lo vuelve
+  a abrir. Va a action_logs, como el resto de los equipos ("la verdad en el
+  payload"): un `abr_curva` / `vemp_curva` por curva terminada, con su
+  configuración y su verdad.
+- **El orden** en que se tomaron las curvas (para la estrategia): sale de
+  la hora de esos mismos registros.
+
+Pasos:
+- [ ] App: `abr_curva` y `vemp_curva` al terminar cada curva (ABR, ECochG,
+  corticales, VEMP; el ASSR con lo suyo).
+- [ ] Backend: una técnica de electrofisiología que use las reglas de
+  `OsceApp` (parámetros esperados por examen, marcaje contra la verdad,
+  estrategia y umbral) más lo del informe (montaje, impedancias, FSP y
+  ruido residual), como sección de `AtencionTecnica`.
+- [ ] Las atenciones anteriores (sin `abr_curva`): se pueden evaluar desde
+  el informe la configuración, el montaje, la calidad y la estrategia según
+  lo que el alumno marcó (el OSCE la juzga así); el marcaje contra la
+  verdad, solo desde que la app la registre.
+- [ ] Después: EOA y AABR (registrar), la PSG (pasar `revisar_psg.py` a una
+  técnica) y los nasales (TODO 74).
 
 ## Fase 4: seguimiento del alumno
 
