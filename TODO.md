@@ -6,7 +6,7 @@ Al cerrar un ítem se borra de acá; si deja una decisión, va como sección nue
 en `docs/decisiones.md`.
 
 Cada ítem tiene un número fijo para nombrarlo. Al cerrar uno no se renumera
-el resto; un ítem nuevo toma el número siguiente al más alto (hoy 87).
+el resto; un ítem nuevo toma el número siguiente al más alto (hoy 88).
 
 Revisado contra el código el 2026-09-24.
 
@@ -190,6 +190,12 @@ gap significativo. § Parámetros de audiometría configurables por curso
       OSCE (82),
       seguimiento en el tiempo por alumno y lo que escribe el alumno (83).
       § Panel reordenado: una sola técnica por atención
+- [ ] 88. La conversación como canal (él, 2026-11-27: "muchas cosas se
+      explican en el chat y eso está bueno, de hecho es mucho mejor"; para
+      otras tandas): lo que el alumno explica o pide por el chat cuenta en
+      los indicadores y, cuando corresponde, activa la simulación, como hoy
+      "duérmase". Hoy solo cuenta la explicación de la otoscopía, los
+      diapasones y la Z (EquiposTecnica::EXPLICA_CHAT).
 
 ### Audiometría: leer el examen desde el registro
 § Audiometría: leer el examen del alumno desde el registro

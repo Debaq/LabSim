@@ -45,8 +45,10 @@ Hecho el 27-11 (§ Revisión de lo que se guarda, en decisiones.md):
 - [x] Diapasones: la pregunta con el diapasón recién retirado cuenta (Rinne
   de 17 a 8, Weber de 14 a 7).
 - [x] Audiometría: duración del estímulo y verificar 2 de 3 miden bien.
-- [ ] Ficha del paciente: revisar cuando haya atenciones con la app que la
-  registra (el 27-11 había 4 registros).
+- [ ] Ficha del paciente: revisar en marzo de 2027, con los prácticos del
+  semestre nuevo (el 27-11 había 4 registros; no hay prácticos hasta
+  entonces).
+- [ ] La conversación como canal de instrucciones y señales (TODO 88).
 
 ## Fase 2: lo que falta del audiómetro
 
