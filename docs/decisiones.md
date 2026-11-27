@@ -5,6 +5,25 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## Tinnitumetría: sin oído de comparación no se hace (2026-11-27)
+
+**Pedido.** "En el caso de hoy, Samuel, a todos les castigó la
+tinnitumetría, pero su tinnitus es simétrico, así que no se hace."
+
+**Diagnóstico.** "Con acúfeno el día del examen se hace la tinnitumetría"
+(T03, peso 2) se exigía con cualquier acúfeno no pulsátil. Pero la
+igualación usa sonidos de comparación en el oído contrario (unilateral) o
+en el menos afectado (bilateral con predominio): con un acúfeno bilateral
+parejo, o en la cabeza, no hay oído de comparación (`oido_comparacion` =
+null en la verdad de la app y en `comparacionDelBloque`) y no se hace.
+
+**Decisión.** `AudiometriaTinnitus::evaluar`: sin oído de comparación no
+se exige; si el alumno la hace igual, advertencia (no descuenta), como
+cuando el paciente no tiene acúfeno. `AudiometriaTecnica::CACHE_VERSION`
+= 10. En ETMP176 cambia solo Samuel Roberto Guzmán Vega (case 175): sus 8
+atenciones suben 1 a 2 puntos. El acúfeno en la cabeza queda igual que el
+bilateral parejo por la misma razón.
+
 ## ECochG, corticales y VEMP con las reglas del OSCE (2026-11-27)
 
 **Pedido.** "Sigue con ECochG, corticales y VEMP."

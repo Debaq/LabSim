@@ -106,6 +106,19 @@ final class AudiometriaTinnitus
             ];
             return ['reglas' => $reglas, 'observaciones' => $obs, 'hecha' => $hecha];
         }
+        // Sin oído de comparación (bilateral parejo o en la cabeza) la
+        // tinnitumetría no se hace: los sonidos de comparación van al oído
+        // contrario o al menos afectado, y acá no hay ninguno (2026-11-27,
+        // caso de Samuel: a todos se les descontaba).
+        $sinComparacion = $verdad !== null && array_key_exists('oido_comparacion', $verdad)
+            ? $verdad['oido_comparacion'] === null : self::comparacionDelBloque($bloque) === null;
+        if ($sinComparacion) {
+            if (!$hecha) {
+                return null;
+            }
+            $obs[] = 'Acúfeno parejo en los dos oídos (o en la cabeza): sin oído de comparación, la tinnitumetría no correspondía.';
+            return ['reglas' => [], 'observaciones' => $obs, 'hecha' => true];
+        }
         if (!$hecha) {
             $reglas[] = [
                 'texto' => 'Con acúfeno el día del examen se hace la tinnitumetría.',

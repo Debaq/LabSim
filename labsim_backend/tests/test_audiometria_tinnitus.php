@@ -378,3 +378,9 @@ $soloTonos = static function (?array $verdad): array {
 };
 t_eq(tin_evaluar($soloTonos(null), tin_caso())['tinnitus'], null, 'T03: la app de esa atención no tenía tinnitumetría, no se exige');
 t_eq(tin_regla(tin_evaluar($soloTonos(tin_verdad()), tin_caso())['tinnitus'], 'Con acúfeno')['cumple'], false, 'T03: con la verdad en el registro y sin hacerla, sí se exige');
+$parejo = ['lateralidad' => 'bilateral', 'oidos' => [0, 1], 'oido_comparacion' => null] + tin_verdad();
+t_eq(tin_evaluar($soloTonos($parejo), tin_caso(['lateralidad' => 'bilateral', 'predominio' => 'igual']))['tinnitus'], null,
+    'T03: acúfeno bilateral parejo, sin oído de comparación: no se exige');
+$asim = ['lateralidad' => 'bilateral', 'oidos' => [0, 1], 'oido_comparacion' => 0] + tin_verdad();
+t_eq(tin_regla(tin_evaluar($soloTonos($asim), tin_caso(['lateralidad' => 'bilateral', 'predominio' => 'oi']))['tinnitus'], 'Con acúfeno')['cumple'], false,
+    'T03: bilateral con predominio sí se exige (se compara en el menos afectado)');

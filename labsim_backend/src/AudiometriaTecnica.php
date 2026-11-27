@@ -123,7 +123,9 @@ final class AudiometriaTecnica
     // 8: puntaje ponderado y proporcional (PESOS, 'logro') (2026-11-27).
     // 9: 'resumen' de conductas para CursoEstadisticas; tinnitumetría no
     // exigida si la app de la atención no la tenía (2026-11-27).
-    public const CACHE_VERSION = 9;
+    // 10: tinnitumetría no exigida sin oído de comparación (acúfeno
+    // bilateral parejo o en la cabeza) (2026-11-27).
+    public const CACHE_VERSION = 10;
 
     /**
      * Indicadores de la atención $appointmentId del alumno $studentId, o null
