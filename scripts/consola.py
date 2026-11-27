@@ -81,6 +81,39 @@ def _tabla(columnas: list, filas: list, ancho_max: int) -> str:
     return "\n".join(lineas)
 
 
+def _texto_de_html(html_txt: str) -> str:
+    """El texto de una pagina, sin scripts ni estilos, una linea por bloque."""
+    from html.parser import HTMLParser
+
+    class _P(HTMLParser):
+        BLOQUES = {"p", "div", "li", "tr", "h1", "h2", "h3", "h4", "summary", "br", "table", "section", "ul", "ol"}
+
+        def __init__(self):
+            super().__init__()
+            self.partes, self.saltar = [], 0
+
+        def handle_starttag(self, tag, attrs):
+            if tag in ("script", "style"):
+                self.saltar += 1
+            elif tag in self.BLOQUES:
+                self.partes.append("\n")
+            elif tag in ("td", "th"):
+                self.partes.append(" | ")
+
+        def handle_endtag(self, tag):
+            if tag in ("script", "style"):
+                self.saltar -= 1
+
+        def handle_data(self, data):
+            if not self.saltar:
+                self.partes.append(data)
+
+    p = _P()
+    p.feed(html_txt)
+    lineas = [" ".join(l.split()) for l in "".join(p.partes).split("\n")]
+    return "\n".join(l for l in lineas if l)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--env", help="archivo con LABSIM_CONSOLA_URL y LABSIM_CONSOLA_TOKEN")
@@ -117,6 +150,10 @@ def main() -> None:
     s.add_argument("--nombre", required=True, help="identifica la foto; si ya esta en la base no se sube de nuevo")
     s.add_argument("--clase", default="", help="tipo: normal, perforacion, cerumen, oma, ome, ...")
     s.add_argument("--notas", default="")
+    s = sub.add_parser("pagina", help="una pagina del panel (admin/...) o del portal del alumno (student/...), armada en el servidor")
+    s.add_argument("ruta", help='p. ej. "admin/chat_detail.php?appointment_id=178&student_id=15"')
+    s.add_argument("--alumno", type=int, default=0, help="id del alumno, para student/")
+    s.add_argument("-o", "--salida", help="guardar el HTML (con los estilos del sitio enlazados) en vez de imprimir el texto")
     a = ap.parse_args()
 
     url, token, ruta_env = _cargar_env(a.env)
@@ -136,6 +173,8 @@ def main() -> None:
             cuerpo["persona"] = a.persona
         if a.recorte:
             cuerpo["recorte"] = [float(v) for v in a.recorte.split(",")]
+    elif a.cmd == "pagina":
+        cuerpo = {"accion": "pagina", "ruta": a.ruta, "alumno": a.alumno}
     elif a.cmd == "biblioteca":
         cuerpo = {"accion": "foto", "tipo": "biblioteca", "nombre": a.nombre, "clase": a.clase, "notas": a.notas,
                   "imagen": base64.b64encode(Path(a.imagen).read_bytes()).decode("ascii")}
@@ -168,6 +207,19 @@ def main() -> None:
         print(f"{a.cmd} del caso {r['case_id']} ({donde}) subida, {r['ancho']}x{r['alto']}")
     elif a.cmd == "biblioteca":
         print(f"#{r['id']} {'subida' if r['nuevo'] else 'ya estaba'}: {r['nombre']}")
+    elif a.cmd == "pagina":
+        if r.get("error_php"):
+            print(f"ERROR PHP: {r['error_php']}", file=sys.stderr)
+        if r.get("redirige"):
+            print(f"(la pagina redirige a {r['redirige']})", file=sys.stderr)
+        html_txt = r.get("html", "")
+        if a.salida:
+            # Los estilos y scripts del sitio quedan enlazados al servidor
+            base = url.split("/api/")[0] + "/" + a.ruta.split("/")[0] + "/"
+            Path(a.salida).write_text(html_txt.replace("<head>", f'<head><base href="{base}">', 1), encoding="utf-8")
+            print(f"{r['bytes']} bytes, {r['ms']} ms -> {a.salida}")
+        else:
+            print(_texto_de_html(html_txt))
     elif a.cmd == "leer":
         datos = r["contenido"]
         crudo = base64.b64decode(datos) if r["codificacion"] == "base64" else datos.encode("utf-8")

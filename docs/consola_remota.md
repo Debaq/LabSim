@@ -48,7 +48,16 @@ python3 scripts/consola.py archivos [ruta]         listado dentro de data/
 python3 scripts/consola.py leer ruta [-o archivo]  un archivo de data/ (.gz descomprimido)
 python3 scripts/consola.py otoscopia 41 oi 0 foto.jpg   la otoscopía de un oído y fase (0 = única o primera)
 python3 scripts/consola.py rostro 41 cara.png [--persona id]   la cara del paciente o de un acompañante
+python3 scripts/consola.py pagina "admin/chat_detail.php?appointment_id=178&student_id=15" [-o x.html]
+python3 scripts/consola.py pagina "student/atencion.php?id=178" --alumno 15
 ```
+
+`pagina` arma en el servidor una página del panel (como el admin dueño del
+token) o del portal del alumno (como el alumno de `--alumno`) y devuelve su
+HTML: sin `-o` imprime el texto; con `-o` guarda el HTML con los estilos
+del sitio enlazados, para mirarlo en un navegador. Solo lectura (GET, sin
+POST); la sesión vive lo que dura el pedido y no se manda cookie. No da
+más acceso que el SQL libre del mismo token.
 
 Las fotos van por el mismo camino que el panel (`OtoscopiaPhoto::save`,
 `PatientPhoto::save`): mismo tamaño final y mismo recorte. Sin `--recorte
