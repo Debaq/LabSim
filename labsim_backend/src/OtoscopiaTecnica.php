@@ -58,6 +58,48 @@ final class OtoscopiaTecnica
         'tubo' => ['cuadrantes' => ['toda' => ['tube']]],
         'retraccion' => ['cuadrantes' => ['toda' => ['retraction']]],
     ];
+    /**
+     * Hallazgos que se leen en la descripción libre del informe, para el
+     * alumno que describe en texto y no marca el dibujo ("membrana timpánica
+     * perforada y CAE con líquido"). Probado contra las 97 descripciones de
+     * prod (2026-11-27). "Indemne", "despejado", "opaca" no son hallazgos.
+     */
+    public const TEXTO_HALLAZGOS = [
+        'perforation' => '/perfora/iu',
+        'retraction' => '/retra[ií]d|retracci/iu',
+        'effusion' => '/efusi|burbuj|nivel (hidro|de l[ií]quido)|l[ií]quido (detr[aá]s|retro|en (el )?o[ií]do medio)|abombad|amarill|[aá]mbar/iu',
+        'tympanosclerosis' => '/timpano ?esclero|miringo ?esclero|\bplacas?\b/iu',
+        'cholesteatoma' => '/colesteat/iu',
+        'inflammation' => '/inflama|enrojec|eritem|hiperemi/iu',
+        'myringitis' => '/miringitis|ampolla|\bbulas?\b/iu',
+        'tube' => '/\btub(o|ito)s?\b|colleras|drenaje/iu',
+        'cae_cerumen' => '/cerumen|tap[oó]n/iu',
+        'cae_edema' => '/edema|costras?/iu',
+        'cae_otorrhea' => '/otorr?ea|secreci|supura|\bpus\b|cae con (presencia de )?l[ií]quido|l[ií]quido en (el )?cae|sangre/iu',
+        'cae_exostosis' => '/exostosis/iu',
+    ];
+    /** Una negación justo antes del hallazgo lo anula ("sin perforación"). */
+    private const NEGACION = '/(\bsin|\bno (se )?(observa|aprecia|ve|nota|logra ver|evidencia)n?|ausencia de|descarta)\s+(\w+\s+){0,2}$/iu';
+
+    /** Hallazgos de una descripción libre (ver TEXTO_HALLAZGOS). */
+    public static function hallazgosDelTexto(string $texto): array
+    {
+        $out = [];
+        foreach (self::TEXTO_HALLAZGOS as $k => $patron) {
+            if (!preg_match_all($patron, $texto, $m, PREG_OFFSET_CAPTURE)) {
+                continue;
+            }
+            foreach ($m[0] as [, $pos]) {
+                $antes = substr($texto, max(0, $pos - 40), min(40, $pos));
+                if (!preg_match(self::NEGACION, $antes)) {
+                    $out[] = $k;
+                    break;
+                }
+            }
+        }
+        return $out;
+    }
+
     /** Lo que en el informe cuenta como "sin hallazgos". */
     private const SIN_HALLAZGO = ['cae_normal'];
 
@@ -212,7 +254,8 @@ final class OtoscopiaTecnica
                 . ($extra > 0 ? " y marcó {$extra} que no está(n)" : '') . '.';
         }
         $doc = 'Imagen: ' . self::describir($verdad['cuadrantes'], $verdad['cae'], $verdad['normal'])
-            . '. Informó: ' . self::describir((array) ($informe[$lado]['cuadrantes'] ?? []), (array) ($informe[$lado]['cae'] ?? []), false) . '.';
+            . '. Informó: ' . self::describir((array) ($informe[$lado]['cuadrantes'] ?? []), (array) ($informe[$lado]['cae'] ?? []), false)
+            . (($t = self::hallazgosDelTexto((string) ($informe[$lado]['observaciones'] ?? ''))) ? ' (en el texto: ' . implode(', ', array_map([self::class, 'etiqueta'], $t)) . ')' : '') . '.';
         if ($verdad['texto'] !== '' || trim((string) ($informe[$lado]['observaciones'] ?? '')) !== '') {
             $doc .= ' Docente: "' . $verdad['texto'] . '". Alumno: "' . trim((string) ($informe[$lado]['observaciones'] ?? '')) . '".';
         }
@@ -299,6 +342,9 @@ final class OtoscopiaTecnica
         }
         foreach ((array) ($o['cae'] ?? []) as $h) {
             $out[] = (string) $h;
+        }
+        foreach (self::hallazgosDelTexto((string) ($o['observaciones'] ?? '')) as $h) {
+            $out[] = $h;
         }
         return array_values(array_unique($out));
     }

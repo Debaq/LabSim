@@ -321,3 +321,12 @@ t_eq($peri['cumple'], false, 'Entrevista: sin revisar la ficha ni preguntar, no 
 $hc = eq_caso(['historia_clinica' => 'Paciente con otitis a repetición en la infancia. Usa audífono desde 2020.']);
 t_eq(EntrevistaTecnica::enFicha($hc, 'otologicos'), true, 'Ficha: la historia clínica trae antecedentes otológicos');
 t_eq(EntrevistaTecnica::enFicha($hc, 'farmacos'), false, 'Ficha: no trae fármacos');
+
+// ---- hallazgos escritos en el texto del informe (sin marcar el dibujo) ---------------
+t_eq(OtoscopiaTecnica::hallazgosDelTexto('membrana timpanica perforado y CAE con liquido'), ['perforation', 'cae_otorrhea'], 'Otoscopía: perforación y otorrea escritas');
+t_eq(OtoscopiaTecnica::hallazgosDelTexto('CAE despejado y MT indemne'), [], 'Otoscopía: indemne y despejado = sin hallazgos');
+t_eq(OtoscopiaTecnica::hallazgosDelTexto('no se observa perforacion ni secrecion'), [], 'Otoscopía: lo negado no cuenta');
+t_eq(OtoscopiaTecnica::hallazgosDelTexto('sin perforación, CAE con cerumen'), ['cae_cerumen'], 'Otoscopía: "sin" anula solo lo que sigue');
+$infTexto = ['od' => ['cuadrantes' => [], 'cae' => [], 'observaciones' => 'membrana timpanica perforado y CAE con liquido'], 'oi' => []];
+$r = OtoscopiaTecnica::compararHallazgos(CaseBuilder::otoscopiaHallazgos(['cuadrantes' => ['toda' => ['perforation']], 'cae' => ['cae_otorrhea']]), $infTexto, 'od');
+t_eq($r['cumple'], true, 'Otoscopía: lo descrito en texto cuenta igual que lo marcado');
