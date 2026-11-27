@@ -28,7 +28,7 @@ final class AcumetriaTecnica
     private const PREG_WEBER = ['donde_mas_fuerte', 'igual_ambos', 'diga_donde'];
     private const PREG_RINNE = ['donde_mas_fuerte', 'compare_sonidos'];
 
-    public static function evaluar(array $logs, array $caso, ?array $informe = null): ?array
+    public static function evaluar(array $logs, array $caso, ?array $informe = null, array $chat = []): ?array
     {
         $apoyos = [];
         $golpe = 0;
@@ -60,9 +60,9 @@ final class AcumetriaTecnica
             ];
         }
 
-        $tExplica = EquiposTecnica::primera($logs, static function ($l) {
+        $tExplica = EquiposTecnica::antes(EquiposTecnica::primera($logs, static function ($l) {
             return $l['action'] === 'ac_instruccion' && ($l['payload']['clave'] ?? '') === 'explicar_diapasones';
-        });
+        }), EquiposTecnica::explicoEnChat($chat, 'acumetria'));
         $reglas[] = [
             'texto' => 'Se le explica al paciente antes de apoyar el diapasón.',
             'cumple' => $tExplica !== null && $tExplica <= $t0,
@@ -199,15 +199,19 @@ final class AcumetriaTecnica
         return ['hecha' => true, 'reglas' => $reglas, 'oidos' => [], 'observaciones' => $obs];
     }
 
-    /** Si hubo una pregunta o instrucción de esas claves con el diapasón en esa zona (y oído). */
+    /**
+     * Si hubo una pregunta o instrucción de esas claves con el diapasón en esa
+     * zona (y oído), puesto o recién retirado: la app contesta por lo último
+     * que sintió el paciente ("se pone, se saca y se pregunta", como en la
+     * consulta), y la zona y el oído del registro son los de ese apoyo.
+     */
     private static function pregunto(array $logs, array $zonas, ?int $oido, array $claves): bool
     {
         foreach ($logs as $l) {
             if (($l['action'] === 'ac_pregunta' || $l['action'] === 'ac_instruccion')
                 && in_array($l['payload']['clave'] ?? '', $claves, true)
                 && in_array($l['payload']['zona'] ?? '', $zonas, true)
-                && ($oido === null || EquiposTecnica::oido($l['payload']['oido'] ?? null) === $oido)
-                && ($l['payload']['retirado'] ?? false) === false) {
+                && ($oido === null || EquiposTecnica::oido($l['payload']['oido'] ?? null) === $oido)) {
                 return true;
             }
         }

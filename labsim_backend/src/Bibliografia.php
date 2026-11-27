@@ -609,7 +609,7 @@ final class Bibliografia
             'titulo' => 'Otoscopía',
             'resumen' => 'Libro, H1. Se evalúa solo si el alumno usó el otoscopio con el paciente.',
             'pasos' => [
-                'Se le explica al paciente antes de examinar.',
+                'Se le explica al paciente antes de examinar (con el botón del otoscopio o en la conversación).',
                 'Se examinan los dos oídos, empezando por el que menos probablemente esté alterado (cuando la ficha deja saberlo).',
                 'Se tracciona el pabellón hacia arriba y atrás (hacia abajo y atrás en el menor de 3 años) antes de mirar.',
                 'Se usa el espéculo más grande que entra cómodo: el de adulto desde los 6 años.',
@@ -624,10 +624,10 @@ final class Bibliografia
             'resumen' => 'Libro, H2. Se evalúa solo si el alumno apoyó el diapasón en el paciente.',
             'pasos' => [
                 'La otoscopía va antes (si no se hizo en la atención, es advertencia).',
-                'Se le explica al paciente antes de apoyar el diapasón.',
+                'Se le explica al paciente antes de apoyar el diapasón (con el botón o en la conversación).',
                 'Rinne y Weber con el diapasón de 512 Hz.',
                 'Rinne en los dos oídos, frente al conducto y en la mastoides con el mismo golpe, preguntando dónde lo escucha más fuerte.',
-                'Después el Weber, en la línea media, y se pregunta dónde lo escucha.',
+                'Después el Weber, en la línea media, y se pregunta dónde lo escucha (con el diapasón puesto o recién retirado).',
                 'Lo anotado en el informe corresponde a lo que contestó el paciente.',
             ],
             'usa' => ['Sección "Diapasones" de la técnica de la atención (AcumetriaTecnica), que ven el docente y el alumno.'],
@@ -638,7 +638,7 @@ final class Bibliografia
             'titulo' => 'Impedanciometría',
             'resumen' => 'Libro, H7. Cada prueba se evalúa si el alumno la hizo en algún oído; entonces se pide completa en los oídos donde se puede medir.',
             'pasos' => [
-                'Otoscopía antes de la sonda; explicar el examen; avisar los sonidos fuertes antes de los reflejos.',
+                'Otoscopía antes de la sonda; explicar el examen y avisar los sonidos fuertes antes de los reflejos (con el botón o en la conversación).',
                 'En el menor de 6 meses, sonda de 1000 Hz.',
                 'Timpanograma en cada oído realizable, antes de sus reflejos.',
                 'Reflejos ipsilaterales y contralaterales en 500, 1000, 2000 y 4000 Hz (los contralaterales solo si el otro oído también se puede medir).',

@@ -69,9 +69,9 @@ final class EquiposTecnica
             'ficha' => $ficha,
             'entrevista' => EntrevistaTecnica::evaluar($extra['chat'] ?? [], $caso, (bool) ($extra['anamnesis_completa'] ?? true),
                 (bool) ($ficha['revisada'] ?? false)),
-            'otoscopia' => OtoscopiaTecnica::evaluar($logs, $caso, $extra['informe_otoscopia'] ?? null, $extra['tipos_otoscopia'] ?? []),
-            'acumetria' => AcumetriaTecnica::evaluar($logs, $caso, $extra['informe_otoscopia'] ?? null),
-            'impedanciometria' => ImpedanciometriaTecnica::evaluar($logs, $caso),
+            'otoscopia' => OtoscopiaTecnica::evaluar($logs, $caso, $extra['informe_otoscopia'] ?? null, $extra['tipos_otoscopia'] ?? [], $extra['chat'] ?? []),
+            'acumetria' => AcumetriaTecnica::evaluar($logs, $caso, $extra['informe_otoscopia'] ?? null, $extra['chat'] ?? []),
+            'impedanciometria' => ImpedanciometriaTecnica::evaluar($logs, $caso, $extra['chat'] ?? []),
         ];
         // Potenciales evocados: un examen por informe (PotencialesTecnica).
         foreach (array_keys(PotencialesTecnica::TITULOS) as $ex) {
@@ -107,8 +107,10 @@ final class EquiposTecnica
      * 6: PEATC con ventana, ganancia, transductor, marcaje y umbral (2026-11-27).
      * 7: ECochG, corticales y VEMP con las reglas del OSCE (PotencialesTecnica);
      *    la sección 'abr' pasa a 'peatc' (2026-11-27).
+     * 8: explicar el examen también por el chat; en los diapasones la
+     *    pregunta cuenta con el diapasón recién retirado (2026-11-27).
      */
-    public const CACHE_VERSION = 7;
+    public const CACHE_VERSION = 8;
 
     /** Los equipos de una atención, leyendo de la base lo que hace falta. */
     public static function paraAtencion(int $appointmentId, int $studentId): array
@@ -310,11 +312,11 @@ final class EquiposTecnica
     {
         try {
             $ph = implode(',', array_fill(0, count($citas), '?'));
-            $stmt = Db::get()->prepare("SELECT appointment_id, role, content FROM llm_chat_logs WHERE student_id = ? AND appointment_id IN ({$ph}) ORDER BY id");
+            $stmt = Db::get()->prepare("SELECT appointment_id, role, content, created_at FROM llm_chat_logs WHERE student_id = ? AND appointment_id IN ({$ph}) ORDER BY id");
             $stmt->execute(array_merge([$studentId], $citas));
             $out = [];
             foreach ($stmt->fetchAll() as $m) {
-                $out[(int) $m['appointment_id']][] = ['role' => $m['role'], 'content' => $m['content']];
+                $out[(int) $m['appointment_id']][] = ['role' => $m['role'], 'content' => $m['content'], 'created_at' => $m['created_at']];
             }
             return $out;
         } catch (PDOException $e) {
@@ -391,6 +393,52 @@ final class EquiposTecnica
         return array_values(array_filter($logs, static function ($l) use ($acciones) {
             return in_array($l['action'], $acciones, true);
         }));
+    }
+
+    /**
+     * Lo que el alumno escribió en la conversación con el paciente que
+     * explica un examen, según el patrón: en esas palabras también se le
+     * explica al paciente (no solo con el botón del equipo). Para cada
+     * examen, la explicación por botón y por chat cuentan igual. Piden una
+     * frase que explique, no la palabra suelta: un alumno se apellida Oliva
+     * y "Otoscopía, impedanciometría y una audiometría" responde qué
+     * exámenes son, no los explica (chat real de ETMP176, 2026-11-27).
+     */
+    public const EXPLICA_CHAT = [
+        'otoscopia' => '/otoscopio|(realiz|har|hacer|proceder)\\w*[^.]{0,20}otoscop|revis\\w* (su|sus|el|los|tus|tu) o[ií]do|mirar\\w* (su|sus|el|los|dentro)|o[ií]dos? por dentro|conducto|examinar\\w* (su|sus|el|los) o[ií]do|evaluar\\w* (su|sus|el|los) o[ií]do/iu',
+        'acumetria' => '/diapas|vibra/iu',
+        'impedanciometria' => '/(la|una|esta|unas|estas) olivas?|gomita|tapa y destapa|o[ií]do medio|\\bsonda\\b|timpanometr|(realiz|har|hacer|proceder|voy a|vamos a)\\w*[^.]{0,30}impedanci/iu',
+        'sonidos_fuertes' => '/(sonid|pit|ruid)\w*[^.?¿]{0,30}fuert|fuert\w*[^.?¿]{0,30}(sonid|pit|ruid)/iu',
+    ];
+    /** Lo que con esas palabras no es explicar ("¿ha estado expuesto a ruidos fuertes?"). */
+    private const EXPLICA_CHAT_NO = '/expuest|exposici|trabaj|alguna vez|ha (estado|tenido)/iu';
+
+    /**
+     * Segundos (como t()) del primer mensaje del alumno en el chat que
+     * calza con EXPLICA_CHAT[$que], o null. El chat guarda created_at en UTC
+     * (llm_chat_logs) y el registro la hora del equipo en la zona de la app
+     * (Clock::ZONA): los dos se pasan a segundos absolutos.
+     */
+    public static function explicoEnChat(array $chat, string $que): ?float
+    {
+        foreach ($chat as $m) {
+            $texto = (string) ($m['content'] ?? '');
+            if (($m['role'] ?? '') !== 'user' || empty($m['created_at'])
+                    || !preg_match(self::EXPLICA_CHAT[$que], $texto) || preg_match(self::EXPLICA_CHAT_NO, $texto)) {
+                continue;
+            }
+            $t = strtotime((string) $m['created_at'] . ' UTC');
+            if ($t !== false) {
+                return (float) $t;
+            }
+        }
+        return null;
+    }
+
+    /** La primera de dos horas (null = no hubo). */
+    public static function antes(?float $a, ?float $b): ?float
+    {
+        return $a === null ? $b : ($b === null ? $a : min($a, $b));
     }
 
     /** Hora de la primera fila que cumple, o null. */

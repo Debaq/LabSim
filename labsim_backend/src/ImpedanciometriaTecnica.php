@@ -46,7 +46,7 @@ final class ImpedanciometriaTecnica
     /** Edad (años) bajo la cual va la sonda de 1000 Hz. */
     public const EDAD_SONDA_1000 = 0.5;
 
-    public static function evaluar(array $logs, array $caso): ?array
+    public static function evaluar(array $logs, array $caso, array $chat = []): ?array
     {
         $medidas = self::medidas($logs);
         $etf = EquiposTecnica::filas($logs, 'z_etf_test');
@@ -76,9 +76,9 @@ final class ImpedanciometriaTecnica
         }
         $fecha = substr((string) ($logs[0]['client_ts'] ?? ''), 0, 10);
         $conInstrucciones = $fecha >= EquiposTecnica::Z_INSTRUCCIONES_DESDE;
-        $tExplica = EquiposTecnica::primera($logs, static function ($l) {
+        $tExplica = EquiposTecnica::antes(EquiposTecnica::primera($logs, static function ($l) {
             return $l['action'] === 'z_instruccion' && in_array($l['payload']['clave'] ?? '', ['explicar_examen', 'colocar_sonda'], true);
-        });
+        }), EquiposTecnica::explicoEnChat($chat, 'impedanciometria'));
         if ($conInstrucciones) {
             $reglas[] = [
                 'texto' => 'Se le explica el examen antes de medir.',
@@ -89,9 +89,9 @@ final class ImpedanciometriaTecnica
         }
         $reflejos = array_values(array_filter($medidas, static function ($m) { return $m['screen'] === 'reflex'; }));
         if ($reflejos && $conInstrucciones) {
-            $tAviso = EquiposTecnica::primera($logs, static function ($l) {
+            $tAviso = EquiposTecnica::antes(EquiposTecnica::primera($logs, static function ($l) {
                 return $l['action'] === 'z_instruccion' && ($l['payload']['clave'] ?? '') === 'sonidos_fuertes';
-            });
+            }), EquiposTecnica::explicoEnChat($chat, 'sonidos_fuertes'));
             $reglas[] = [
                 'texto' => 'Antes de los reflejos se le avisa que oirá sonidos fuertes.',
                 'cumple' => $tAviso !== null && $tAviso <= $reflejos[0]['t'],

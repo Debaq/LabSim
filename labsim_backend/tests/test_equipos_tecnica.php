@@ -366,3 +366,33 @@ t_eq(OtoscopiaTecnica::hallazgosDelTexto('sin perforación, CAE con cerumen'), [
 $infTexto = ['od' => ['cuadrantes' => [], 'cae' => [], 'observaciones' => 'membrana timpanica perforado y CAE con liquido'], 'oi' => []];
 $r = OtoscopiaTecnica::compararHallazgos(CaseBuilder::otoscopiaHallazgos(['cuadrantes' => ['toda' => ['perforation']], 'cae' => ['cae_otorrhea']]), $infTexto, 'od');
 t_eq($r['cumple'], true, 'Otoscopía: lo descrito en texto cuenta igual que lo marcado');
+
+// ---- Explicar por el chat y preguntar con el diapasón retirado (2026-11-27) ----
+$zonaAntes = date_default_timezone_get();
+date_default_timezone_set('America/Santiago');   // la zona de la app (Clock::ZONA)
+// 10:00:05 en Chile = 13:00:05 UTC (noviembre, UTC-3)
+$otoChat = eq_logs([[5, 'ot_otoscopio', $vista('od', true)], [20, 'ot_otoscopio', $vista('oi', true)]]);
+$chatAntes = [['role' => 'user', 'content' => 'ahora le voy a revisar los oidos', 'created_at' => '2026-11-20 13:00:01']];
+$chatDespues = [['role' => 'user', 'content' => 'ahora le voy a revisar los oidos', 'created_at' => '2026-11-20 13:00:30']];
+$chatNombre = [['role' => 'user', 'content' => 'hola, soy javier oliva, estudiante', 'created_at' => '2026-11-20 13:00:01']];
+t_eq(eq_busca(eq_reglas(EquiposTecnica::evaluar($otoChat, eq_caso(), ['chat' => $chatAntes])['otoscopia']), 'Se le explica'), true,
+    'Otoscopía: explicarlo en el chat antes de mirar cuenta');
+t_eq(eq_busca(eq_reglas(EquiposTecnica::evaluar($otoChat, eq_caso(), ['chat' => $chatDespues])['otoscopia']), 'Se le explica'), false,
+    'Otoscopía: explicarlo en el chat después de mirar no');
+t_eq(EquiposTecnica::explicoEnChat($chatNombre, 'impedanciometria'), null, 'Z: el apellido Oliva no es explicar la oliva');
+t_eq(EquiposTecnica::explicoEnChat([['role' => 'user', 'content' => '¿ha estado expuesto a ruidos fuertes?', 'created_at' => '2026-11-20 13:00:01']], 'sonidos_fuertes'),
+    null, 'Z: preguntar por ruido no es avisar los sonidos fuertes');
+date_default_timezone_set($zonaAntes);
+// La pregunta con el diapasón recién retirado: la app contesta por lo que sintió.
+$ret = static function (string $clave, string $zona, ?string $oido): array {
+    return ['clave' => $clave, 'zona' => $zona, 'oido' => $oido, 'retirado' => true];
+};
+$acuRet = eq_logs([
+    [10, 'ac_instruccion', ['clave' => 'explicar_diapasones', 'zona' => null]],
+    [20, 'ac_golpe', ['hz' => '500']], [21, 'ac_apoyo', $apoyo('pabellon', 'od')], [24, 'ac_apoyo', $apoyo('mastoides', 'od')],
+    [25, 'ac_retirar', ['hz' => '500', 'zona' => 'mastoides']], [26, 'ac_pregunta', $ret('donde_mas_fuerte', 'mastoides', 'od')],
+    [30, 'ac_golpe', ['hz' => '500']], [31, 'ac_apoyo', $apoyo('pabellon', 'oi')], [34, 'ac_apoyo', $apoyo('mastoides', 'oi')],
+    [35, 'ac_retirar', ['hz' => '500', 'zona' => 'mastoides']], [36, 'ac_pregunta', $ret('donde_mas_fuerte', 'mastoides', 'oi')],
+]);
+t_eq(eq_busca(eq_reglas(EquiposTecnica::evaluar($acuRet, eq_caso())['acumetria']), 'En el Rinne se pregunta'), true,
+    'Diapasones: se pone, se saca y se pregunta (como en la consulta)');

@@ -5,6 +5,49 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## Revisión de lo que se guarda: otoscopía, diapasones, audiometría (2026-11-27)
+
+**Pedido.** "Dale con 1, revisa bien a fondo qué se guarda" (fase 1 del
+roadmap de seguimiento).
+
+**Otoscopía.**
+- Los `ot_*` con `con_paciente=false` (50 `ot_especulo_grande`, 35
+  `ot_otoscopio`) son del otoscopio sin caso abierto (edad 0, sin cita):
+  están bien descartados.
+- `ot_otoscopio` se registra al pasar el mouse por el conducto. Se probó
+  tomar como inicio la primera mirada con tracción: no cambia nada (26 de
+  44 en los dos casos).
+- **Corregido:** explicar en la conversación ("le voy a revisar los oídos")
+  antes de examinar cuenta igual que el botón. Verificado con la hora: el
+  chat guarda `created_at` en UTC y el registro la hora del equipo en
+  Chile. Falla de 18 a 9 de 44; los 9 nuevos aprobados, revisados uno por
+  uno, son explicaciones reales. El patrón pide una frase que explique (no
+  "otoscopía" suelta en una lista de exámenes).
+
+**Diapasones.**
+- **Corregido:** la app está hecha para "se pone, se saca y se pregunta"
+  (el paciente contesta por lo último que sintió) y la regla solo contaba
+  la pregunta con el diapasón puesto (`retirado === false`). Rinne: falla
+  de 17 a 8 de 36; Weber: de 14 a 7 de 37. Lo que queda es real: preguntó
+  en un solo oído o con el diapasón en otra zona.
+- Explicar los diapasones y avisar los sonidos fuertes de la Z por el chat
+  también cuentan; en ETMP176 nadie lo hizo (11 de 41 y 20 de 38 siguen).
+  En la Z, "explicar el examen" por chat: los 3 candidatos eran el apellido
+  Oliva y una lista de exámenes; se ajustó el patrón y quedan 0.
+
+**Audiometría.**
+- Duración del estímulo: el tono es "mantener apretado" (firmware
+  MODO_MANTENER); las 26.403 duraciones forman una curva continua (mediana
+  0,35 s), no un valor fijo del equipo: la regla mide bien.
+- Verificar 2 de 3: revisadas secuencias de septiembre y noviembre. El
+  patrón es bajar 10, subir 5, una respuesta y cambiar de frecuencia
+  (40+ 30+ 20− 25− 30+): la regla mide bien.
+
+**Ficha del paciente.** 4 registros (2 alumnos, 27-11): todavía no hay con
+qué revisarla.
+
+`EquiposTecnica::CACHE_VERSION` = 8.
+
 ## Seguimiento del alumno en el tiempo (fase 4) (2026-11-27)
 
 **Pedido.** "Sigue con la fase 4 del roadmap" (docs/roadmap_seguimiento.md).

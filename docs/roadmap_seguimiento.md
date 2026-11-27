@@ -40,20 +40,13 @@ Reglas que valen para todo:
 
 ## Fase 1: terminar de revisar lo que ya se mide
 
-- [ ] **Otoscopía, "se le explica antes de examinar"** (falla 17 de 40): en 9
-  el alumno lo dijo por el chat ("ahora le voy a revisar sus oídos") y no con
-  el botón de la app. Decidir si lo escrito en el chat cuenta (hace falta la
-  hora del mensaje para saber si fue antes; `bajar.py` no la trae) y revisar
-  lo mismo en la tracción (18 de 40).
-- [ ] **Diapasones, las preguntas** ("dónde lo escucha más fuerte" en el
-  Rinne, 16 de 34; en la línea media, 13 de 35): revisar con el registro si
-  preguntan con el botón después de retirar el diapasón (hoy la pregunta
-  cuenta solo con el diapasón puesto).
-- [ ] **Audiometría**: repasar los pasos que más fallan (verificar 2 de 3,
-  óseos, enmascaramiento) con el mismo método de hoy, ahora que hay más
-  atenciones.
-- [ ] **Ficha del paciente**: revisar en cuanto haya atenciones con la app
-  que la registra.
+Hecho el 27-11 (§ Revisión de lo que se guarda, en decisiones.md):
+- [x] Otoscopía: la explicación por el chat cuenta (falla de 18 a 9 de 44).
+- [x] Diapasones: la pregunta con el diapasón recién retirado cuenta (Rinne
+  de 17 a 8, Weber de 14 a 7).
+- [x] Audiometría: duración del estímulo y verificar 2 de 3 miden bien.
+- [ ] Ficha del paciente: revisar cuando haya atenciones con la app que la
+  registra (el 27-11 había 4 registros).
 
 ## Fase 2: lo que falta del audiómetro
 

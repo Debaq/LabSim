@@ -103,7 +103,7 @@ final class OtoscopiaTecnica
     /** Lo que en el informe cuenta como "sin hallazgos". */
     private const SIN_HALLAZGO = ['cae_normal'];
 
-    public static function evaluar(array $logs, array $caso, ?array $informe = null, array $tipos = []): ?array
+    public static function evaluar(array $logs, array $caso, ?array $informe = null, array $tipos = [], array $chat = []): ?array
     {
         $vistas = EquiposTecnica::filas($logs, ['ot_otoscopio', 'ot_especulo_grande']);
         if (!$vistas) {
@@ -115,9 +115,9 @@ final class OtoscopiaTecnica
         $obs = [];
 
         $t0 = EquiposTecnica::t($vistas[0]);
-        $tExplica = EquiposTecnica::primera($logs, static function ($l) {
+        $tExplica = EquiposTecnica::antes(EquiposTecnica::primera($logs, static function ($l) {
             return $l['action'] === 'ot_instruccion' && ($l['payload']['clave'] ?? '') === 'explicar_otoscopia';
-        });
+        }), EquiposTecnica::explicoEnChat($chat, 'otoscopia'));
         $reglas[] = [
             'texto' => 'Se le explica al paciente antes de examinar.',
             'cumple' => $tExplica !== null && $tExplica <= $t0,
