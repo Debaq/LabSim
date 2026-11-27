@@ -73,9 +73,24 @@ t_eq($rec['alumnos'], ['Ana'], 'Recomendaciones: nombra a quien verifica menos d
 t_true(strpos($rec['evidencia'], '%') !== false, 'Recomendaciones: con la cifra que la respalda');
 t_eq($e['alumnos'][1]['oseos'], [0, 3], 'Por alumno: óseos 0 de 3');
 t_eq(array_keys($e['alumnos']), [2, 1], 'Por alumno: del logro más alto al más bajo');
-t_eq($e['alumnos'][1]['tendencia'], -20, 'Por alumno: tendencia');
+t_eq($e['alumnos'][1]['tendencia'], null, 'Por alumno: con un solo compañero por paciente no hay tendencia (no se cae al crudo)');
 t_true(isset($e['mirar'][1]) && in_array('tomó óseos en 0 de 3 atenciones que los pedían', $e['mirar'][1]['motivos'], true), 'Para mirar: óseos');
 t_true(isset($e['mirar'][2]) && in_array('no enmascaró nunca donde el tono cruzaba', $e['mirar'][2]['motivos'], true), 'Para mirar: nunca enmascara');
+// Tendencia frente al curso: Ana baja en crudo (80 → 60) porque el segundo
+// paciente es más difícil, pero frente a sus compañeros sube (-10 → +10).
+$dif = [
+    1 => ['nombre' => 'Ana', 'tecnicas' => [ce_tec('2026-10-01', 'Eva', 80), ce_tec('2026-11-01', 'Raquel', 60)]],
+    2 => ['nombre' => 'Beto', 'tecnicas' => [ce_tec('2026-10-01', 'Eva', 90), ce_tec('2026-11-01', 'Raquel', 50)]],
+    3 => ['nombre' => 'Caro', 'tecnicas' => [ce_tec('2026-10-01', 'Eva', 90), ce_tec('2026-11-01', 'Raquel', 50)]],
+];
+$e = CursoEstadisticas::calcular($dif);
+t_eq([$e['alumnos'][1]['serie_frente'], $e['alumnos'][1]['tendencia'], $e['alumnos'][1]['frente']], [[-10, 10], 20, 0], 'Por alumno: tendencia frente al curso, no del crudo');
+t_eq([$e['alumnos'][2]['tendencia']], [-10], 'Por alumno: Beto baja frente al curso');
+$dif[2]['tecnicas'][1] = ce_tec('2026-11-01', 'Raquel', 30);
+$e = CursoEstadisticas::calcular($dif);
+t_true(isset($e['mirar'][2]) && strpos(implode(' ', $e['mirar'][2]['motivos']), 'viene bajando frente al curso') !== false, 'Para mirar: baja frente al curso');
+t_true(!isset($e['mirar'][1]) || strpos(implode(' ', $e['mirar'][1]['motivos']), 'bajando') === false, 'Para mirar: Ana no baja aunque su crudo baje');
+
 t_eq(CursoEstadisticas::fechaCorta('2026-09-04'), '4-09', 'Fecha corta');
 t_eq(CourseAvance::fechaCita('25-09-26'), '2026-09-25', 'Fecha de la agenda a Y-m-d');
 t_eq(CourseAvance::fechaCita(''), null, 'Cita sin fecha');

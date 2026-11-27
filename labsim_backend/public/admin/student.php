@@ -11,6 +11,7 @@ require_once __DIR__ . '/../../src/ReportFile.php';
 require_once __DIR__ . '/../../src/ReportVersions.php';
 require_once __DIR__ . '/../../src/AudiometriaTecnicaVista.php';
 require_once __DIR__ . '/../../src/AtencionTecnica.php';
+require_once __DIR__ . '/../../src/TecnicaComparada.php';
 require_once __DIR__ . '/../../src/AlumnoIndicadores.php';
 require_once __DIR__ . '/../../views/indicadores/tecnica.php';
 require_once __DIR__ . '/../../views/indicadores/faltas_graves.php';
@@ -216,7 +217,11 @@ foreach (array_reverse($todasLasAtenciones) as $a) {
 }
 $pctsTecnica = array_column($serieTecnica, 'pct');
 $tecnicaPromedio = AlumnoIndicadores::promedio($pctsTecnica);
-$tecnicaTendencia = AlumnoIndicadores::tendencia($pctsTecnica);
+// La tendencia, frente al curso en los mismos pacientes (TecnicaComparada):
+// los casos no piden lo mismo y el crudo bajaba aunque no empeorara.
+$frenteCurso = TecnicaComparada::porAlumno([$studentId => array_column(array_values(array_filter($serieTecnica,
+    static fn(array $p): bool => !$p['practica'])), 'appointment_id')])[$studentId];
+$tecnicaTendencia = $frenteCurso['tendencia'];
 // La técnica de cada atención de la más vieja a la más nueva: de ahí salen
 // cómo viene cada paso (se repite / mejoró), la curva de cada examen y los
 // avisos para el docente.
@@ -228,7 +233,7 @@ foreach (array_reverse($todasLasAtenciones) as $a) {
 }
 $pasosDificiles = array_slice(AlumnoIndicadores::pasosDificiles($cronologicas), 0, 6);
 $seriesExamen = AlumnoIndicadores::seriesPorExamen($cronologicas);
-$avisos = AlumnoIndicadores::avisos($cronologicas, AtencionTecnica::CORTOS);
+$avisos = AlumnoIndicadores::avisos($cronologicas, AtencionTecnica::CORTOS, true, $frenteCurso['series']['examenes']);
 
 // Duración típica de una atención cerrada (mediana: una que quedó abierta
 // toda la tarde no la arrastra).
@@ -306,7 +311,7 @@ admin_header('Alumno: ' . $student['display_name'], $me);
     <ul>
         <?php foreach ($avisos as $av): ?><li><?= htmlspecialchars($av) ?></li><?php endforeach; ?>
     </ul>
-    <p class="help help--xs">Un paso que no cumplió en sus <?= AlumnoIndicadores::REPITE ?> últimas atenciones donde se evaluó, o un examen que bajó <?= AlumnoIndicadores::BAJA_EXAMEN ?> puntos o más de sus primeras atenciones a las últimas.</p>
+    <p class="help help--xs">Un paso que no cumplió en sus <?= AlumnoIndicadores::REPITE ?> últimas atenciones donde se evaluó, o un examen que bajó <?= AlumnoIndicadores::BAJA_EXAMEN ?> puntos o más frente al curso en los mismos pacientes, de sus primeras atenciones a las últimas.</p>
 </div>
 <?php endif; ?>
 
@@ -325,7 +330,7 @@ admin_header('Alumno: ' . $student['display_name'], $me);
             <?php if ($tecnicaTendencia !== null): ?>
             <span class="<?= $tecnicaTendencia > 0 ? 'kpi-sube' : ($tecnicaTendencia < 0 ? 'kpi-baja' : '') ?>">
                 <?= $tecnicaTendencia > 0 ? '▲ +' : ($tecnicaTendencia < 0 ? '▼ ' : '= ') ?><?= $tecnicaTendencia ?> pts
-            </span> de las primeras a las últimas
+            </span> frente al curso en los mismos pacientes, de las primeras a las últimas
             <?php elseif ($pctsTecnica): ?>
             de su única atención evaluada
             <?php else: ?>

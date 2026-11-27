@@ -142,6 +142,12 @@ final class AlumnoIndicadores
      * Los pasos van de a uno por sección (dos de la entrevista no tapan uno
      * de la audiometría).
      *
+     * Que un examen baje se mide frente al curso en los mismos pacientes
+     * ($frente = TecnicaComparada::series()['examenes']): los casos no piden
+     * lo mismo (en ETMP176 los de noviembre pedían casi el doble de pasos que
+     * los de septiembre) y el puntaje crudo bajaba aunque nadie empeorara.
+     * Sin $frente no hay aviso de examen (2026-11-27).
+     *
      * $conPasos = false deja solo los exámenes que bajan: con unos 60 pasos
      * por atención casi todo alumno repite alguno (en ETMP176, los 14), así
      * que en las listas que eligen a quién mirar (Avance, dashboard) los
@@ -150,7 +156,7 @@ final class AlumnoIndicadores
      * @param array<string,string> $nombres examen => nombre corto
      * @return array<int,string>
      */
-    public static function avisos(array $tecnicas, array $nombres = [], bool $conPasos = true): array
+    public static function avisos(array $tecnicas, array $nombres = [], bool $conPasos = true, array $frente = []): array
     {
         $out = [];
         $secciones = [];
@@ -164,10 +170,10 @@ final class AlumnoIndicadores
                 break;
             }
         }
-        foreach (self::seriesPorExamen($tecnicas) as $k => $serie) {
+        foreach ($frente as $k => $serie) {
             $t = count($serie) >= 4 ? self::tendencia($serie) : null;
             if ($t !== null && $t <= -self::BAJA_EXAMEN) {
-                $out[] = ($nombres[$k] ?? $k) . ' bajando (' . $t . ' pts)';
+                $out[] = ($nombres[$k] ?? $k) . ' bajando frente al curso (' . $t . ' pts)';
             }
         }
         return $out;

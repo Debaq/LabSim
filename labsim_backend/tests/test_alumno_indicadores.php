@@ -76,9 +76,13 @@ $conEx = static function (array $pcts, bool $cumple): array {
 $serie = [$conEx(['otoscopia' => 90, 'audiometria' => 60], true), $conEx(['otoscopia' => 85], false),
           $conEx(['otoscopia' => 60, 'audiometria' => 62], false), $conEx(['otoscopia' => 55], false)];
 t_eq(AlumnoIndicadores::seriesPorExamen($serie), ['otoscopia' => [90, 85, 60, 55], 'audiometria' => [60, 62]], 'Serie de cada examen, en orden');
-$av = AlumnoIndicadores::avisos($serie, ['otoscopia' => 'Otoscopía']);
+// "Bajando" es frente al curso en los mismos pacientes: el crudo (90 → 55)
+// solo no avisa, porque los pacientes del final pueden pedir más.
+$frente = ['otoscopia' => [5, 0, -20, -25]];
+$av = AlumnoIndicadores::avisos($serie, ['otoscopia' => 'Otoscopía'], true, $frente);
 t_eq(count($av), 2, 'Avisos: un paso que se repite y un examen que baja');
 t_true(strpos($av[0], 'repite «Se tracciona el pabellón') === 0, 'Aviso del paso que se repite');
-t_eq($av[1], 'Otoscopía bajando (-30 pts)', 'Aviso del examen que baja');
-
-t_eq(AlumnoIndicadores::avisos($serie, ['otoscopia' => 'Otoscopía'], false), ['Otoscopía bajando (-30 pts)'], 'Avisos sin pasos: solo el examen que baja');
+t_eq($av[1], 'Otoscopía bajando frente al curso (-25 pts)', 'Aviso del examen que baja frente al curso');
+t_eq(AlumnoIndicadores::avisos($serie, ['otoscopia' => 'Otoscopía'], false, $frente), ['Otoscopía bajando frente al curso (-25 pts)'], 'Avisos sin pasos: solo el examen que baja');
+t_eq(AlumnoIndicadores::avisos($serie, ['otoscopia' => 'Otoscopía'], false), [], 'Sin comparación con el curso, el crudo que baja no avisa');
+t_eq(AlumnoIndicadores::avisos($serie, [], false, ['otoscopia' => [-5, -2, -6, -4]]), [], 'Parejo frente al curso aunque el crudo baje: sin aviso');

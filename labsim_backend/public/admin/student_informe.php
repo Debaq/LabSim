@@ -15,6 +15,7 @@ require_once __DIR__ . '/_layout.php';
 require_once __DIR__ . '/../../src/Courses.php';
 require_once __DIR__ . '/../../src/Metrics.php';
 require_once __DIR__ . '/../../src/AtencionTecnica.php';
+require_once __DIR__ . '/../../src/TecnicaComparada.php';
 require_once __DIR__ . '/../../src/AlumnoIndicadores.php';
 require_once __DIR__ . '/../../src/AudiometriaTecnicaVista.php';
 require_once __DIR__ . '/../../src/CourseAvance.php';
@@ -59,10 +60,13 @@ foreach ($atenciones as $a) {
     }
 }
 $promedio = AlumnoIndicadores::promedio($serie);
-$tendencia = AlumnoIndicadores::tendencia($serie);
+// Frente al curso en los mismos pacientes (TecnicaComparada): el crudo
+// baja cuando los casos piden más.
+$frenteCurso = TecnicaComparada::porAlumno([$studentId => array_map('intval', array_column($atenciones, 'appointment_id'))])[$studentId];
+$tendencia = $frenteCurso['tendencia'];
 $seriesExamen = AlumnoIndicadores::seriesPorExamen($cronologicas);
 $pasos = array_slice(AlumnoIndicadores::pasosDificiles($cronologicas), 0, 10);
-$avisos = AlumnoIndicadores::avisos($cronologicas, AtencionTecnica::CORTOS);
+$avisos = AlumnoIndicadores::avisos($cronologicas, AtencionTecnica::CORTOS, true, $frenteCurso['series']['examenes']);
 $duraciones = [];
 foreach ($atenciones as $a) {
     $d = Metrics::attendanceDurationSeconds($a['hora_real'], $a['updated_at']);
@@ -123,7 +127,7 @@ header('Content-Type: text/html; charset=utf-8');
 <div class="cifras">
     <div class="cifra"><b><?= count($atenciones) ?></b><span>atenciones cerradas</span></div>
     <div class="cifra"><b style="color:<?= AudiometriaTecnicaVista::color($promedio) ?>;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($promedio)) ?></b>
-        <span>técnica promedio<?= $tendencia !== null ? ' · ' . ($tendencia > 0 ? '+' : '') . $tendencia . ' pts de las primeras a las últimas' : '' ?></span></div>
+        <span>técnica promedio<?= $tendencia !== null ? ' · ' . ($tendencia > 0 ? '+' : '') . $tendencia . ' pts frente al curso en los mismos pacientes' : '' ?></span></div>
     <div class="cifra"><b><?= htmlspecialchars(AlumnoIndicadores::minutos(AlumnoIndicadores::mediana($duraciones))) ?></b><span>duración típica de una atención</span></div>
 </div>
 

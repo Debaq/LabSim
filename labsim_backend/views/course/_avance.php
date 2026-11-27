@@ -27,15 +27,11 @@ foreach (array_keys(AtencionTecnica::EXAMENES) as $k) {
         $examenesCurso[$k] = $v;
     }
 }
-// Tendencia del curso: todas las atenciones con técnica en orden de fecha.
-$todas = [];
-foreach ($avanceAlumnos as $al) {
-    foreach ($al['serie'] as $p) {
-        $todas[] = $p;
-    }
-}
-usort($todas, static fn(array $a, array $b): int => $a[0] <=> $b[0]);
-$tendenciaCurso = AlumnoIndicadores::tendencia(array_column($todas, 1));
+// Sin "tendencia del curso": los pacientes no piden lo mismo (en ETMP176
+// los de noviembre, casi el doble de pasos que los de septiembre) y el
+// promedio crudo bajaba aunque nadie empeorara. La evolución va por alumno,
+// frente al curso en los mismos pacientes (TecnicaComparada, 2026-11-27).
+$nTecnica = array_sum(array_map(static fn(array $al): int => count($al['serie']), $avanceAlumnos));
 $duracionesCurso = array_merge([], ...array_values(array_column($avanceAlumnos, 'duraciones')));
 $duracionPromedio = AlumnoIndicadores::promedio($duracionesCurso);
 $duracionMediana = AlumnoIndicadores::mediana($duracionesCurso);
@@ -88,12 +84,7 @@ $selectIndicador = static function (string $elegido) use ($indicadores): void {
         <div class="kpi-c-valor" style="color:<?= AudiometriaTecnicaVista::color($tecnicaCurso) ?>;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($tecnicaCurso)) ?></div>
         <div class="kpi-c-nombre">Técnica de la atención</div>
         <div class="kpi-c-pie">
-            <?php if ($tendenciaCurso !== null): ?>
-            <span class="<?= $tendenciaCurso > 0 ? 'kpi-sube' : ($tendenciaCurso < 0 ? 'kpi-baja' : '') ?>"><?= $tendenciaCurso > 0 ? '▲ +' : ($tendenciaCurso < 0 ? '▼ ' : '= ') ?><?= $tendenciaCurso ?> pts</span>
-            de las primeras a las últimas <?= count($todas) ?>
-            <?php else: ?>
-            promedio de los alumnos
-            <?php endif; ?>
+            promedio de <?= $nTecnica ?> atenciones; cada paciente pide distinto, la evolución va por alumno
             <?php foreach ($examenesCurso as $k => $v): ?>
             <br><?= htmlspecialchars(AtencionTecnica::CORTOS[$k]) ?> <span style="color:<?= AudiometriaTecnicaVista::color($v) ?>; font-weight:600;"><?= htmlspecialchars(AudiometriaTecnicaVista::pct($v)) ?></span>
             <?php endforeach; ?>
@@ -113,7 +104,7 @@ $selectIndicador = static function (string $elegido) use ($indicadores): void {
 <div class="avance-columnas">
     <div class="card">
         <strong>Necesitan atención (<?= count($necesitan) ?>)</strong>
-        <p class="help help--xs">Sin atenciones cerradas, sin cerrar una hace <?= CourseAvance::DIAS_SIN_ACTIVIDAD ?> días o más, técnica bajo 60 % o bajando 10 puntos o más o un examen que bajó <?= AlumnoIndicadores::BAJA_EXAMEN ?> puntos o más. Los pasos que se repiten están en la ficha de cada alumno.</p>
+        <p class="help help--xs">Sin atenciones cerradas, sin cerrar una hace <?= CourseAvance::DIAS_SIN_ACTIVIDAD ?> días o más, técnica bajo 60 %, o la técnica (10 puntos) o un examen (<?= AlumnoIndicadores::BAJA_EXAMEN ?> puntos) bajando frente al curso en los mismos pacientes. Los pasos que se repiten están en la ficha de cada alumno.</p>
         <?php if ($necesitan): ?>
         <ul class="avance-lista">
             <?php foreach ($necesitan as $uid => $n): ?>
@@ -145,7 +136,7 @@ $selectIndicador = static function (string $elegido) use ($indicadores): void {
             <?php endforeach; ?>
         </div>
         <?php else: ?>
-        <p class="muted"><?= $todas ? 'Ningún paso se le escapa a la mayoría de un alumno.' : 'Todavía no hay audiometrías en este curso.' ?></p>
+        <p class="muted"><?= $nTecnica ? 'Ningún paso se le escapa a la mayoría de un alumno.' : 'Todavía no hay audiometrías en este curso.' ?></p>
         <?php endif; ?>
     </div>
 </div>
@@ -251,7 +242,7 @@ $meses = ['01' => 'enero', '02' => 'febrero', '03' => 'marzo', '04' => 'abril', 
 
     <details style="margin-top:0.6rem;">
         <summary><strong>Por alumno</strong> <span class="help help--xs">conductas clave</span></summary>
-        <p class="help help--xs">2 de 3: frecuencias aéreas verificadas. ±5 dB: umbrales aéreos (verificados o no) cerca del real. Óseos, adaptación: hechas sobre las atenciones que las pedían. Enmasc.: parte de los umbrales que pedían ruido y lo tuvieron. Tend.: segunda mitad de sus atenciones menos la primera.</p>
+        <p class="help help--xs">2 de 3: frecuencias aéreas verificadas. ±5 dB: umbrales aéreos (verificados o no) cerca del real. Óseos, adaptación: hechas sobre las atenciones que las pedían. Enmasc.: parte de los umbrales que pedían ruido y lo tuvieron. Tend.: cuánto cambió su logro frente al de sus compañeros con los mismos pacientes, de la primera mitad de sus atenciones a la segunda (no depende de que los casos del final pidan más).</p>
         <div class="table-wrap">
         <table class="table-dense">
             <tr><th>Alumno</th><th class="est-num">Atenc.</th><th class="est-num">Logro</th><th class="est-num">Tend.</th><th class="est-num">2 de 3</th><th class="est-num">±5 dB</th><th class="est-num">Estímulo</th><th class="est-num">Óseos</th><th class="est-num">Adapt.</th><th class="est-num">Enmasc.</th><th class="est-num">Logo</th></tr>

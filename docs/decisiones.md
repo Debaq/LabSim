@@ -5,6 +5,46 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## La evolución se mide frente al curso, en el mismo paciente (2026-11-27)
+
+**Pedido.** "El informe no indica los tipos de exámenes, cómo evolucionó la
+dificultad; da la sensación de que los estudiantes empeoraron siempre."
+
+**Lo que pasaba.** Los pacientes de ETMP176 no pedían lo mismo: los tres
+primeros, 3 exámenes y ~39 pasos evaluados; los tres últimos, 4,7 exámenes y
+~61 (Héctor Riquelme, 74). Toda tendencia del panel y del informe era el
+puntaje crudo de la primera mitad de las atenciones contra la segunda, así
+que mezclaba la dificultad del caso con el desempeño. El alumno veía en
+"Mis pacientes" un "▼ bajaste N puntos" que no era cierto.
+
+**Decisión.** La evolución de un alumno es su técnica **menos la media de sus
+compañeros con el mismo paciente** (`TecnicaComparada`): un caso difícil baja
+a todos por igual y se cancela. Reglas:
+- Los "compañeros" son otros alumnos: ninguna atención propia en ese caso
+  cuenta (si repitió el paciente no se compara consigo mismo). Hacen falta
+  al menos 2.
+- Sin compañeros con quien comparar no hay tendencia ni aviso: nunca se
+  cae al puntaje crudo.
+- Las prácticas libres no se comparan.
+- Vale para la técnica de la atención y para cada examen.
+
+**Dónde.** `AlumnoIndicadores::avisos` (examen bajando: recibe las series
+frente al curso; sin ellas no avisa), `CursoEstadisticas` ("viene bajando"
+en "para mirar"), `CourseAvance` (técnica bajando), dashboard, ficha del
+alumno, informe por alumno y "Mis pacientes" (el alumno ve "frente a tus
+compañeros con los mismos pacientes"). En Avance se quitó la "tendencia del
+curso": no hay contra qué compararla y era la misma ilusión.
+
+**Informe del curso (PDF).** Abre con "Los pacientes del semestre": cuadro
+de cada paciente (tipo por oído según el generador, PTP), exámenes, qué
+exigía (óseos, enmascarar, tinnitumetría), pasos evaluados, técnica, y
+"mismos pasos": la técnica solo en los 35 pasos que se evaluaron en todos los
+pacientes. Las tablas por alumno muestran "frente al curso" y su evolución.
+Se quitó "Curso por mes", que tenía el mismo problema. Con esto, "mismos
+pasos" del curso queda entre 59 y 69 % todo el semestre (más bajo en los
+casos con pérdidas mayores o asimétricas, donde que el umbral corresponda es
+más difícil).
+
 ## Prueba de punta a punta de la ficha, sin esperar a marzo (2026-11-27)
 
 **Pedido.** "No puede quedar para marzo, debemos buscar una forma de

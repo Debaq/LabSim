@@ -6,6 +6,7 @@ require_once __DIR__ . '/AlumnoIndicadores.php';
 require_once __DIR__ . '/AtencionTecnica.php';
 require_once __DIR__ . '/Metrics.php';
 require_once __DIR__ . '/ReportFile.php';
+require_once __DIR__ . '/TecnicaComparada.php';
 
 /**
  * Avance del curso (pestaña Avance de courses.php): los indicadores de cada
@@ -269,7 +270,7 @@ final class CourseAvance
             $tecnicas[$uid] = AtencionTecnica::deAtenciones($uid, $citas);
         }
 
-        $duraciones = $preguntasAlumno = $porExamen = [];
+        $duraciones = $preguntasAlumno = $porExamen = $comp = [];
         foreach ($atenciones as $a) {
             $uid = (int) $a['student_id'];
             $ap = (int) $a['appointment_id'];
@@ -293,6 +294,9 @@ final class CourseAvance
             if ($glob !== null && $glob['puntaje']['pct'] !== null) {
                 $alumnos[$uid]['globales'][] = $glob;
                 $alumnos[$uid]['serie'][] = [substr((string) $a['updated_at'], 0, 10), (int) $glob['puntaje']['pct']];
+                if (!$practica && $a['case_id'] !== null) {
+                    $comp[$uid][] = ['caso' => (string) $a['case_id'], 'uid' => $uid, 'tecnica' => $glob];
+                }
                 foreach ($glob['examenes'] as $k => $p) {
                     if ($p['pct'] !== null) {
                         $porExamen[$uid][$k][] = (int) $p['pct'];
@@ -311,11 +315,18 @@ final class CourseAvance
                 }
             }
         }
+        // La tendencia es frente al curso en los mismos pacientes
+        // (TecnicaComparada): los casos no piden lo mismo y el puntaje crudo
+        // bajaba aunque nadie empeorara (ETMP176, 2026-11-27).
+        $sumas = TecnicaComparada::sumas(array_merge([], ...array_values($comp)));
         foreach ($alumnos as $uid => &$al) {
             $pcts = array_column($al['serie'], 1);
             $al['tecnica_promedio'] = AlumnoIndicadores::promedio($pcts);
             $al['tecnica_ultima'] = $pcts ? end($pcts) : null;
-            $al['tendencia'] = AlumnoIndicadores::tendencia($pcts);
+            $f = TecnicaComparada::resumen($comp[$uid] ?? [], $sumas);
+            $al['frente'] = $f['frente'];
+            $al['tendencia'] = $f['tendencia'];
+            $al['series_frente'] = $f['series'];
             foreach ($porExamen[$uid] ?? [] as $k => $lista) {
                 $al['tecnica_' . $k] = AlumnoIndicadores::promedio($lista);
             }
@@ -474,11 +485,11 @@ final class CourseAvance
                 $motivos[] = 'técnica ' . $al['tecnica_promedio'] . ' %';
             }
             if (($al['tendencia'] ?? null) !== null && $al['tendencia'] <= -10) {
-                $motivos[] = 'técnica bajando (' . $al['tendencia'] . ' pts)';
+                $motivos[] = 'técnica bajando frente al curso (' . $al['tendencia'] . ' pts)';
             }
             // Seguimiento: un examen que baja (los pasos que se repiten van
             // en la ficha: casi todos repiten alguno, ver AlumnoIndicadores::avisos).
-            foreach (AlumnoIndicadores::avisos($al['globales'] ?? [], AtencionTecnica::CORTOS, false) as $aviso) {
+            foreach (AlumnoIndicadores::avisos($al['globales'] ?? [], AtencionTecnica::CORTOS, false, $al['series_frente']['examenes'] ?? []) as $aviso) {
                 $motivos[] = $aviso;
             }
             if ($motivos) {

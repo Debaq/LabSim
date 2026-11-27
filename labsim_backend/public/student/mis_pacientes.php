@@ -10,6 +10,7 @@ require_once __DIR__ . '/../../src/ReportFile.php';
 require_once __DIR__ . '/../../src/AlumnoIndicadores.php';
 require_once __DIR__ . '/../../src/CourseAvance.php';
 require_once __DIR__ . '/../../src/AtencionTecnica.php';
+require_once __DIR__ . '/../../src/TecnicaComparada.php';
 require_once __DIR__ . '/../../views/indicadores/tecnica.php';
 require_once __DIR__ . '/../../views/indicadores/faltas_graves.php';
 
@@ -91,13 +92,18 @@ foreach (array_reverse($todas) as $a) {
             'fecha' => (string) ($a['fecha'] ?: substr((string) $a['updated_at'], 0, 10)),
             'paciente' => trim("{$a['nombre']} {$a['apellido']}"),
             'practica' => $a['practice_id'] !== null,
+            'appointment_id' => $ap,
             'href' => 'atencion.php?appointment_id=' . $ap . '#tecnica',
         ];
     }
 }
 $pcts = array_column($serie, 'pct');
 $tecnicaPromedio = AlumnoIndicadores::promedio($pcts);
-$tendencia = AlumnoIndicadores::tendencia($pcts);
+// Frente a sus compañeros en los mismos pacientes (TecnicaComparada): los
+// casos del final piden más, y el crudo le decía "bajaste" aunque no fuera
+// así (2026-11-27).
+$tendencia = TecnicaComparada::porAlumno([$uid => array_column(array_values(array_filter($serie,
+    static fn(array $p): bool => !$p['practica'])), 'appointment_id')])[$uid]['tendencia'];
 // De la más vieja a la más nueva: cómo viene cada paso y cada examen.
 $cronologicas = [];
 foreach (array_reverse($todas) as $a) {
@@ -200,7 +206,7 @@ $lista = static function (array $filas) use ($tecnicas, $preguntas, $informes, $
         <div class="kpi-nombre">Tu técnica</div>
         <div class="kpi-pie">
             <?php if ($tendencia !== null && $tendencia !== 0): ?>
-            <span class="<?= $tendencia > 0 ? 'kpi-sube' : 'kpi-baja' ?>"><?= $tendencia > 0 ? '▲ subiste ' . $tendencia : '▼ bajaste ' . abs($tendencia) ?> puntos</span> desde tus primeras atenciones
+            <span class="<?= $tendencia > 0 ? 'kpi-sube' : 'kpi-baja' ?>"><?= $tendencia > 0 ? '▲ subiste ' . $tendencia : '▼ bajaste ' . abs($tendencia) ?> puntos</span> frente a tus compañeros con los mismos pacientes, desde tus primeras atenciones
             <?php elseif ($pcts): ?>
             pasos de la técnica que cumpliste, en promedio
             <?php else: ?>

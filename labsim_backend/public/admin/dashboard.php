@@ -10,6 +10,7 @@ require_once __DIR__ . '/../../src/AdminAudit.php';
 require_once __DIR__ . '/../../src/ReportFile.php';
 require_once __DIR__ . '/../../src/AlumnoIndicadores.php';
 require_once __DIR__ . '/../../src/AtencionTecnica.php';
+require_once __DIR__ . '/../../src/TecnicaComparada.php';
 require_once __DIR__ . '/../../src/AudiometriaTecnicaVista.php';
 require_once __DIR__ . '/../../src/CourseAvance.php';
 require_once __DIR__ . '/../../src/DashboardDatos.php';
@@ -366,10 +367,12 @@ foreach ($citasPorAlumno as $uid => $citas) {
     }
     $suyasPorAlumno[$uid] = $suyas;
 }
-// Un examen que baja (ver AlumnoIndicadores::avisos). Los pasos que se
-// repiten van en la ficha: casi todos los alumnos repiten alguno.
+// Un examen que baja frente al curso en los mismos pacientes (ver
+// AlumnoIndicadores::avisos y TecnicaComparada). Los pasos que se repiten
+// van en la ficha: casi todos los alumnos repiten alguno.
+$frenteAlumno = TecnicaComparada::porAlumno($citasPorAlumno);
 foreach ($suyasPorAlumno as $uid => $suyas) {
-    $avisosAlumno[$uid] = AlumnoIndicadores::avisos($suyas, AtencionTecnica::CORTOS, false);
+    $avisosAlumno[$uid] = AlumnoIndicadores::avisos($suyas, AtencionTecnica::CORTOS, false, $frenteAlumno[$uid]['series']['examenes'] ?? []);
 }
 $tecDe = static fn(array $a): ?int => $tecnica[(int) $a['appointment_id']][(int) $a['student_id']] ?? null;
 
@@ -532,7 +535,7 @@ if ($contextCourseName !== null) {
 <div class="dash-columnas">
 <div class="card">
     <strong>Alumnos (<?= count($alumnos) ?>)</strong>
-    <p class="help help--xs">El que atendió más recién primero. Técnica y tiempo son promedios de sus atenciones cerradas. En amarillo, para mirar: un examen que bajó <?= AlumnoIndicadores::BAJA_EXAMEN ?> puntos o más de sus primeras atenciones a las últimas.</p>
+    <p class="help help--xs">El que atendió más recién primero. Técnica y tiempo son promedios de sus atenciones cerradas. En amarillo, para mirar: un examen que bajó <?= AlumnoIndicadores::BAJA_EXAMEN ?> puntos o más frente al curso en los mismos pacientes.</p>
     <div class="table-wrap">
     <table class="table-dense">
         <tr><th>Alumno</th><th>Atenciones</th><th>Última</th><th>Técnica</th><th>Tiempo</th><th>Informes</th></tr>

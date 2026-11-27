@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/AudiometriaTecnica.php';
 require_once __DIR__ . '/AlumnoIndicadores.php';
+require_once __DIR__ . '/TecnicaComparada.php';
 
 /**
  * Estadísticas de la audiometría de un curso, a partir de las técnicas ya
@@ -156,9 +157,23 @@ final class CursoEstadisticas
         return $out;
     }
 
-    /** Conductas de cada alumno, del logro más alto al más bajo. */
+    /**
+     * Conductas de cada alumno, del logro más alto al más bajo. La tendencia
+     * es frente al curso en los mismos pacientes (TecnicaComparada), no la
+     * del logro crudo: los casos no piden lo mismo. Las prácticas libres no
+     * se comparan.
+     */
     public static function porAlumno(array $alumnos): array
     {
+        $comp = [];
+        foreach ($alumnos as $uid => $al) {
+            foreach ($al['tecnicas'] ?? [] as $t) {
+                if (($t['puntaje']['pct'] ?? null) !== null && empty($t['_cita']['practica'])) {
+                    $comp[$uid][] = ['caso' => (string) ($t['_cita']['case_id'] ?? ''), 'uid' => $uid, 'tecnica' => $t];
+                }
+            }
+        }
+        $sumas = TecnicaComparada::sumas(array_merge([], ...array_values($comp)));
         $out = [];
         foreach ($alumnos as $uid => $al) {
             $ts = array_values(array_filter($al['tecnicas'] ?? [], static function ($t) {
@@ -169,12 +184,15 @@ final class CursoEstadisticas
             }
             $serie = array_map(static function ($t) { return (int) $t['puntaje']['pct']; }, $ts);
             $k = self::kpis($ts);
+            $f = TecnicaComparada::resumen($comp[$uid] ?? [], $sumas);
             $out[$uid] = [
                 'nombre' => (string) ($al['nombre'] ?? $uid),
                 'n' => count($ts),
                 'logro' => AlumnoIndicadores::promedio($serie),
-                'tendencia' => AlumnoIndicadores::tendencia($serie),
+                'frente' => $f['frente'],
+                'tendencia' => $f['tendencia'],
                 'serie' => $serie,
+                'serie_frente' => $f['series']['total'],
             ] + $k;
         }
         uasort($out, static function ($a, $b) { return $b['logro'] <=> $a['logro']; });
@@ -196,7 +214,7 @@ final class CursoEstadisticas
 
     /**
      * A quién mirar primero, con todos sus motivos en un renglón: los dos
-     * logros más bajos si quedan 10 puntos bajo el curso, los que bajan 10 puntos o más, los que no toman
+     * logros más bajos si quedan 10 puntos bajo el curso, los que bajan 10 puntos o más frente al curso, los que no toman
      * óseos y los que nunca enmascaran donde correspondía.
      *
      * @return array<int|string,array{nombre:string, motivos:array<int,string>}>
@@ -220,7 +238,7 @@ final class CursoEstadisticas
         }
         foreach ($porAlumno as $uid => $al) {
             if ($al['tendencia'] !== null && $al['tendencia'] <= -10) {
-                $add($uid, $al, sprintf('viene bajando (%+d puntos; últimas: %s)', $al['tendencia'], implode(', ', array_slice($al['serie'], -3))));
+                $add($uid, $al, sprintf('viene bajando frente al curso en los mismos pacientes (%+d puntos)', $al['tendencia']));
             }
             [$h, $p] = $al['oseos'];
             if ($p >= 3 && $h / $p < 0.5) {
