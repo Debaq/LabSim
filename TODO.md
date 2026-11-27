@@ -6,7 +6,7 @@ Al cerrar un ítem se borra de acá; si deja una decisión, va como sección nue
 en `docs/decisiones.md`.
 
 Cada ítem tiene un número fijo para nombrarlo. Al cerrar uno no se renumera
-el resto; un ítem nuevo toma el número siguiente al más alto (hoy 85).
+el resto; un ítem nuevo toma el número siguiente al más alto (hoy 86).
 
 Revisado contra el código el 2026-09-24.
 
@@ -173,6 +173,14 @@ gap significativo. § Parámetros de audiometría configurables por curso
 - [ ] 55. Compliance y presión exactas en la ficha: sortearlas en el backend al
       crear el caso y que la app las lea. § La compliance y la presión del
       timpanograma no se pueden anticipar
+
+### Seguimiento del estudiante
+- [ ] 86. Roadmap en `docs/roadmap_seguimiento.md`: estado de cada examen,
+      revisar contra el registro real lo que ya se mide (fase 1: otoscopía
+      explicada por el chat, preguntas de los diapasones), lo que falta del
+      audiómetro (62, 64, 80, 81), registrar EOA/potenciales/VEMP (82),
+      seguimiento en el tiempo por alumno y lo que escribe el alumno (83).
+      § Panel reordenado: una sola técnica por atención
 
 ### Audiometría: leer el examen desde el registro
 § Audiometría: leer el examen del alumno desde el registro
