@@ -57,3 +57,28 @@ t_eq(AlumnoIndicadores::hace(600), 'hace 10 min', 'Minutos');
 t_eq(AlumnoIndicadores::hace(7300), 'hace 2 h', 'Horas');
 t_eq(AlumnoIndicadores::hace(90000), 'ayer', 'Ayer');
 t_eq(AlumnoIndicadores::hace(3 * 86400), 'hace 3 días', 'Días');
+
+// ---- Seguimiento en el tiempo (fase 4) --------------------------------------
+t_eq(AlumnoIndicadores::estadoPaso([true, false, false, false]), 'se_repite', 'Paso: falló las 3 últimas');
+t_eq(AlumnoIndicadores::estadoPaso([false, false]), null, 'Paso: con 2 fallos todavía no se avisa');
+t_eq(AlumnoIndicadores::estadoPaso([false, true, true]), 'mejora', 'Paso: falló y cumplió las 2 últimas');
+t_eq(AlumnoIndicadores::estadoPaso([true, true, true]), null, 'Paso: siempre bien, nada que decir');
+t_eq(AlumnoIndicadores::estadoPaso([false, true, false]), null, 'Paso: va y viene');
+
+$conEx = static function (array $pcts, bool $cumple): array {
+    $out = ['examenes' => []];
+    foreach ($pcts as $k => $p) {
+        $out['examenes'][$k] = ['pct' => $p];
+    }
+    $out['otoscopia'] = ['reglas' => [['texto' => 'Se tracciona el pabellón hacia arriba y atrás para mirar.', 'cumple' => $cumple]]];
+    return $out;
+};
+$serie = [$conEx(['otoscopia' => 90, 'audiometria' => 60], true), $conEx(['otoscopia' => 85], false),
+          $conEx(['otoscopia' => 60, 'audiometria' => 62], false), $conEx(['otoscopia' => 55], false)];
+t_eq(AlumnoIndicadores::seriesPorExamen($serie), ['otoscopia' => [90, 85, 60, 55], 'audiometria' => [60, 62]], 'Serie de cada examen, en orden');
+$av = AlumnoIndicadores::avisos($serie, ['otoscopia' => 'Otoscopía']);
+t_eq(count($av), 2, 'Avisos: un paso que se repite y un examen que baja');
+t_true(strpos($av[0], 'repite «Se tracciona el pabellón') === 0, 'Aviso del paso que se repite');
+t_eq($av[1], 'Otoscopía bajando (-30 pts)', 'Aviso del examen que baja');
+
+t_eq(AlumnoIndicadores::avisos($serie, ['otoscopia' => 'Otoscopía'], false), ['Otoscopía bajando (-30 pts)'], 'Avisos sin pasos: solo el examen que baja');

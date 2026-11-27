@@ -98,7 +98,15 @@ foreach (array_reverse($todas) as $a) {
 $pcts = array_column($serie, 'pct');
 $tecnicaPromedio = AlumnoIndicadores::promedio($pcts);
 $tendencia = AlumnoIndicadores::tendencia($pcts);
-$pasos = array_slice(AlumnoIndicadores::pasosDificiles(array_values($tecnicas)), 0, 5);
+// De la más vieja a la más nueva: cómo viene cada paso y cada examen.
+$cronologicas = [];
+foreach (array_reverse($todas) as $a) {
+    if (isset($tecnicas[(int) $a['appointment_id']])) {
+        $cronologicas[] = $tecnicas[(int) $a['appointment_id']];
+    }
+}
+$pasos = array_slice(AlumnoIndicadores::pasosDificiles($cronologicas), 0, 5);
+$seriesExamen = AlumnoIndicadores::seriesPorExamen($cronologicas);
 $duraciones = [];
 foreach ($attendances as $a) {
     $d = Metrics::attendanceDurationSeconds($a['hora_real'], $a['updated_at']);
@@ -257,9 +265,14 @@ $lista = static function (array $filas) use ($tecnicas, $preguntas, $informes, $
     <h2>Tu técnica, atención por atención</h2>
     <p class="legend">Cada punto es una atención, con todos los exámenes que hiciste: verde desde 85 %, ámbar desde 60 %. Los huecos son de práctica libre. Pincha un punto para ver qué pasos cumpliste.</p>
     <?php indicadores_tecnica_grafico($serie); ?>
+    <?php if ($seriesExamen): ?>
+    <h2 style="margin-top:var(--space-6);">Por examen</h2>
+    <p class="legend">Cada examen por separado: un punto por cada vez que lo hiciste, y cuánto cambió desde la vez anterior.</p>
+    <?php indicadores_examenes($seriesExamen, AtencionTecnica::EXAMENES, true); ?>
+    <?php endif; ?>
     <?php if ($pasos): ?>
     <h2 style="margin-top:var(--space-6);">En qué fijarte</h2>
-    <p class="legend">Los pasos de la técnica que más se te pasan, y en cuántas atenciones.</p>
+    <p class="legend">Los pasos de la técnica que más se te pasan, y en cuántas atenciones. «Se repite»: se te pasó en las <?= AlumnoIndicadores::REPITE ?> últimas; «mejoró»: lo hiciste bien en las 2 últimas.</p>
     <?php indicadores_pasos($pasos); ?>
     <?php else: ?>
     <p class="legend" style="margin-top:var(--space-4);">Cumpliste todos los pasos que se pudieron revisar. ¡Bien!</p>

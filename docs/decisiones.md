@@ -5,6 +5,36 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## Seguimiento del alumno en el tiempo (fase 4) (2026-11-27)
+
+**Pedido.** "Sigue con la fase 4 del roadmap" (docs/roadmap_seguimiento.md).
+
+**Hecho.**
+- `AlumnoIndicadores::conteoPasos` guarda la historia de cada paso (si
+  cumplió en cada atención, de la más vieja a la más nueva) y su estado:
+  "se repite" (falló en las 3 últimas donde se evaluó) o "mejoró" (falló
+  antes y cumplió en las 2 últimas). Se ve como etiqueta en "Lo que más le
+  cuesta" de la ficha, en Mis pacientes y en el informe.
+- Por examen: una tarjeta chica por examen con su curva, el último
+  porcentaje y el cambio desde la atención anterior (ficha, Mis pacientes,
+  informe).
+- Avisos (`AlumnoIndicadores::avisos`): un examen que baja 15 puntos o más
+  de las primeras atenciones a las últimas, y hasta dos pasos que se
+  repiten (uno por sección). La ficha muestra los dos en "Para mirar".
+- Informe para imprimir: `admin/student_informe.php` (desde la ficha), una
+  hoja con cifras, avisos, exámenes, pasos y atenciones; se guarda como PDF
+  desde el navegador.
+
+**Decisión.** En las listas que eligen a quién mirar (Necesitan atención de
+Avance, tabla de alumnos del dashboard) solo entra el examen que baja. Con
+los datos de ETMP176 los 14 alumnos repiten algún paso 3 veces seguidas
+(hay unos 60 pasos por atención); probado también excluyendo lo que repite
+más del 34, 25 y 15 % del curso: igual salían los 14. Un aviso que sale para
+todos no ayuda a elegir; el examen que baja salió en 2 de 14.
+
+**Pendiente.** "El curso contra sí mismo" (el PDF por semestre) depende de
+cómo se defina el periodo de un curso (TODO 21, a conversar).
+
 ## Tinnitumetría: sin oído de comparación no se hace (2026-11-27)
 
 **Pedido.** "En el caso de hoy, Samuel, a todos les castigó la

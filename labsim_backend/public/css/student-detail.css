@@ -52,3 +52,7 @@
   overflow: hidden;
   min-width: 14rem;
 }
+
+/* Avisos de seguimiento (AlumnoIndicadores::avisos), arriba de la ficha. */
+.avisos-alumno { border-left: 4px solid var(--color-warn-text); }
+.avisos-alumno ul { margin: var(--space-2) 0 var(--space-1) var(--space-5); padding: 0; }

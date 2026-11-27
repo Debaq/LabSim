@@ -346,19 +346,30 @@ $informes = DashboardDatos::informes(array_column($todas, 'attendance_id'));
 // Técnica de la atención (todos los exámenes): guardada para las cerradas
 // (ver AtencionTecnica::deAtenciones).
 $citasPorAlumno = [];
-foreach ($todas as $a) {
+$cerradasOrden = $todas;
+usort($cerradasOrden, static fn(array $x, array $y): int => strcmp((string) $x['updated_at'], (string) $y['updated_at']));
+foreach ($cerradasOrden as $a) {
     if ($a['estado'] === 'atendido') {
+        // de la más vieja a la más nueva: así salen los avisos de seguimiento
         $citasPorAlumno[(int) $a['student_id']][] = (int) $a['appointment_id'];
     }
 }
-$tecnica = $tecDesglose = [];
+$tecnica = $tecDesglose = $avisosAlumno = $suyasPorAlumno = [];
 foreach ($citasPorAlumno as $uid => $citas) {
+    $suyas = [];
     foreach (AtencionTecnica::deAtenciones($uid, $citas) as $ap => $t) {
         if ($t !== null && $t['puntaje']['pct'] !== null) {
             $tecnica[$ap][$uid] = (int) $t['puntaje']['pct'];
             $tecDesglose[$ap][$uid] = AtencionTecnica::desglose($t);
+            $suyas[] = $t;
         }
     }
+    $suyasPorAlumno[$uid] = $suyas;
+}
+// Un examen que baja (ver AlumnoIndicadores::avisos). Los pasos que se
+// repiten van en la ficha: casi todos los alumnos repiten alguno.
+foreach ($suyasPorAlumno as $uid => $suyas) {
+    $avisosAlumno[$uid] = AlumnoIndicadores::avisos($suyas, AtencionTecnica::CORTOS, false);
 }
 $tecDe = static fn(array $a): ?int => $tecnica[(int) $a['appointment_id']][(int) $a['student_id']] ?? null;
 
@@ -521,7 +532,7 @@ if ($contextCourseName !== null) {
 <div class="dash-columnas">
 <div class="card">
     <strong>Alumnos (<?= count($alumnos) ?>)</strong>
-    <p class="help help--xs">El que atendió más recién primero. Técnica y tiempo son promedios de sus atenciones cerradas.</p>
+    <p class="help help--xs">El que atendió más recién primero. Técnica y tiempo son promedios de sus atenciones cerradas. En amarillo, para mirar: un examen que bajó <?= AlumnoIndicadores::BAJA_EXAMEN ?> puntos o más de sus primeras atenciones a las últimas.</p>
     <div class="table-wrap">
     <table class="table-dense">
         <tr><th>Alumno</th><th>Atenciones</th><th>Última</th><th>Técnica</th><th>Tiempo</th><th>Informes</th></tr>
@@ -529,7 +540,8 @@ if ($contextCourseName !== null) {
             $tp = AlumnoIndicadores::promedio($al['tec']);
         ?>
         <tr>
-            <td><a href="student.php?id=<?= (int) $uid ?>"><?= htmlspecialchars($al['nombre']) ?></a><?php if (count($al['cursos']) > 0 && $contextCourseId === null): ?><br><span class="help help--xs" title="<?= htmlspecialchars(implode(', ', array_keys($al['cursos']))) ?>"><?= htmlspecialchars(implode(', ', array_map($cursoCorto, array_keys($al['cursos'])))) ?></span><?php endif; ?></td>
+            <td><a href="student.php?id=<?= (int) $uid ?>"><?= htmlspecialchars($al['nombre']) ?></a><?php if (count($al['cursos']) > 0 && $contextCourseId === null): ?><br><span class="help help--xs" title="<?= htmlspecialchars(implode(', ', array_keys($al['cursos']))) ?>"><?= htmlspecialchars(implode(', ', array_map($cursoCorto, array_keys($al['cursos'])))) ?></span><?php endif; ?>
+                <?php foreach ($avisosAlumno[(int) $uid] ?? [] as $av): ?><br><span class="tag tag--warn" title="Seguimiento: ver su ficha"><?= htmlspecialchars($av) ?></span><?php endforeach; ?></td>
             <td><?= $al['cerradas'] ?><?= $al['en_curso'] ? ' <span class="tag tag--warn">+' . $al['en_curso'] . ' abierta</span>' : '' ?></td>
             <td class="nowrap help"><?= $al['ultima'] ? htmlspecialchars($haceDe($al['ultima'])) : 'nunca' ?></td>
             <td><?php if ($tp !== null): ?><span style="color:<?= AudiometriaTecnicaVista::color($tp) ?>; font-weight:700;"><?= $tp ?> %</span><?php else: ?>—<?php endif; ?></td>

@@ -454,7 +454,8 @@ final class CourseAvance
     /**
      * Alumnos que el docente debería mirar, con el motivo: sin ninguna
      * atención cerrada, sin cerrar una hace DIAS_SIN_ACTIVIDAD días, técnica
-     * promedio bajo 60 % o que viene bajando 10 puntos o más.
+     * promedio bajo 60 % o que viene bajando 10 puntos o más, o un examen que
+     * baja (AlumnoIndicadores::avisos).
      *
      * @return array<int,array{nombre:string, motivos:array<int,string>}> por id de alumno
      */
@@ -474,6 +475,11 @@ final class CourseAvance
             }
             if (($al['tendencia'] ?? null) !== null && $al['tendencia'] <= -10) {
                 $motivos[] = 'técnica bajando (' . $al['tendencia'] . ' pts)';
+            }
+            // Seguimiento: un examen que baja (los pasos que se repiten van
+            // en la ficha: casi todos repiten alguno, ver AlumnoIndicadores::avisos).
+            foreach (AlumnoIndicadores::avisos($al['globales'] ?? [], AtencionTecnica::CORTOS, false) as $aviso) {
+                $motivos[] = $aviso;
             }
             if ($motivos) {
                 $out[$uid] = ['nombre' => $al['nombre'], 'motivos' => $motivos];

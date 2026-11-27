@@ -113,7 +113,7 @@ $selectIndicador = static function (string $elegido) use ($indicadores): void {
 <div class="avance-columnas">
     <div class="card">
         <strong>Necesitan atención (<?= count($necesitan) ?>)</strong>
-        <p class="help help--xs">Sin atenciones cerradas, sin cerrar una hace <?= CourseAvance::DIAS_SIN_ACTIVIDAD ?> días o más, técnica bajo 60 % o bajando 10 puntos o más.</p>
+        <p class="help help--xs">Sin atenciones cerradas, sin cerrar una hace <?= CourseAvance::DIAS_SIN_ACTIVIDAD ?> días o más, técnica bajo 60 % o bajando 10 puntos o más o un examen que bajó <?= AlumnoIndicadores::BAJA_EXAMEN ?> puntos o más. Los pasos que se repiten están en la ficha de cada alumno.</p>
         <?php if ($necesitan): ?>
         <ul class="avance-lista">
             <?php foreach ($necesitan as $uid => $n): ?>

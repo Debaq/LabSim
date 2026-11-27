@@ -217,7 +217,18 @@ foreach (array_reverse($todasLasAtenciones) as $a) {
 $pctsTecnica = array_column($serieTecnica, 'pct');
 $tecnicaPromedio = AlumnoIndicadores::promedio($pctsTecnica);
 $tecnicaTendencia = AlumnoIndicadores::tendencia($pctsTecnica);
-$pasosDificiles = array_slice(AlumnoIndicadores::pasosDificiles(array_values($tecnicaCompleta)), 0, 6);
+// La técnica de cada atención de la más vieja a la más nueva: de ahí salen
+// cómo viene cada paso (se repite / mejoró), la curva de cada examen y los
+// avisos para el docente.
+$cronologicas = [];
+foreach (array_reverse($todasLasAtenciones) as $a) {
+    if (isset($tecnicaCompleta[(int) $a['appointment_id']])) {
+        $cronologicas[] = $tecnicaCompleta[(int) $a['appointment_id']];
+    }
+}
+$pasosDificiles = array_slice(AlumnoIndicadores::pasosDificiles($cronologicas), 0, 6);
+$seriesExamen = AlumnoIndicadores::seriesPorExamen($cronologicas);
+$avisos = AlumnoIndicadores::avisos($cronologicas, AtencionTecnica::CORTOS);
 
 // Duración típica de una atención cerrada (mediana: una que quedó abierta
 // toda la tarde no la arrastra).
@@ -283,8 +294,21 @@ admin_header('Alumno: ' . $student['display_name'], $me);
             <?php if ($ultimaActividad): ?>&nbsp;·&nbsp; última atención <?= htmlspecialchars(substr((string) $ultimaActividad, 0, 10)) ?><?php endif; ?>
         </div>
     </div>
-    <a class="btn btn--sm btn--secondary" href="ver_como.php?id=<?= (int) $studentId ?>">Ver como alumno →</a>
+    <span class="row" style="margin:0; gap:var(--space-2);">
+        <a class="btn btn--sm btn--secondary" href="student_informe.php?id=<?= (int) $studentId ?>">Informe para imprimir</a>
+        <a class="btn btn--sm btn--secondary" href="ver_como.php?id=<?= (int) $studentId ?>">Ver como alumno →</a>
+    </span>
 </div>
+
+<?php if ($avisos): ?>
+<div class="card avisos-alumno">
+    <strong>Para mirar</strong>
+    <ul>
+        <?php foreach ($avisos as $av): ?><li><?= htmlspecialchars($av) ?></li><?php endforeach; ?>
+    </ul>
+    <p class="help help--xs">Un paso que no cumplió en sus <?= AlumnoIndicadores::REPITE ?> últimas atenciones donde se evaluó, o un examen que bajó <?= AlumnoIndicadores::BAJA_EXAMEN ?> puntos o más de sus primeras atenciones a las últimas.</p>
+</div>
+<?php endif; ?>
 
 <div class="kpis">
     <div class="kpi">
@@ -355,10 +379,18 @@ admin_header('Alumno: ' . $student['display_name'], $me);
     </div>
     <?php indicadores_tecnica_grafico($serieTecnica); ?>
 
+    <?php if ($seriesExamen): ?>
+    <div class="section-sep">
+        <strong>Por examen</strong>
+        <p class="help help--xs">Un punto por cada atención donde hizo ese examen, de la primera a la última.</p>
+        <?php indicadores_examenes($seriesExamen, AtencionTecnica::EXAMENES); ?>
+    </div>
+    <?php endif; ?>
+
     <?php if ($pasosDificiles): ?>
     <div class="section-sep">
         <strong>Lo que más le cuesta</strong>
-        <p class="help help--xs">Pasos de la técnica (todos los exámenes) que no cumplió, sobre las atenciones donde se podían evaluar.</p>
+        <p class="help help--xs">Pasos de la técnica (todos los exámenes) que no cumplió, sobre las atenciones donde se podían evaluar. «Se repite»: no lo cumplió en las <?= AlumnoIndicadores::REPITE ?> últimas; «mejoró»: lo falló antes y lo cumplió en las 2 últimas.</p>
         <?php indicadores_pasos($pasosDificiles); ?>
     </div>
     <?php elseif (count($serieTecnica) > 0): ?>

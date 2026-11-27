@@ -102,20 +102,16 @@ Pasos:
 
 ## Fase 4: seguimiento del alumno
 
-Con los indicadores sanos, que se lean en el tiempo y no solo atención por
-atención:
-- [ ] **Ficha del alumno, por examen**: la curva de cada examen (no solo la
-  total) y, en "Lo que más le cuesta", si ese paso viene mejorando o no
-  (últimas atenciones contra las primeras).
-- [ ] **Avisos al docente**: un paso fallado en las 3 últimas atenciones
-  seguidas, o un examen que baja 15 puntos, en "Necesitan atención" de
-  Avance y en el dashboard.
-- [ ] **Al alumno**: en Mis pacientes, "En qué fijarte" por examen, con lo
-  que mejoró desde la vez anterior.
-- [ ] **Informe por alumno**: el PDF del curso, pero de un alumno (para
-  conversarlo con él o para la evaluación), desde su ficha.
-- [ ] **El curso contra sí mismo**: el mismo PDF por semestre, para ver si
-  un cambio en el práctico movió el paso que se quería mover.
+Hecho el 27-11 (§ Seguimiento del alumno en el tiempo, en decisiones.md):
+- [x] Ficha del alumno por examen (curva de cada examen) y estado de cada
+  paso ("se repite", "mejoró").
+- [x] Avisos: el examen que baja 15 puntos va a Necesitan atención y al
+  dashboard; los pasos que se repiten, a la ficha (salían para todos).
+- [x] Al alumno, en Mis pacientes: por examen, con el cambio desde la vez
+  anterior, y el estado de cada paso.
+- [x] Informe por alumno para imprimir (`admin/student_informe.php`).
+- [ ] El curso contra sí mismo, por semestre: espera el periodo del curso
+  (TODO 21).
 
 ## Fase 5: lo que escribe el alumno
 

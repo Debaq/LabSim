@@ -44,9 +44,11 @@ final class AlumnoIndicadores
     /**
      * Cada paso evaluado, cumplido o no, con sus fallos y evaluaciones,
      * indexado por "Sección|texto". Lo usan pasosDificiles() y el avance del
-     * curso (que cuenta alumnos en vez de atenciones).
+     * curso (que cuenta alumnos en vez de atenciones). Con las técnicas en
+     * orden cronológico (la más vieja primero), 'historial' es si cumplió en
+     * cada atención donde se evaluó y 'estado' lo resume (ver estadoPaso).
      *
-     * @return array<string,array{seccion:string, texto:string, fallos:int, evaluadas:int}>
+     * @return array<string,array{seccion:string, texto:string, fallos:int, evaluadas:int, historial:array<int,bool>, estado:?string}>
      */
     public static function conteoPasos(array $tecnicas): array
     {
@@ -70,14 +72,112 @@ final class AlumnoIndicadores
                 foreach ($enEsta as $k => $cumplio) {
                     if (!isset($cuenta[$k])) {
                         [$s, $texto] = explode('|', $k, 2);
-                        $cuenta[$k] = ['seccion' => $s, 'texto' => $texto, 'fallos' => 0, 'evaluadas' => 0];
+                        $cuenta[$k] = ['seccion' => $s, 'texto' => $texto, 'fallos' => 0, 'evaluadas' => 0, 'historial' => []];
                     }
                     $cuenta[$k]['evaluadas']++;
                     $cuenta[$k]['fallos'] += $cumplio ? 0 : 1;
+                    $cuenta[$k]['historial'][] = $cumplio;
                 }
             }
         }
+        foreach ($cuenta as &$c) {
+            $c['estado'] = self::estadoPaso($c['historial']);
+        }
+        unset($c);
         return $cuenta;
+    }
+
+    /** Veces seguidas que un paso tiene que fallar al final para avisar. */
+    public const REPITE = 3;
+
+    /**
+     * Cómo viene un paso, de su historial (cumplió o no, de la más vieja a la
+     * más nueva): 'se_repite' si falló en las REPITE últimas; 'mejora' si
+     * falló alguna vez y cumplió en las dos últimas; null si no hay nada que
+     * decir.
+     *
+     * @param array<int,bool> $historial
+     */
+    public static function estadoPaso(array $historial): ?string
+    {
+        $n = count($historial);
+        if ($n >= self::REPITE && !in_array(true, array_slice($historial, -self::REPITE), true)) {
+            return 'se_repite';
+        }
+        if ($n >= 3 && in_array(false, array_slice($historial, 0, $n - 2), true)
+                && !in_array(false, array_slice($historial, -2), true)) {
+            return 'mejora';
+        }
+        return null;
+    }
+
+    /** Puntos que tiene que bajar un examen (segunda mitad contra la primera) para avisar. */
+    public const BAJA_EXAMEN = 15;
+
+    /**
+     * La serie de cada examen (pct en orden cronológico), de las técnicas de
+     * la atención (AtencionTecnica::combinar) en orden cronológico.
+     *
+     * @return array<string,array<int,int>> examen => pcts
+     */
+    public static function seriesPorExamen(array $tecnicas): array
+    {
+        $out = [];
+        foreach ($tecnicas as $t) {
+            foreach ($t['examenes'] ?? [] as $k => $p) {
+                if (($p['pct'] ?? null) !== null) {
+                    $out[$k][] = (int) $p['pct'];
+                }
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Avisos para el docente sobre un alumno, de sus técnicas en orden
+     * cronológico: el mismo paso fallado en las REPITE últimas atenciones
+     * donde se evaluó (hasta dos) y cada examen que baja BAJA_EXAMEN puntos
+     * o más de sus primeras atenciones a las últimas.
+     *
+     * Los pasos van de a uno por sección (dos de la entrevista no tapan uno
+     * de la audiometría).
+     *
+     * $conPasos = false deja solo los exámenes que bajan: con unos 60 pasos
+     * por atención casi todo alumno repite alguno (en ETMP176, los 14), así
+     * que en las listas que eligen a quién mirar (Avance, dashboard) los
+     * pasos no sirven; van en la ficha de cada alumno.
+     *
+     * @param array<string,string> $nombres examen => nombre corto
+     * @return array<int,string>
+     */
+    public static function avisos(array $tecnicas, array $nombres = [], bool $conPasos = true): array
+    {
+        $out = [];
+        $secciones = [];
+        foreach ($conPasos ? self::conteoPasos($tecnicas) : [] as $k => $c) {
+            if ($c['estado'] !== 'se_repite' || isset($secciones[$c['seccion']])) {
+                continue;
+            }
+            $secciones[$c['seccion']] = true;
+            $out[] = 'repite «' . self::corto($c['texto']) . '» (' . $c['seccion'] . ', ' . self::REPITE . ' veces seguidas)';
+            if (count($out) === 2) {
+                break;
+            }
+        }
+        foreach (self::seriesPorExamen($tecnicas) as $k => $serie) {
+            $t = count($serie) >= 4 ? self::tendencia($serie) : null;
+            if ($t !== null && $t <= -self::BAJA_EXAMEN) {
+                $out[] = ($nombres[$k] ?? $k) . ' bajando (' . $t . ' pts)';
+            }
+        }
+        return $out;
+    }
+
+    /** Un paso en pocas palabras, para los avisos. */
+    private static function corto(string $texto): string
+    {
+        $t = rtrim(preg_replace('/\s+/u', ' ', $texto), '.');
+        return mb_strlen($t) > 60 ? rtrim(mb_substr($t, 0, 57), ' ,:') . '…' : $t;
     }
 
     /**
