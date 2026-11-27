@@ -8,7 +8,7 @@ require_once __DIR__ . '/AcumetriaTecnica.php';
 require_once __DIR__ . '/ImpedanciometriaTecnica.php';
 require_once __DIR__ . '/EntrevistaTecnica.php';
 require_once __DIR__ . '/FichaTecnica.php';
-require_once __DIR__ . '/AbrTecnica.php';
+require_once __DIR__ . '/PotencialesTecnica.php';
 require_once __DIR__ . '/ReportVerdad.php';
 
 /**
@@ -40,7 +40,14 @@ final class EquiposTecnica
         'otoscopia' => 'Otoscopía',
         'acumetria' => 'Diapasones',
         'impedanciometria' => 'Impedanciometría',
-        'abr' => 'PEATC (ABR)',
+        'peatc' => 'PEATC (ABR)',
+        'ecochg' => 'ECochG',
+        'latencia_media' => 'Latencia media (MLR)',
+        'latencia_tardia' => 'Corticales (CAEP)',
+        'p300' => 'P300',
+        'mmn' => 'MMN',
+        'cvemp' => 'cVEMP',
+        'ovemp' => 'oVEMP',
     ];
 
     /**
@@ -65,8 +72,12 @@ final class EquiposTecnica
             'otoscopia' => OtoscopiaTecnica::evaluar($logs, $caso, $extra['informe_otoscopia'] ?? null, $extra['tipos_otoscopia'] ?? []),
             'acumetria' => AcumetriaTecnica::evaluar($logs, $caso, $extra['informe_otoscopia'] ?? null),
             'impedanciometria' => ImpedanciometriaTecnica::evaluar($logs, $caso),
-            'abr' => AbrTecnica::evaluar($extra['informe_abr'] ?? null, $extra['verdad_abr'] ?? null),
         ];
+        // Potenciales evocados: un examen por informe (PotencialesTecnica).
+        foreach (array_keys(PotencialesTecnica::TITULOS) as $ex) {
+            $inf = $extra['potenciales'][$ex] ?? null;
+            $out[$ex] = $inf === null ? null : PotencialesTecnica::evaluar($ex, $inf['data'], $inf['verdad']);
+        }
         foreach ($out as $k => $sec) {
             if ($sec !== null) {
                 $sec = AudiometriaTecnica::ponderar($sec);
@@ -94,8 +105,10 @@ final class EquiposTecnica
      *    (100 dB) se da por buscado si llegó al tope (2026-11-27).
      * 5: PEATC desde el informe ABR, con las reglas del OSCE (2026-11-27).
      * 6: PEATC con ventana, ganancia, transductor, marcaje y umbral (2026-11-27).
+     * 7: ECochG, corticales y VEMP con las reglas del OSCE (PotencialesTecnica);
+     *    la sección 'abr' pasa a 'peatc' (2026-11-27).
      */
-    public const CACHE_VERSION = 6;
+    public const CACHE_VERSION = 7;
 
     /** Los equipos de una atención, leyendo de la base lo que hace falta. */
     public static function paraAtencion(int $appointmentId, int $studentId): array
@@ -157,10 +170,9 @@ final class EquiposTecnica
                 'case_id' => (string) $f['case_id'],
                 'completa' => $completa[(string) $curso],
                 'informe' => $inf['OTOSCOPIA']['data'] ?? null,
-                'informe_abr' => $inf['ABR']['data'] ?? null,
-                'verdad_abr' => $inf['ABR']['verdad'] ?? null,
+                'potenciales' => self::potenciales($inf),
                 'cerrada' => $f['estado'] === 'atendido',
-                'clave' => sha1(json_encode([self::CACHE_VERSION, $f['caso_at'], $f['att_at'], $inf['OTOSCOPIA']['updated_at'] ?? null, $inf['ABR']['updated_at'] ?? null, $completa[(string) $curso]])),
+                'clave' => sha1(json_encode([self::CACHE_VERSION, $f['caso_at'], $f['att_at'], array_map(static function ($i) { return $i['updated_at']; }, $inf), $completa[(string) $curso]])),
             ];
         }
 
@@ -190,8 +202,7 @@ final class EquiposTecnica
             }
             $res = self::evaluar($logs[$ap] ?? [], $c['caso'], [
                 'informe_otoscopia' => $c['informe'], 'tipos_otoscopia' => $tiposPorCaso[$c['case_id']],
-                'chat' => $chats[$ap] ?? [], 'anamnesis_completa' => $c['completa'], 'informe_abr' => $c['informe_abr'],
-                'verdad_abr' => $c['verdad_abr'],
+                'chat' => $chats[$ap] ?? [], 'anamnesis_completa' => $c['completa'], 'potenciales' => $c['potenciales'],
             ]);
             $out[$ap] = $res;
             if ($c['cerrada']) {
@@ -233,9 +244,10 @@ final class EquiposTecnica
             return [];
         }
         try {
-            $ph = implode(',', array_fill(0, count($attendanceIds), '?'));
+ $ph = implode(',', array_fill(0, count($attendanceIds), '?'));
+            $tipos = "'" . implode("', '", array_keys(PotencialesTecnica::EXAMEN_DE_INFORME)) . "'";
             $sql = "SELECT r.attendance_id, r.tipo, r.data, r.updated_at%s FROM reports r%s
-                     WHERE r.tipo IN ('OTOSCOPIA', 'ABR') AND r.attendance_id IN ({$ph})";
+                     WHERE r.tipo IN ('OTOSCOPIA', {$tipos}) AND r.attendance_id IN ({$ph})";
             try {
                 // Con la verdad del generador (report_verdad), si ya está la tabla.
                 $stmt = Db::get()->prepare(sprintf($sql, ', v.verdad, v.origen, v.updated_at AS verdad_at',
@@ -259,6 +271,19 @@ final class EquiposTecnica
         } catch (PDOException $e) {
             return [];
         }
+    }
+
+    /** Los informes de potenciales de una atención: [examen => ['data' =>, 'verdad' =>]]. */
+    private static function potenciales(array $informes): array
+    {
+        $out = [];
+        foreach ($informes as $tipo => $i) {
+            $ex = PotencialesTecnica::examen((string) $tipo, $i['data']);
+            if ($ex !== null) {
+                $out[$ex] = ['data' => $i['data'], 'verdad' => $i['verdad'] ?? null];
+            }
+        }
+        return $out;
     }
 
     /** ['od' => tipo de la biblioteca de otoscopías o nada, 'oi' => ...] del caso. */

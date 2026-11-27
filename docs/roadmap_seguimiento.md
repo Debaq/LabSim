@@ -32,7 +32,8 @@ Reglas que valen para todo:
 | Audiometría | `audio_*` | sí (T00-T05) | sí (sesiones anteriores) | 52 % |
 | Impedanciometría | `z_*` | sí (T08) | sí, 27-11 | 91 % |
 | PEATC (ABR) | informe ABR + verdad del generador (`report_verdad`: la app la manda; la de antes, recalculada) | sí (T10, reglas del OSCE, con marcaje y umbral) | sí, 27-11 (ETMP196) | 67 % |
-| ECochG, corticales, ASSR, VEMP | el informe trae configuración y marcas; sin la verdad | no (solo en el OSCE) | — | — |
+| ECochG, MLR, CAEP, P300, MMN, VEMP | informe + verdad (`report_verdad`) | sí (T10, reglas del OSCE) | sí, 27-11 (ETMP196; VEMP sin informes todavía) | ECochG 89 %, CAEP 59 %, MMN 76 %, P300 74 % |
+| ASSR, AABR, EOA | informe | no | — | — |
 | EOA, AABR | informe final | no | — | — |
 | Polisomnografía (ETMP172) | `psg_*` | no (hay `revisar_psg.py` aparte) | — | — |
 | Equipos nasales | `rm_`, `ra_`, `rs_`... (demo interna) | no | — | — |
@@ -86,7 +87,7 @@ Pasos:
   corticales, VEMP; el ASSR con lo suyo).
 - [x] PEATC desde el informe (`AbrTecnica`, T10), 27-11: configuración,
   estrategia y montaje con las reglas del OSCE.
-- [ ] Lo mismo para ECochG, corticales y VEMP (sus `ESPERADO` del OSCE).
+- [x] ECochG, corticales y VEMP (`PotencialesTecnica`), 27-11.
 - [x] Marcaje y umbral del PEATC con la verdad (`report_verdad`), 27-11.
 - [ ] Backend: lo mismo para los demás exámenes con las reglas de
   `OsceApp` (parámetros esperados por examen, marcaje contra la verdad,

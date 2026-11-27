@@ -5,6 +5,42 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## ECochG, corticales y VEMP con las reglas del OSCE (2026-11-27)
+
+**Pedido.** "Sigue con ECochG, corticales y VEMP."
+
+**Decisión.** `AbrTecnica` pasó a `PotencialesTecnica`: un examen por
+informe (ABR → PEATC, ELECTROCOCLEO → ECochG, PEALM → latencia media, CAEP,
+P300, MMN, VEMP → cVEMP u oVEMP según su subtipo), cada uno con las tablas
+del OSCE de ese examen, sin elegir valores propios:
+- Por curva: `ESPERADO_CURVAS` del examen, o `ESPERADO` si no tiene (sin
+  tipo de prueba, intensidad ni oído). Ganancia, rechazo de artefacto y
+  oddball, una vez en el equipo. Si el informe no trae un dato, esa regla no
+  se evalúa.
+- Estrategia: las reglas activas de `ESTRATEGIA_BASE` del examen (o
+  'otro'), con la onda que define respuesta (`ONDAS[examen][1][0]`).
+- Marcaje: `ONDAS` y `TOL_MS` del examen; umbral solo donde el OSCE lo pide
+  (PEATC, cVEMP).
+- En los multicanal (MLR, CAEP, P300, MMN) solo cuenta el canal de lectura
+  (`CANAL_LECTURA`), como en el marcaje del OSCE: una captura deja una curva
+  por canal y, contadas todas, "replicar" se cumplía sin replicar.
+- `scripts/verdad_informes.py` recalcula también ECochG (`ECochG_Curve`) y
+  corticales (`Cortical_Curve`, por canal, con el mismo filtro de
+  visibilidad que la app). En prod: ABR y ECochG 846 de 1053 curvas
+  reproducen el trazo; corticales 45 de 78. Verificado: el ECochG reproduce
+  con r = 1,0; en la MMN del informe 831 el valle más profundo del trazo
+  guardado está a 11 ms de la verdad y el alumno marcó otro, chico, en 117.
+- La sección 'abr' pasó a 'peatc' (`EquiposTecnica::CACHE_VERSION` = 7).
+
+**En prod.** ECochG 89 % (marcaje incompleto en 9 de 20), CAEP 59 % (nadie
+marcó: 6 de 6 sin marcas), MMN 76 %, P300 74 %.
+
+**Para revisar con él** (son del OSCE, no se cambiaron):
+- P300: el OSCE espera la tarea "contar"; hay informes con "botón", que
+  también es una tarea atenta.
+- CAEP: el OSCE espera tasa 1 y ganancia ×50.000; los informes traen 1,1 y
+  ×100.000 (la configuración que dejó la app).
+
 ## PEATC: ventana, ganancia, marcaje y umbral (2026-11-27)
 
 **Pedido.** "Deberíamos ver ventana y ganancia, no tomes esas decisiones; y

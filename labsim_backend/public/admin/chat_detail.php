@@ -327,7 +327,7 @@ function render_section_comments(string $section, string $label, string $text, a
 <?php if ($tecnica !== null): ?>
 <div class="card section-panel" id="tecnica">
     <h3>Técnica de la atención</h3>
-    <p class="help">Solo los exámenes que el alumno hizo con el paciente: no hacer uno no descuenta, lo que faltó de uno ya empezado sí. Técnicas T00-T05 de la <a href="bibliografia.php#tecnicas">Bibliografía</a> (audiometría, con los valores del curso) capítulos H1, H2 y H7 del libro (otoscopía, diapasones, impedanciometría) y T10, las reglas del OSCE (PEATC). El alumno ve lo mismo en su atención, sin los valores del paciente.</p>
+    <p class="help">Solo los exámenes que el alumno hizo con el paciente: no hacer uno no descuenta, lo que faltó de uno ya empezado sí. Técnicas T00-T05 de la <a href="bibliografia.php#tecnicas">Bibliografía</a> (audiometría, con los valores del curso) capítulos H1, H2 y H7 del libro (otoscopía, diapasones, impedanciometría) y T10, las reglas del OSCE (potenciales evocados). El alumno ve lo mismo en su atención, sin los valores del paciente.</p>
     <?php AudiometriaTecnicaVista::atencion($tecnica, true); ?>
 </div>
 <?php endif; ?>
