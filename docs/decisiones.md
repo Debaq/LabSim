@@ -5,6 +5,48 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## PEATC en la atención, con las reglas del OSCE (2026-11-27)
+
+**Pedido.** "En los de electrofisiología deberíamos tener las configuraciones,
+las marcas... ¿así funciona el OSCE, o no lo tenemos y el OSCE está
+adivinando?" Y después: "lo importante es claridad, simplicidad y
+honestidad".
+
+**Diagnóstico.** El OSCE no adivina: la app le manda en la entrega el panel,
+las curvas en orden con las marcas y la verdad de cada curva. En una
+atención común el informe ABR ya trae la configuración de cada curva, su
+calidad (FSP, ruido residual), el montaje (impedancias, piel, fonos), las
+marcas, hallazgos y conclusión, y la app numera las curvas de cada oído en
+el orden en que se tomaron (`new_curve`: R1, R2...). Lo que no trae es la
+verdad del generador (a propósito: el alumno lo vuelve a abrir).
+
+**Decisión.** `AbrTecnica` evalúa el PEATC del informe con las MISMAS reglas
+de la estación de protocolo del OSCE (`OsceApp::ESPERADO_CURVAS` y
+`ESTRATEGIA_BASE['peatc']`, reusando `evaluarItem`), como sección "PEATC
+(ABR)" de la técnica de la atención (T09 en Bibliografía):
+- Por curva: polaridad alternada (rarefacción y condensación solo en par,
+  mismo oído y nivel), tasa 21,1 u 81,1, filtros 100-3000 Hz.
+- Estrategia: los dos oídos, partir en 80, bajar de 20 en 20 con respuesta,
+  subir de 10 en 10 sin ella, a 90-100 si no hay respuesta al partir,
+  replicar la máxima y el umbral. "Respuesta" = onda V marcada.
+- Montaje: impedancias en norma.
+- Dos ajustes para que cada error cuente una vez (en el OSCE no se tocaron,
+  ver abajo): "parte en 80" y las réplicas se miden solo en los oídos
+  registrados (el que falta ya lo cuenta "los dos oídos"), y el primer salto
+  sin respuesta desde la partida a 90-100 no cuenta como "sube de 10".
+- No se evalúan ventana (12 ms) ni ganancia: son las de la app y nadie las
+  cambia. Tampoco el marcaje ni el umbral contra los valores reales, hasta
+  que la app registre la verdad aparte (roadmap de seguimiento, fase 3).
+
+**En prod** (54 informes de ETMP196): logro medio 85 %. Lo que más falla:
+réplica del umbral, bajar de 20 en 20 (bajan 20 → 10) y la polaridad (26 de
+54 informes con rarefacción sola; la app parte en alternada).
+
+**Pendiente de él.** (1) ¿La rarefacción sola es lo que se enseña en el
+curso? (2) En el OSCE, "sin respuesta, sube de 10 en 10" castiga el 80 →
+100 que pide "sube a 90-100": ¿se corrige también allá?
+`EquiposTecnica::CACHE_VERSION` = 5.
+
 ## Impedanciometría: el tope de los reflejos y la partida en 80 dB (2026-11-27)
 
 **Pedido.** "Revisa los pasos de impedanciometría que más fallan."

@@ -31,7 +31,8 @@ Reglas que valen para todo:
 | Diapasones | `ac_*` (desde 06-11) | sí (T07) | sí, 27-11 (orden) | 85 % |
 | Audiometría | `audio_*` | sí (T00-T05) | sí (sesiones anteriores) | 52 % |
 | Impedanciometría | `z_*` | sí (T08) | sí, 27-11 | 91 % |
-| ABR/ECochG, corticales, ASSR, VEMP | el informe trae la configuración de cada curva, la calidad (FSP, ruido, impedancias, montaje) y las marcas; no trae la verdad ni el orden | no (solo en el OSCE) | — | — |
+| PEATC (ABR) | informe ABR: configuración, calidad, montaje, marcas y orden de las curvas por oído; sin la verdad | sí (T09, reglas del OSCE; sin marcaje ni umbral real) | sí, 27-11 (ETMP196) | 85 % |
+| ECochG, corticales, ASSR, VEMP | el informe trae configuración y marcas; sin la verdad | no (solo en el OSCE) | — | — |
 | EOA, AABR | informe final | no | — | — |
 | Polisomnografía (ETMP172) | `psg_*` | no (hay `revisar_psg.py` aparte) | — | — |
 | Equipos nasales | `rm_`, `ra_`, `rs_`... (demo interna) | no | — | — |
@@ -83,7 +84,10 @@ montaje (electrodos, impedancias, errores de la piel, fonos), las marcas
 Pasos:
 - [ ] App: `abr_curva` y `vemp_curva` al terminar cada curva (ABR, ECochG,
   corticales, VEMP; el ASSR con lo suyo).
-- [ ] Backend: una técnica de electrofisiología que use las reglas de
+- [x] PEATC desde el informe (`AbrTecnica`, T09), 27-11: configuración,
+  estrategia y montaje con las reglas del OSCE.
+- [ ] Lo mismo para ECochG, corticales y VEMP (sus `ESPERADO` del OSCE).
+- [ ] Backend: el marcaje y el umbral real con las reglas de
   `OsceApp` (parámetros esperados por examen, marcaje contra la verdad,
   estrategia y umbral) más lo del informe (montaje, impedancias, FSP y
   ruido residual), como sección de `AtencionTecnica`.

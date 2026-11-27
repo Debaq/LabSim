@@ -651,6 +651,20 @@ final class Bibliografia
             'nota' => 'Meter la sonda en un oído no realizable es falta grave (FaltasGraves) y no se cuenta de nuevo aquí. Las instrucciones se exigen desde el 31-10-2026 y la otoscopía previa desde el 06-11-2026, cuando llegaron a la app.',
         ],
         'T09' => [
+            'titulo' => 'PEATC (ABR)',
+            'resumen' => 'Las reglas de la estación de protocolo del OSCE (OsceApp), sobre el informe ABR que sube la app. Se evalúa si el alumno subió el informe.',
+            'pasos' => [
+                'Cada curva con polaridad alternada (rarefacción y condensación solo en par, mismo oído y nivel), tasa 21,1 (u 81,1) y filtros 100-3000 Hz.',
+                'Se evalúan los dos oídos y cada uno parte en 80 dB nHL.',
+                'Con respuesta (onda V marcada) se baja de 20 en 20; sin respuesta se sube de 10 en 10, y si no hay respuesta al partir, a 90-100.',
+                'Se replica la curva en la intensidad máxima y en el umbral.',
+                'Impedancias en norma al registrar.',
+            ],
+            'usa' => ['Sección "PEATC (ABR)" de la técnica de la atención (AbrTecnica), que ven el docente y el alumno.'],
+            'fuentes' => [],
+            'nota' => 'No se evalúan la ventana ni la ganancia (son las de la app), ni el marcaje y el umbral contra los valores reales: el informe no trae la verdad del generador, que el OSCE sí recibe. Cada error cuenta una vez: el oído que falta lo descuenta solo "los dos oídos".',
+        ],
+        'T09' => [
             'titulo' => 'Anamnesis (entrevista con el paciente)',
             'resumen' => 'Libro, H1. Se lee del chat: qué temas cubrió el alumno, preguntando o porque el paciente lo contó.',
             'pasos' => [

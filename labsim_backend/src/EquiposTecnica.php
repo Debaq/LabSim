@@ -8,6 +8,7 @@ require_once __DIR__ . '/AcumetriaTecnica.php';
 require_once __DIR__ . '/ImpedanciometriaTecnica.php';
 require_once __DIR__ . '/EntrevistaTecnica.php';
 require_once __DIR__ . '/FichaTecnica.php';
+require_once __DIR__ . '/AbrTecnica.php';
 
 /**
  * Técnica de la atención fuera del audiómetro: la entrevista (chat con el
@@ -38,6 +39,7 @@ final class EquiposTecnica
         'otoscopia' => 'Otoscopía',
         'acumetria' => 'Diapasones',
         'impedanciometria' => 'Impedanciometría',
+        'abr' => 'PEATC (ABR)',
     ];
 
     /**
@@ -62,6 +64,7 @@ final class EquiposTecnica
             'otoscopia' => OtoscopiaTecnica::evaluar($logs, $caso, $extra['informe_otoscopia'] ?? null, $extra['tipos_otoscopia'] ?? []),
             'acumetria' => AcumetriaTecnica::evaluar($logs, $caso, $extra['informe_otoscopia'] ?? null),
             'impedanciometria' => ImpedanciometriaTecnica::evaluar($logs, $caso),
+            'abr' => AbrTecnica::evaluar($extra['informe_abr'] ?? null),
         ];
         foreach ($out as $k => $sec) {
             if ($sec !== null) {
@@ -88,8 +91,9 @@ final class EquiposTecnica
      *    "sonidos fuertes" ya no descartan preguntas (2026-11-27).
      * 4: reflejos: subir hasta 80 dB no es salto; un reflejo sobre el tope
      *    (100 dB) se da por buscado si llegó al tope (2026-11-27).
+     * 5: PEATC desde el informe ABR, con las reglas del OSCE (2026-11-27).
      */
-    public const CACHE_VERSION = 4;
+    public const CACHE_VERSION = 5;
 
     /** Los equipos de una atención, leyendo de la base lo que hace falta. */
     public static function paraAtencion(int $appointmentId, int $studentId): array
@@ -145,14 +149,15 @@ final class EquiposTecnica
             if (!array_key_exists((string) $curso, $completa)) {
                 $completa[(string) $curso] = self::anamnesisCompleta($curso);
             }
-            $inf = $f['attendance_id'] !== null ? ($informes[(int) $f['attendance_id']] ?? null) : null;
+            $inf = $f['attendance_id'] !== null ? ($informes[(int) $f['attendance_id']] ?? []) : [];
             $citas[(int) $f['id']] = [
                 'caso' => is_array($caso) ? $caso : null,
                 'case_id' => (string) $f['case_id'],
                 'completa' => $completa[(string) $curso],
-                'informe' => $inf['data'] ?? null,
+                'informe' => $inf['OTOSCOPIA']['data'] ?? null,
+                'informe_abr' => $inf['ABR']['data'] ?? null,
                 'cerrada' => $f['estado'] === 'atendido',
-                'clave' => sha1(json_encode([self::CACHE_VERSION, $f['caso_at'], $f['att_at'], $inf['updated_at'] ?? null, $completa[(string) $curso]])),
+                'clave' => sha1(json_encode([self::CACHE_VERSION, $f['caso_at'], $f['att_at'], $inf['OTOSCOPIA']['updated_at'] ?? null, $inf['ABR']['updated_at'] ?? null, $completa[(string) $curso]])),
             ];
         }
 
@@ -182,7 +187,7 @@ final class EquiposTecnica
             }
             $res = self::evaluar($logs[$ap] ?? [], $c['caso'], [
                 'informe_otoscopia' => $c['informe'], 'tipos_otoscopia' => $tiposPorCaso[$c['case_id']],
-                'chat' => $chats[$ap] ?? [], 'anamnesis_completa' => $c['completa'],
+                'chat' => $chats[$ap] ?? [], 'anamnesis_completa' => $c['completa'], 'informe_abr' => $c['informe_abr'],
             ]);
             $out[$ap] = $res;
             if ($c['cerrada']) {
@@ -217,7 +222,7 @@ final class EquiposTecnica
         return $out;
     }
 
-    /** Informe OTOSCOPIA de cada atención: [attendance_id => ['data' => array, 'updated_at' => string]]. */
+    /** Informes OTOSCOPIA y ABR de cada atención: [attendance_id => [tipo => ['data' => array, 'updated_at' => string]]]. */
     private static function informes(array $attendanceIds): array
     {
         if (!$attendanceIds) {
@@ -225,12 +230,12 @@ final class EquiposTecnica
         }
         try {
             $ph = implode(',', array_fill(0, count($attendanceIds), '?'));
-            $stmt = Db::get()->prepare("SELECT attendance_id, data, updated_at FROM reports WHERE tipo = 'OTOSCOPIA' AND attendance_id IN ({$ph})");
+            $stmt = Db::get()->prepare("SELECT attendance_id, tipo, data, updated_at FROM reports WHERE tipo IN ('OTOSCOPIA', 'ABR') AND attendance_id IN ({$ph})");
             $stmt->execute($attendanceIds);
             $out = [];
             foreach ($stmt->fetchAll() as $r) {
                 $d = json_decode((string) $r['data'], true);
-                $out[(int) $r['attendance_id']] = ['data' => is_array($d) ? $d : null, 'updated_at' => (string) $r['updated_at']];
+                $out[(int) $r['attendance_id']][(string) $r['tipo']] = ['data' => is_array($d) ? $d : null, 'updated_at' => (string) $r['updated_at']];
             }
             return $out;
         } catch (PDOException $e) {

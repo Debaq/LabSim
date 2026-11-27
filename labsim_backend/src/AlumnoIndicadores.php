@@ -18,7 +18,7 @@ final class AlumnoIndicadores
     private const SECCIONES = ['ficha' => 'Ficha', 'entrevista' => 'Entrevista', 'otoscopia' => 'Otoscopía',
         'acumetria' => 'Diapasones', 'orden' => 'Orden', 'pertinencia' => 'Pruebas que correspondían', 'aereos' => 'Aéreos',
         'oseos' => 'Óseos', 'enmascaramiento' => 'Enmascaramiento', 'tinnitus' => 'Tinnitumetría',
-        'impedanciometria' => 'Impedanciometría'];
+        'impedanciometria' => 'Impedanciometría', 'abr' => 'PEATC'];
 
     /**
      * Pasos de la técnica que el alumno no cumplió, sumados entre atenciones:

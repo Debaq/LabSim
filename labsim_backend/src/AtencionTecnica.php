@@ -8,7 +8,7 @@ require_once __DIR__ . '/EquiposTecnica.php';
 /**
  * La técnica de UNA atención completa: lo que se evaluó de la ficha, la
  * entrevista, la otoscopía, los diapasones, la audiometría y la
- * impedanciometría, en un solo puntaje. Es el número "Técnica" del
+ * impedanciometría y el PEATC, en un solo puntaje. Es el número "Técnica" del
  * dashboard, la ficha del alumno, Avance y Mis pacientes; el detalle por
  * examen se ve en la atención (AtencionTecnicaVista).
  *
@@ -33,6 +33,7 @@ final class AtencionTecnica
         'acumetria' => 'Diapasones',
         'audiometria' => 'Audiometría',
         'impedanciometria' => 'Impedanciometría',
+        'abr' => 'PEATC (ABR)',
     ];
 
     /** Nombre corto para las columnas y los chips. */
@@ -43,6 +44,7 @@ final class AtencionTecnica
         'acumetria' => 'Diapasones',
         'audiometria' => 'Audiometría',
         'impedanciometria' => 'Z',
+        'abr' => 'PEATC',
     ];
 
     /**
