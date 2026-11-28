@@ -12,7 +12,9 @@ require_once __DIR__ . '/InformeCierre.php';
 final class InformeCierreVista
 {
     private const COL = ['audiometria' => '#257de0', 'entrevista' => '#f47230', 'impedanciometria' => '#00b894',
-        'otoscopia' => '#f2a600', 'acumetria' => '#ee7fac'];
+        'otoscopia' => '#f2a600', 'acumetria' => '#ee7fac', 'peatc' => '#6c5ce7', 'ecochg' => '#8e6c3a',
+        'latencia_media' => '#00a8b5', 'latencia_tardia' => '#b33771', 'p300' => '#576574', 'mmn' => '#9c88ff',
+        'cvemp' => '#2d6a4f', 'ovemp' => '#e17055'];
 
     private static function e($s): string
     {
@@ -39,7 +41,15 @@ final class InformeCierreVista
         if (!$pacs) {
             return '';
         }
-        $orden = array_keys(self::COL);
+        // solo los exámenes que aparecen en algún paciente
+        $orden = array_values(array_filter(array_keys(self::COL), static function ($k) use ($pacs) {
+            foreach ($pacs as $p) {
+                if (($p['por_ex'][$k] ?? 0) >= 0.5) {
+                    return true;
+                }
+            }
+            return false;
+        }));
         [$W, $H, $izq, $abajo, $arriba] = [700, 185, 30, 40, 14];
         $max = 0.0;
         foreach ($pacs as $p) {

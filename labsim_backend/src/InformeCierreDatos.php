@@ -15,6 +15,10 @@ require_once __DIR__ . '/Clock.php';
  */
 final class InformeCierreDatos
 {
+    /** Informes de equipos que LabSim todavía no puntúa, con su nombre en el informe. */
+    public const SIN_PUNTAJE = ['EOA' => 'emisiones otoacústicas', 'ASSR' => 'ASSR', 'AABR' => 'AABR',
+        'POLISOMNOGRAFIA' => 'polisomnografía'];
+
     /**
      * Las cifras del informe del curso entre $desde y $hasta (Y-m-d, por la
      * fecha de la cita). Sin fechas, todo lo cerrado del curso: el curso
@@ -24,7 +28,7 @@ final class InformeCierreDatos
     {
         $pdo = Db::get();
         $stmt = $pdo->prepare(
-            "SELECT att.student_id, att.updated_at, a.id AS appointment_id, a.fecha, a.nombre, a.apellido, a.case_id, u.display_name
+            "SELECT att.id AS attendance_id, att.student_id, att.updated_at, a.id AS appointment_id, a.fecha, a.nombre, a.apellido, a.case_id, u.display_name
                FROM attendances att
                JOIN appointments a ON a.id = att.appointment_id
                JOIN course_students cs ON cs.course_id = a.course_id AND cs.user_id = att.student_id
@@ -66,7 +70,26 @@ final class InformeCierreDatos
             $casos[(string) $f['case_id']] = true;
         }
         unset($tecnicas);
-        return InformeCierre::calcular($registros, self::cuadros(array_keys($casos)), $nombres);
+        $inf = InformeCierre::calcular($registros, self::cuadros(array_keys($casos)), $nombres);
+        $inf['sin_puntaje'] = self::sinPuntaje(array_map('intval', array_column($filas, 'attendance_id')));
+        return $inf;
+    }
+
+    /** [nombre => informes] de los equipos sin puntaje en esas atenciones. */
+    private static function sinPuntaje(array $attendanceIds): array
+    {
+        $n = [];
+        $tipos = "'" . implode("', '", array_keys(self::SIN_PUNTAJE)) . "'";
+        foreach (array_chunk($attendanceIds, 500) as $parte) {
+            $ph = implode(',', array_fill(0, count($parte), '?'));
+            $stmt = Db::get()->prepare("SELECT tipo, COUNT(*) FROM reports WHERE tipo IN ({$tipos}) AND attendance_id IN ({$ph}) GROUP BY tipo");
+            $stmt->execute($parte);
+            foreach ($stmt->fetchAll(PDO::FETCH_NUM) as [$tipo, $c]) {
+                $n[self::SIN_PUNTAJE[$tipo]] = ($n[self::SIN_PUNTAJE[$tipo]] ?? 0) + (int) $c;
+            }
+            $stmt->closeCursor();
+        }
+        return $n;
     }
 
     /** El nombre del curso, o null si no existe. */

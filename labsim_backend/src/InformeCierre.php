@@ -24,13 +24,26 @@ require_once __DIR__ . '/CaseProfile.php';
  */
 final class InformeCierre
 {
-    /** Exámenes del informe, en el orden de sus tablas. */
-    public const EXAMENES = ['entrevista', 'otoscopia', 'acumetria', 'audiometria', 'impedanciometria', 'ficha'];
+    /**
+     * Exámenes del informe, en el orden de sus tablas: todos los que puntúa
+     * AtencionTecnica (audiología y potenciales), la ficha al final.
+     */
+    public const EXAMENES = ['entrevista', 'otoscopia', 'acumetria', 'audiometria', 'impedanciometria',
+        'peatc', 'ecochg', 'latencia_media', 'latencia_tardia', 'p300', 'mmn', 'cvemp', 'ovemp', 'ficha'];
 
-    public const EX_T = [
-        'ficha' => 'Ficha del paciente', 'entrevista' => 'Entrevista', 'otoscopia' => 'Otoscopía',
-        'acumetria' => 'Diapasones', 'audiometria' => 'Audiometría', 'impedanciometria' => 'Impedanciometría',
-    ];
+    public const EX_T = AtencionTecnica::EXAMENES;
+
+    /**
+     * El nombre del examen dentro de una frase: "otoscopía", "latencia media
+     * (MLR)", pero las siglas quedan como están ("PEATC (ABR)", "ECochG").
+     */
+    public static function exMin(string $x): string
+    {
+        $t = self::EX_T[$x] ?? $x;
+        $dos = mb_substr($t, 1, 1);
+        return $dos !== '' && mb_strtolower($dos) === $dos && mb_strtoupper($dos) !== $dos
+            ? mb_strtolower(mb_substr($t, 0, 1)) . mb_substr($t, 1) : $t;
+    }
 
     public const SEC_T = [
         'orden' => 'Audiometría · orden', 'pertinencia' => 'Audiometría · pruebas indicadas',

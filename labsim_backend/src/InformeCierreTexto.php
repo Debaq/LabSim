@@ -96,7 +96,7 @@ final class InformeCierreTexto
     private static function examenes(array $inf): ?array
     {
         $ex = [];
-        foreach (['impedanciometria', 'otoscopia', 'acumetria', 'entrevista', 'audiometria'] as $x) {
+        foreach (array_diff(InformeCierre::EXAMENES, ['ficha']) as $x) {
             if ($inf['examenes'][$x] !== null && $inf['examenes_n'][$x] > 0) {
                 $ex[$x] = $inf['examenes'][$x];
             }
@@ -106,15 +106,15 @@ final class InformeCierreTexto
         }
         arsort($ex);
         $fmt = static function (array $xs) use ($ex): string {
-            $p = array_map(static function ($x) use ($ex) { return mb_strtolower(InformeCierre::EX_T[$x]) . ' ' . $ex[$x] . ' %'; }, $xs);
+            $p = array_map(static function ($x) use ($ex) { return InformeCierre::exMin($x) . ' ' . $ex[$x] . ' %'; }, $xs);
             return count($p) > 1 ? implode(', ', array_slice($p, 0, -1)) . ' y ' . end($p) : $p[0];
         };
         $bien = array_keys(array_filter($ex, static function ($v) { return $v >= 80; }));
         $debil = array_keys($ex);
         $peor = array_slice($debil, -2);
         $peorTxt = count($peor) === 2 && $ex[$peor[0]] < 80
-            ? sprintf('La parte débil es %s (%d %%), seguida de %s (%d %%).', mb_strtolower(InformeCierre::EX_T[$peor[1]]), $ex[$peor[1]], mb_strtolower(InformeCierre::EX_T[$peor[0]]), $ex[$peor[0]])
-            : sprintf('La parte más baja es %s (%d %%).', mb_strtolower(InformeCierre::EX_T[$peor[count($peor) - 1]]), $ex[$peor[count($peor) - 1]]);
+            ? sprintf('La parte débil es %s (%d %%), seguida de %s (%d %%).', InformeCierre::exMin($peor[1]), $ex[$peor[1]], InformeCierre::exMin($peor[0]), $ex[$peor[0]])
+            : sprintf('La parte más baja es %s (%d %%).', InformeCierre::exMin($peor[count($peor) - 1]), $ex[$peor[count($peor) - 1]]);
         if ($bien && count($bien) < count($ex)) {
             return ['titulo' => count($bien) === 1 ? 'Un examen se hace bien; los demás cuestan más.' : 'Hay exámenes que se hacen bien y otros que cuestan.',
                 'texto' => 'Sobre 80 %: ' . $fmt($bien) . '. ' . $peorTxt];

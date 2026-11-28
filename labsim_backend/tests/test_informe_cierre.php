@@ -36,6 +36,8 @@ t_eq($inf['evolucion']['mov'], 'bajó', 'Informe: los pasos comunes bajaron');
 t_eq($inf['evolucion']['verif'], [37, 29], 'Informe: confirmar el umbral 37 % al inicio, 29 % al final');
 t_eq($inf['comunes'], 35, 'Informe: 35 pasos comunes a todos los pacientes');
 t_eq([$inf['estables'], $inf['con_tendencia']], [12, 14], 'Informe: 12 de 14 estables frente al curso');
+t_eq(array_map([InformeCierre::class, 'exMin'], ['otoscopia', 'ficha', 'peatc', 'ecochg', 'latencia_media', 'cvemp', 'p300']),
+    ['otoscopía', 'ficha del paciente', 'PEATC (ABR)', 'ECochG', 'latencia media (MLR)', 'cVEMP', 'P300'], 'Informe: nombres de examen dentro de una frase');
 // con 6 pacientes o menos, inicio y final se pisan: sin evolución ni tendencias
 $casos6 = array_slice(array_values(array_unique(array_column($fx['registros'], 'case_id'))), 0, 2 * InformeCierre::BORDE);
 $poco = InformeCierre::calcular(array_values(array_filter($fx['registros'], static function ($r) use ($casos6) {

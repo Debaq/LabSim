@@ -185,9 +185,12 @@ $hechos = array_keys(array_filter($inf['examenes_n'], static function ($n) { ret
 $desdeCuando = InformeCierreTexto::desdeCuando($inf);
 $estudiantes = $inf['estudiantes'];
 usort($estudiantes, static function ($a, $b) use ($quien) { return strcoll($quien($a), $quien($b)); });
-$exTabla = array_values(array_filter(['entrevista', 'otoscopia', 'acumetria', 'audiometria', 'impedanciometria'], static function ($x) use ($inf) {
+$exTabla = array_values(array_filter(array_diff(InformeCierre::EXAMENES, ['ficha']), static function ($x) use ($inf) {
     return $inf['examenes_n'][$x] > 0;
 }));
+// las cifras por examen, de la más alta a la más baja
+$exCifras = $exTabla;
+usort($exCifras, static function ($a, $b) use ($inf) { return ($inf['examenes'][$b] ?? -1) <=> ($inf['examenes'][$a] ?? -1); });
 $lista = static function (array $xs): string {
     return count($xs) > 1 ? implode(', ', array_slice($xs, 0, -1)) . ' y ' . end($xs) : (string) ($xs[0] ?? '');
 };
@@ -228,7 +231,7 @@ $lista = static function (array $xs): string {
 <p><b>El simulador.</b> LabSim es un laboratorio de audiología en el computador. El estudiante atiende a un paciente simulado cuya
     audición está definida por el caso: lee su ficha clínica, lo entrevista por chat (el paciente responde como una persona, con lo que
     sabe y como lo diría), lo examina con equipos simulados y entrega un informe. En este periodo se evaluaron
-    <?= $h(mb_strtolower($lista(array_map(static function ($x) { return InformeCierre::EX_T[$x]; }, $hechos)))) ?>.
+    <?= $h($lista(array_map([InformeCierre::class, 'exMin'], $hechos))) ?>.
     El programa registra cada acción (cada tono que presenta, su intensidad y su duración, cada pregunta, cada cambio de oído) y la
     compara con la técnica que se enseña en el curso.</p>
 <p><b>Cómo se puntúa.</b> Cada paso de la técnica vale según su importancia: los que cambian el resultado (confirmar el umbral,
@@ -278,7 +281,7 @@ $lista = static function (array $xs): string {
 <?php endif; ?>
 <h3>Cómo le fue al curso en cada examen</h3>
 <div class="cifras">
-    <?php foreach (['impedanciometria', 'otoscopia', 'acumetria', 'entrevista', 'audiometria'] as $x): if ($inf['examenes_n'][$x] === 0) { continue; } ?>
+    <?php foreach ($exCifras as $x): ?>
     <div class="cifra"><b><?= $h($pct($inf['examenes'][$x])) ?></b><span><?= $h(InformeCierre::EX_T[$x]) ?> (<?= $inf['examenes_n'][$x] ?> atenciones)</span></div>
     <?php endforeach; ?>
 </div>
@@ -335,7 +338,10 @@ $lista = static function (array $xs): string {
         return $que . ' desde el ' . $fecha($d);
     }, array_keys($desdeCuando), $desdeCuando))) ?>.</li>
     <?php endif; ?>
-    <li>Las cifras cubren solo los exámenes que LabSim puntúa (los de la sección 1); lo hecho con otros equipos del simulador, como potenciales evocados, emisiones otoacústicas o polisomnografía, no entra en ellas.</li>
+    <?php if (!empty($inf['sin_puntaje'])): ?>
+    <li>LabSim todavía no puntúa <?= $h($lista(array_keys($inf['sin_puntaje']))) ?>: los <?= array_sum($inf['sin_puntaje']) ?> informes de esos equipos en el periodo
+        (<?= $h($lista(array_map(static function ($que, $n) { return $n . ' de ' . $que; }, array_keys($inf['sin_puntaje']), $inf['sin_puntaje']))) ?>) no entran en estas cifras.</li>
+    <?php endif; ?>
     <li>El puntaje mide el procedimiento, no la conclusión diagnóstica: los informes escritos de los estudiantes no se evalúan aquí.</li>
     <li>Todas las cifras se calcularon con las reglas de evaluación vigentes al <?= $h($fecha(date('Y-m-d'))) ?>, aplicadas por igual a todo el periodo.</li>
 </ul>
@@ -382,7 +388,7 @@ $lista = static function (array $xs): string {
     necesitaban ruido y lo tuvieron.</p>
 <div class="avoid"><h3>Por estudiante y examen</h3>
 <table>
-    <thead><tr><th><?= $interno ? 'Estudiante' : 'Código' ?></th><?php foreach ($exTabla as $x): ?><th class="n"><?= $h(InformeCierre::EX_T[$x]) ?></th><?php endforeach; ?></tr></thead>
+    <thead><tr><th><?= $interno ? 'Estudiante' : 'Código' ?></th><?php foreach ($exTabla as $x): ?><th class="n"><?= $h(count($exTabla) > 5 ? AtencionTecnica::CORTOS[$x] : InformeCierre::EX_T[$x]) ?></th><?php endforeach; ?></tr></thead>
     <?php foreach ($estudiantes as $f): ?>
     <tr><td class="nom"><?= $h($quien($f)) ?></td><?php foreach ($exTabla as $x): ?>
         <td class="n"><?= $h($pct($f['ex'][$x][0])) ?> <span class="nota">(<?= $f['ex'][$x][1] ?>)</span></td><?php endforeach; ?></tr>

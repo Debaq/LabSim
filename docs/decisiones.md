@@ -35,9 +35,12 @@ en `docs/plan_informe_cierre.md`.
 - **Con 6 pacientes o menos no hay evolución.** Los tres primeros y los
   tres últimos se pisan, así que no se dice si el curso subió o bajó ni
   cuántos estudiantes mantuvieron su lugar (lo mostró ETMP172: 2 pacientes
-  el mismo día). Tampoco se habla de la audiometría si el curso no la hizo,
-  y las limitaciones aclaran que lo hecho con otros equipos (potenciales,
-  emisiones, PSG) no entra en las cifras.
+  el mismo día). Tampoco se habla de la audiometría si el curso no la hizo.
+- **Entran todos los exámenes que puntúa `AtencionTecnica`**, también los
+  potenciales (PEATC, ECochG, MLR, corticales, P300, MMN, VEMP). Los
+  informes de equipos que todavía no se puntúan (EOA, ASSR, AABR, PSG:
+  `InformeCierreDatos::SIN_PUNTAJE`) se cuentan en las limitaciones, para
+  que se vea qué quedó fuera.
 - **La IA solo redacta** (`InformeRedactor`): recibe hechos del curso sin
   nombres, códigos ni cifras de estudiantes, y cada número del texto
   devuelto tiene que estar en los hechos o se descarta. Sin api_key, sin
