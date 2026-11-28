@@ -71,6 +71,8 @@ final class LlmUsage
         'anamnesis' => 'Borrador de anamnesis',
         'oirs' => 'Evaluador OIRS',
         'osce' => 'Corrección de preguntas OSCE',
+        'ficha_estudio' => 'Redacción de la ficha de estudio',
+        'informe_cierre' => 'Informe de cierre del curso',
         'prueba' => 'Pruebas del admin',
         '' => 'Sin clasificar',
     ];

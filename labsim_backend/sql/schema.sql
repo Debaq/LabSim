@@ -906,6 +906,25 @@ CREATE TABLE IF NOT EXISTS audiometria_tecnica_cache (
     PRIMARY KEY (appointment_id, student_id)
 );
 
+-- Texto del resumen y los hallazgos del informe de cierre de un curso (ver
+-- src/InformeRedactor.php), por curso y periodo ('' = sin límite). texto:
+-- JSON {resumen, hallazgos: [{titulo, texto}]}. hash: de los hechos que vio
+-- la IA; si cambian los datos, se vuelve a redactar. origen: 'ia' (pasó el
+-- control de cifras), 'fijo' (la IA falló; nota dice por qué) o 'docente'
+-- (lo editó a mano y se respeta). Se puede vaciar: se vuelve a redactar.
+CREATE TABLE IF NOT EXISTS informe_cierre (
+    course_id INTEGER NOT NULL,
+    desde TEXT NOT NULL DEFAULT '',
+    hasta TEXT NOT NULL DEFAULT '',
+    hash TEXT NOT NULL,
+    texto TEXT NOT NULL,
+    origen TEXT NOT NULL CHECK (origen IN ('ia', 'fijo', 'docente')),
+    nota TEXT,
+    updated_by INTEGER,               -- sin REFERENCES, como app_tickets
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (course_id, desde, hasta)
+);
+
 -- Lo mismo para la ficha, la entrevista, la otoscopía, los diapasones y la
 -- impedanciometría de cada atención (ver EquiposTecnica::deAtenciones). La
 -- técnica de la atención que muestran el dashboard, la ficha del alumno y

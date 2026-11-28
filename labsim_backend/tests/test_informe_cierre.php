@@ -124,3 +124,59 @@ t_eq(InformeCierreTexto::fijo($otro, 'X')['hallazgos'][0]['titulo'], 'Umbrales y
 t_eq(InformeCierreTexto::fijo(['n' => 0], 'X')['hallazgos'], [], 'Texto: sin atenciones, sin hallazgos');
 t_true(strpos(implode(' ', array_merge([], ...array_column($inf['mirar'], 'motivos'))), 'en la audiometría, viene bajando') !== false,
     'Informe: a quién mirar dice cuál baja, la audiometría o la atención completa');
+
+// ---- Redacción con IA (InformeRedactor) ----------------------------------
+require_once __DIR__ . '/../src/InformeRedactor.php';
+$hechos = InformeRedactor::hechos($inf, 'Audiología aplicada');
+$json = json_encode($hechos, JSON_UNESCAPED_UNICODE);
+foreach ($fx['nombres'] as $nom) {
+    t_true(strpos($json, (string) $nom) === false && strpos($json, InformeCierre::nombreInterno((string) $nom)) === false,
+        "IA: los hechos no traen el nombre de un estudiante ({$nom})");
+}
+t_true(strpos($json, 'E01') === false && strpos($json, '"uid"') === false, 'IA: ni códigos ni ids de estudiantes');
+t_eq(InformeRedactor::cifrasAjenas($tx, $hechos), [], 'IA: el texto fijo pasa el control de cifras');
+
+$bueno = ['resumen' => 'En 143 atenciones, el 89 % de los umbrales quedó a ±5 dB; los casos subieron de 3,0 a 4,7 exámenes.',
+    'hallazgos' => [['titulo' => 'Confirman poco.', 'texto' => 'Solo el 32 % se confirmó con 2 de 3, con tonos de 0,43 s el 27 nov.']]];
+t_eq(InformeRedactor::cifrasAjenas($bueno, $hechos), [], 'IA: cifras de los hechos, con sus decimales y fechas, pasan');
+$malo = $bueno;
+$malo['hallazgos'][0]['texto'] = 'La confirmación bajó 8 puntos y mejoró un 13,5 %.';
+t_eq(InformeRedactor::cifrasAjenas($malo, $hechos), ['8', '13,5'], 'IA: una cifra inventada (una resta, un porcentaje) se detecta');
+
+$fake = static function (array $t): callable {
+    return static function () use ($t) { return '```json' . "\n" . json_encode($t, JSON_UNESCAPED_UNICODE) . "\n```"; };
+};
+t_eq(InformeRedactor::redactar($hechos, $tx, 1, 1, $fake($bueno)), $bueno, 'IA: un texto con cifras de los hechos se acepta');
+$err = null;
+try {
+    InformeRedactor::redactar($hechos, $tx, 1, 1, $fake($malo));
+} catch (RuntimeException $e) {
+    $err = $e->getMessage();
+}
+t_true($err !== null && strpos($err, '8, 13,5') !== false, 'IA: un texto con una cifra inventada se rechaza');
+t_eq(InformeRedactor::parse('no es json'), null, 'IA: respuesta sin JSON');
+t_eq(InformeRedactor::parse('{"resumen": "x", "hallazgos": []}'), null, 'IA: sin hallazgos no sirve');
+
+// Qué texto va (resolver): guardado, docente, IA o fijo.
+$ia = static function () use ($bueno) { return $bueno; };
+$sinKey = static function () { throw new RuntimeException('Falta configurar el api_key del LLM en Admin -> IA Paciente.'); };
+$sinRed = static function () { throw new RuntimeException('No se pudo conectar con el LLM: timeout'); };
+$r = InformeRedactor::resolver(null, 'h1', false, $tx, $sinKey);
+t_eq([$r['texto'], $r['origen'], $r['guardar']], [$tx, 'fijo', false], 'IA: sin api_key sale el texto fijo y no se guarda');
+$r = InformeRedactor::resolver(null, 'h1', false, $tx, $sinRed);
+t_eq([$r['origen'], $r['guardar']], ['fijo', true], 'IA: sin red sale el texto fijo y se guarda con su nota');
+$r = InformeRedactor::resolver(null, 'h1', false, $tx, $ia);
+t_eq([$r['texto'], $r['origen'], $r['guardar']], [$bueno, 'ia', true], 'IA: sin nada guardado, redacta');
+$g = ['hash' => 'h1', 'texto' => $bueno, 'origen' => 'ia', 'nota' => null];
+$r = InformeRedactor::resolver($g, 'h1', false, $tx, $sinRed);
+t_eq([$r['origen'], $r['guardar']], ['ia', false], 'IA: con los mismos hechos usa lo guardado');
+$r = InformeRedactor::resolver($g, 'h2', false, $tx, $ia);
+t_eq([$r['origen'], $r['guardar']], ['ia', true], 'IA: si cambian los datos, vuelve a redactar sola');
+$doc = ['hash' => 'h1', 'texto' => $malo, 'origen' => 'docente', 'nota' => null];
+$r = InformeRedactor::resolver($doc, 'h2', false, $tx, $ia);
+t_eq([$r['texto'], $r['origen'], $r['guardar']], [$malo, 'docente', false], 'IA: lo editado por el docente se respeta aunque cambien los datos');
+t_true(strpos((string) $r['aviso'], 'Los datos cambiaron') === 0, 'IA: y se le avisa que revise las cifras');
+$r = InformeRedactor::resolver($doc, 'h1', true, $tx, $sinRed);
+t_eq([$r['texto'], $r['origen'], $r['guardar']], [$malo, 'docente', false], 'IA: si "volver a redactar" falla, el texto del docente no se pierde');
+$r = InformeRedactor::resolver($doc, 'h1', true, $tx, $ia);
+t_eq([$r['origen'], $r['guardar']], ['ia', true], 'IA: volver a redactar reemplaza lo editado');

@@ -12,6 +12,10 @@ declare(strict_types=1);
  *   cifras del curso.
  * La ven el admin y los docentes del curso. Periodo: ?desde= y ?hasta=
  * (Y-m-d, fecha de la cita); por defecto todo lo cerrado del curso.
+ *
+ * El resumen y los hallazgos los redacta la IA desde las cifras
+ * (InformeRedactor) o, si no está o falla, salen del texto fijo; el docente
+ * puede editarlos o pedir otra redacción (POST, vuelve con GET).
  */
 
 require_once __DIR__ . '/../bootstrap.php';
@@ -20,6 +24,7 @@ require_once __DIR__ . '/../../src/Courses.php';
 require_once __DIR__ . '/../../src/InformeCierreDatos.php';
 require_once __DIR__ . '/../../src/InformeCierreTexto.php';
 require_once __DIR__ . '/../../src/InformeCierreVista.php';
+require_once __DIR__ . '/../../src/InformeRedactor.php';
 
 $me = Auth::requireAdminSession();
 $courseId = (int) ($_GET['id'] ?? 0);
@@ -37,17 +42,42 @@ $fechaOk = static function ($v): ?string {
 $desde = $fechaOk($_GET['desde'] ?? null);
 $hasta = $fechaOk($_GET['hasta'] ?? null);
 
+@set_time_limit(AnamnesisDraft::TIMEOUT_S * 2 + 60);   // la primera vez redacta la IA
 $inf = InformeCierreDatos::cargar($courseId, $desde, $hasta);
-$texto = InformeCierreTexto::fijo($inf, $curso);
+$url = static function (array $cambios) use ($courseId, $interno, $desde, $hasta): string {
+    $q = array_filter(array_merge(['id' => $courseId, 'version' => $interno ? 'interna' : 'presentar',
+        'desde' => $desde, 'hasta' => $hasta], $cambios), static function ($v) { return $v !== null && $v !== ''; });
+    return 'course_informe.php?' . http_build_query($q);
+};
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    Auth::requireCsrf();
+    if (($_POST['accion'] ?? '') === 'redactar') {
+        InformeRedactor::texto($courseId, $desde ?? '', $hasta ?? '', $inf, $curso, (int) $me['id'], true);
+    } elseif (($_POST['accion'] ?? '') === 'editar' && $inf['n'] > 0) {
+        $hallazgos = [];
+        foreach ((array) ($_POST['titulo'] ?? []) as $i => $t) {
+            $t = trim((string) $t);
+            $x = trim((string) ($_POST['hallazgo'][$i] ?? ''));
+            if ($t !== '' || $x !== '') {
+                $hallazgos[] = ['titulo' => mb_substr($t, 0, 200), 'texto' => mb_substr($x, 0, 2000)];
+            }
+        }
+        $resumen = mb_substr(trim((string) ($_POST['resumen'] ?? '')), 0, 4000);
+        try {
+            InformeRedactor::editar($courseId, $desde ?? '', $hasta ?? '', $inf, $curso, ['resumen' => $resumen, 'hallazgos' => $hallazgos], (int) $me['id']);
+        } catch (Throwable $e) {
+            // sin la tabla: el aviso ya lo da la página
+        }
+    }
+    header('Location: ' . $url([]));
+    exit;
+}
+$redaccion = InformeRedactor::texto($courseId, $desde ?? '', $hasta ?? '', $inf, $curso, (int) $me['id']);
+$texto = $redaccion['texto'];
 $h = static function ($s): string { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
 $pct = static function ($v): string { return $v === null ? '—' : $v . ' %'; };
 $fecha = [InformeCierre::class, 'fechaTxt'];
 $quien = static function (array $f) use ($interno): string { return $interno ? $f['nombre'] : $f['codigo']; };
-$url = static function (array $cambios) use ($courseId, $interno, $desde, $hasta): string {
-    $q = array_filter(array_merge(['id' => $courseId, 'version' => $interno ? 'interna' : 'presentar', 'desde' => $desde, 'hasta' => $hasta], $cambios),
-        static function ($v) { return $v !== null && $v !== ''; });
-    return 'course_informe.php?' . http_build_query($q);
-};
 
 header('Content-Type: text/html; charset=utf-8');
 ?>
@@ -97,9 +127,16 @@ header('Content-Type: text/html; charset=utf-8');
     .acciones form { display: flex; gap: 0.4rem; align-items: center; margin: 0; }
     .acciones input[type=date] { font: inherit; padding: 1px 4px; }
     .acciones button { font: inherit; padding: 2px 10px; cursor: pointer; }
+    .acciones .origen { color: #555; font-size: 9pt; }
+    .acciones .aviso { flex-basis: 100%; margin: 0; color: #8a5a00; font-size: 9pt; }
+    .editar { margin: 0 0 1rem; padding: 0.5rem 0.8rem; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; }
+    .editar summary { cursor: pointer; font-weight: 600; }
+    .editar label, .editar fieldset { display: block; margin: 0.5rem 0; }
+    .editar fieldset { border: 1px solid #e3e3e3; border-radius: 4px; }
+    .editar textarea, .editar input[type=text] { display: block; width: 100%; box-sizing: border-box; font: inherit; margin-top: 2px; }
     @media screen { .pb { margin-top: 2rem; } }
     @media print {
-        .acciones { display: none; }
+        .acciones, .editar { display: none; }
         body { margin: 0; max-width: none; padding: 0; }
         .pb { break-before: page; }
     }
@@ -120,6 +157,16 @@ header('Content-Type: text/html; charset=utf-8');
         <?php if ($desde !== null || $hasta !== null): ?><a href="<?= $h($url(['desde' => null, 'hasta' => null])) ?>">todo el curso</a><?php endif; ?>
     </form>
     <button type="button" onclick="window.print()">Imprimir o guardar como PDF</button>
+    <?php if ($inf['n'] > 0): ?>
+    <span class="origen">Resumen y hallazgos: <?= $h(['ia' => 'redactados por la IA desde las cifras', 'fijo' => 'texto fijo armado con las cifras',
+        'docente' => 'editados por el equipo docente'][$redaccion['origen']] ?? '') ?></span>
+    <a href="#editar" onclick="document.getElementById('editar').open = true">Editar</a>
+    <form method="post" action="<?= $h($url([])) ?>" onsubmit="this.querySelector('button').disabled = true; this.querySelector('button').textContent = 'Redactando…'">
+        <?= csrf_field() ?><input type="hidden" name="accion" value="redactar">
+        <button type="submit" title="Pide una redacción nueva a la IA con las cifras de ahora">Volver a redactar</button>
+    </form>
+    <?php if ($redaccion['aviso'] !== null): ?><p class="aviso"><?= $h($redaccion['aviso']) ?></p><?php endif; ?>
+    <?php endif; ?>
 </div>
 
 <?php if ($inf['n'] === 0): ?>
@@ -160,6 +207,22 @@ $lista = static function (array $xs): string {
     </ol>
     <?php endif; ?>
 </div>
+
+<details id="editar" class="editar">
+    <summary>Editar el resumen y los hallazgos</summary>
+    <form method="post" action="<?= $h($url([])) ?>">
+        <?= csrf_field() ?><input type="hidden" name="accion" value="editar">
+        <label>Resumen<textarea name="resumen" rows="5"><?= $h($texto['resumen']) ?></textarea></label>
+        <?php foreach (array_merge($texto['hallazgos'], [['titulo' => '', 'texto' => '']]) as $i => $x): ?>
+        <fieldset><legend><?= $i < count($texto['hallazgos']) ? 'Hallazgo ' . ($i + 1) : 'Hallazgo nuevo (opcional)' ?></legend>
+            <input type="text" name="titulo[<?= $i ?>]" value="<?= $h($x['titulo']) ?>" placeholder="Título: la conclusión en una frase">
+            <textarea name="hallazgo[<?= $i ?>]" rows="3" placeholder="Las cifras que la respaldan"><?= $h($x['texto']) ?></textarea>
+        </fieldset>
+        <?php endforeach; ?>
+        <p class="nota">Un hallazgo con título y texto vacíos se quita. Lo editado queda como texto del equipo docente hasta que se pida otra redacción.</p>
+        <button type="submit">Guardar</button>
+    </form>
+</details>
 
 <h2>1. Qué se hizo</h2>
 <p><b>El simulador.</b> LabSim es un laboratorio de audiología en el computador. El estudiante atiende a un paciente simulado cuya
