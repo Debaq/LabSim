@@ -36,6 +36,12 @@ t_eq($inf['evolucion']['mov'], 'bajó', 'Informe: los pasos comunes bajaron');
 t_eq($inf['evolucion']['verif'], [37, 29], 'Informe: confirmar el umbral 37 % al inicio, 29 % al final');
 t_eq($inf['comunes'], 35, 'Informe: 35 pasos comunes a todos los pacientes');
 t_eq([$inf['estables'], $inf['con_tendencia']], [12, 14], 'Informe: 12 de 14 estables frente al curso');
+// con 6 pacientes o menos, inicio y final se pisan: sin evolución ni tendencias
+$casos6 = array_slice(array_values(array_unique(array_column($fx['registros'], 'case_id'))), 0, 2 * InformeCierre::BORDE);
+$poco = InformeCierre::calcular(array_values(array_filter($fx['registros'], static function ($r) use ($casos6) {
+    return in_array($r['case_id'], $casos6, true);
+})), $fx['cuadros'], array_map('strval', $fx['nombres']));
+t_eq([$poco['n_pacientes'], $poco['evolucion']['mov'], $poco['con_tendencia']], [6, null, 0], 'Informe: con 6 pacientes no se mide evolución ni tendencia');
 t_eq([$inf['examenes']['impedanciometria'], $inf['examenes']['otoscopia'], $inf['examenes']['acumetria'], $inf['examenes']['entrevista']],
     [91, 90, 89, 65], 'Informe: los exámenes fuera del audiómetro');
 t_eq($inf['evolucion']['desde_otoscopia'], '2026-11-13', 'Informe: otoscopía desde el 13 nov');

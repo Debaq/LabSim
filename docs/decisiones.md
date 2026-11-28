@@ -32,6 +32,12 @@ en `docs/plan_informe_cierre.md`.
   ETMP176 estaban escritos para ese curso; `InformeCierreTexto` los arma
   con condiciones (si el curso confirma el umbral, el primer hallazgo
   cambia) y las fechas "desde cuándo se midió" salen de los datos.
+- **Con 6 pacientes o menos no hay evolución.** Los tres primeros y los
+  tres últimos se pisan, así que no se dice si el curso subió o bajó ni
+  cuántos estudiantes mantuvieron su lugar (lo mostró ETMP172: 2 pacientes
+  el mismo día). Tampoco se habla de la audiometría si el curso no la hizo,
+  y las limitaciones aclaran que lo hecho con otros equipos (potenciales,
+  emisiones, PSG) no entra en las cifras.
 - **La IA solo redacta** (`InformeRedactor`): recibe hechos del curso sin
   nombres, códigos ni cifras de estudiantes, y cada número del texto
   devuelto tiene que estar en los hechos o se descarta. Sin api_key, sin

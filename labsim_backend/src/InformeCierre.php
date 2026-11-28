@@ -168,7 +168,10 @@ final class InformeCierre
         $ini = array_slice($pacientes, 0, self::BORDE);
         $fin = array_slice($pacientes, -self::BORDE);
         $estudiantes = self::estudiantes($registros, $nombres, $est['alumnos']);
-        $conT = array_values(array_filter($estudiantes, static function ($f) { return $f['tec_t'] !== null; }));
+        // con pocos pacientes los tres primeros y los tres últimos se pisan:
+        // no hay inicio ni final que comparar (ni para el curso ni por estudiante)
+        $pocos = count($pacientes) <= 2 * self::BORDE;
+        $conT = $pocos ? [] : array_values(array_filter($estudiantes, static function ($f) { return $f['tec_t'] !== null; }));
         $estables = count(array_filter($conT, static function ($f) { return abs($f['tec_t']) <= self::ESTABLE; }));
 
         $exMedia = $exN = [];
@@ -212,7 +215,7 @@ final class InformeCierre
                 'pasos_audio' => [self::media(array_map(static function ($p) { return $p['por_ex']['audiometria']; }, $ini)),
                     self::media(array_map(static function ($p) { return $p['por_ex']['audiometria']; }, $fin))],
                 'mismos' => [$misA, $misB],
-                'mov' => ($misA === null || $misB === null) ? null : (abs($misB - $misA) < 3 ? 'se mantuvo' : ($misB < $misA ? 'bajó' : 'subió')),
+                'mov' => ($pocos || $misA === null || $misB === null) ? null : (abs($misB - $misA) < 3 ? 'se mantuvo' : ($misB < $misA ? 'bajó' : 'subió')),
                 'verif' => [self::media(array_column($ini, 'verif')), self::media(array_column($fin, 'verif'))],
                 'dur' => $durs ? [[$durs[0]['fecha'], $durs[0]['dur']], [$durs[count($durs) - 1]['fecha'], $durs[count($durs) - 1]['dur']]] : null,
                 'desde_otoscopia' => $otoscopia,

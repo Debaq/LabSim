@@ -56,7 +56,10 @@ Reglas:
 - No agregues hallazgos ni elimines los del texto base; puedes reordenar
   su redacción. Mantén el mismo número de hallazgos.
 - Sin adjetivos que las cifras no respalden ("mucho", "notable",
-  "excelente"): si una cifra subió 2 puntos, no "mejoró mucho".
+  "excelente", "poco", "apenas"): si una cifra subió 2 puntos, no "mejoró
+  mucho". Los títulos dicen lo mismo que los del texto base.
+- No quites cifras ni comparaciones del texto base (por ejemplo "en vez
+  de 1 a 2 s"): todo lo que dice el texto base sigue en tu versión.
 - Nada que no salga de los hechos: ni tiempo del docente, ni opinión de
   los estudiantes, ni causas que los datos no muestran. Nada "por
   completar".

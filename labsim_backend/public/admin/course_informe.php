@@ -194,7 +194,7 @@ $lista = static function (array $xs): string {
 ?>
 <h1><?= $h(InformeCierreTexto::titulo($inf)) ?><br>Resultados de LabSim en <?= $h($curso) ?></h1>
 <p class="sub"><?= $nEst ?> estudiantes · <?= $inf['n_pacientes'] ?> pacientes simulados · <?= $inf['n'] ?> atenciones ·
-    del <?= $h($fecha($inf['desde'])) ?> al <?= $h($fecha($inf['hasta'])) ?> de <?= $h(substr($inf['hasta'], 0, 4)) ?></p>
+    <?= $inf['desde'] === $inf['hasta'] ? 'el ' . $h($fecha($inf['hasta'])) : 'del ' . $h($fecha($inf['desde'])) . ' al ' . $h($fecha($inf['hasta'])) ?> de <?= $h(substr($inf['hasta'], 0, 4)) ?></p>
 <span class="version"><?= $interno ? 'Versión interna, con los nombres de los estudiantes' : $h(sprintf('Versión para presentar: estudiantes con código (E01 a E%02d)', $nEst)) ?></span>
 
 <h2>Resumen</h2>
@@ -238,9 +238,15 @@ $lista = static function (array $xs): string {
 <h3>Los casos<?= count($pacientes) > 2 * InformeCierre::BORDE ? ' y cómo cambió la dificultad' : '' ?></h3>
 <?php if (count($pacientes) > 2 * InformeCierre::BORDE): ?>
 <p>Los tres primeros casos pedían en promedio <?= $h(InformeCierre::dec((float) $ev['n_examenes'][0])) ?> exámenes; los tres últimos,
-    <?= $h(InformeCierre::dec((float) $ev['n_examenes'][1])) ?>. La audiometría sola pasó de <?= (int) $ev['pasos_audio'][0] ?> a
-    <?= (int) $ev['pasos_audio'][1] ?> pasos<?= $ev['desde_otoscopia'] !== null && $ev['desde_otoscopia'] !== $pacientes[0]['fecha']
-        ? ', y desde el ' . $h($fecha($ev['desde_otoscopia'])) . ' se sumó la otoscopía' : '' ?>.</p>
+    <?= $h(InformeCierre::dec((float) $ev['n_examenes'][1])) ?>.<?php
+    $otos = $ev['desde_otoscopia'] !== null && $ev['desde_otoscopia'] !== $pacientes[0]['fecha'];
+    if ($ev['pasos_audio'][0] && $ev['pasos_audio'][1]) {
+        echo ' La audiometría sola pasó de ' . (int) $ev['pasos_audio'][0] . ' a ' . (int) $ev['pasos_audio'][1] . ' pasos'
+            . ($otos ? ', y desde el ' . $h($fecha($ev['desde_otoscopia'])) . ' se sumó la otoscopía' : '') . '.';
+    } elseif ($otos) {
+        echo ' Desde el ' . $h($fecha($ev['desde_otoscopia'])) . ' se sumó la otoscopía.';
+    }
+    ?></p>
 <?php endif; ?>
 <div class="avoid"><p class="nota" style="margin-bottom:0">Pasos evaluados por atención en cada paciente (promedio del curso), por examen.
     Arriba de cada barra, el total.</p><?= InformeCierreVista::graficoPasos($pacientes) ?></div>
@@ -263,8 +269,10 @@ $lista = static function (array $xs): string {
 <h2 class="pb">2. Qué mostró el periodo</h2>
 <?php if (count($pacientes) >= 2): ?>
 <h3>Paciente por paciente</h3>
-<p>El gráfico sigue tres cifras de la audiometría en cada paciente: los umbrales que quedaron cerca del real, la confirmación con 2 de 3
-    respuestas y la técnica en los pasos comunes a todos los pacientes, que es la comparación más pareja entre un caso y otro<?=
+<p><?= $inf['examenes_n']['audiometria'] > 0
+    ? 'El gráfico sigue tres cifras en cada paciente: los umbrales de la audiometría que quedaron cerca del real, la confirmación con 2 de 3
+    respuestas y la técnica en los pasos comunes a todos los pacientes'
+    : 'El gráfico sigue en cada paciente la técnica en los pasos comunes a todos los pacientes' ?>, que es la comparación más pareja entre un caso y otro<?=
     $ev['mov'] !== null ? sprintf(' (%s: %d %% en los tres primeros, %d %% en los tres últimos)', $ev['mov'], $ev['mismos'][0], $ev['mismos'][1]) : '' ?>.</p>
 <div class="avoid"><?= InformeCierreVista::graficoConductas($pacientes) ?></div>
 <?php endif; ?>
@@ -327,6 +335,7 @@ $lista = static function (array $xs): string {
         return $que . ' desde el ' . $fecha($d);
     }, array_keys($desdeCuando), $desdeCuando))) ?>.</li>
     <?php endif; ?>
+    <li>Las cifras cubren solo los exámenes que LabSim puntúa (los de la sección 1); lo hecho con otros equipos del simulador, como potenciales evocados, emisiones otoacústicas o polisomnografía, no entra en ellas.</li>
     <li>El puntaje mide el procedimiento, no la conclusión diagnóstica: los informes escritos de los estudiantes no se evalúan aquí.</li>
     <li>Todas las cifras se calcularon con las reglas de evaluación vigentes al <?= $h($fecha(date('Y-m-d'))) ?>, aplicadas por igual a todo el periodo.</li>
 </ul>
