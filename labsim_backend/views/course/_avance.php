@@ -59,6 +59,11 @@ $selectIndicador = static function (string $elegido) use ($indicadores): void {
 <p class="error">Falta la tabla de objetivos: un admin completo tiene que ir a Base de datos y aplicar schema.sql. El resto de la pestaña funciona igual.</p>
 <?php endif; ?>
 
+<p class="help help--xs" style="text-align:right; margin:0 0 0.4rem;">
+    <a class="btn btn--ghost btn--sm" href="course_informe.php?id=<?= (int) $courseId ?>" target="_blank" rel="noopener"
+       title="Resumen del periodo para el equipo docente o para presentar, listo para guardar como PDF">Informe de cierre</a>
+</p>
+
 <div class="kpis-curso">
     <div class="kpi-c">
         <div class="kpi-c-valor"><?= $conActividad ?><span class="kpi-c-de"> / <?= $nAlumnos ?></span></div>

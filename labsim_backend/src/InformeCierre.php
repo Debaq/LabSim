@@ -638,7 +638,13 @@ final class InformeCierre
      */
     private static function mirar(array $mirarAudio, array $estudiantes): array
     {
-        $out = $mirarAudio;
+        $out = [];
+        foreach ($mirarAudio as $uid => $m) {
+            // Lo de paraMirar es de la audiometría; aquí conviven con la atención completa.
+            $out[$uid] = ['nombre' => $m['nombre'], 'motivos' => array_map(static function (string $x): string {
+                return strpos($x, 'logro bajo') === 0 || strpos($x, 'viene bajando') === 0 ? 'en la audiometría, ' . $x : $x;
+            }, $m['motivos'])];
+        }
         foreach ($estudiantes as $f) {
             if ($f['tec_t'] !== null && $f['tec_t'] <= -10) {
                 $out[$f['uid']]['nombre'] = $f['nombre'];

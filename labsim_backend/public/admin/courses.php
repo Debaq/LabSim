@@ -209,6 +209,7 @@ if ($detailId !== null) {
     <p class="help help--xs" style="margin-top:-0.6rem;">
         <?= $course['active'] ? 'Curso activo' : '<strong>Curso archivado</strong>' ?>
         &nbsp;·&nbsp; <?= (int) $counts['alumnos'] ?> alumno(s) &middot; <?= (int) $counts['docentes'] ?> docente(s) &middot; <?= (int) $counts['grupos'] ?> grupo(s)
+        &nbsp;·&nbsp; <a href="course_informe.php?id=<?= $courseId ?>" target="_blank" rel="noopener">Informe de cierre</a>
         <?php if ($isFullAdmin): ?>&nbsp;·&nbsp; <a href="courses.php">Todos los cursos</a><?php endif; ?>
     </p>
     <?php include __DIR__ . '/../../views/course/_tabs.php'; ?>

@@ -98,5 +98,29 @@ t_eq(InformeCierre::calcular([], [], []), ['n' => 0], 'Informe: sin atenciones')
 
 require_once __DIR__ . '/../src/InformeCierreDatos.php';
 t_eq(InformeCierreDatos::fecha('25-09-16', '2026-09-25 12:00:00'), '2026-09-25', 'Informe: la cita con año 16 toma el año del cierre');
-t_eq(InformeCierreDatos::fecha('30-12-26', '2027-01-02 09:00:00'), '2026-12-30', 'Informe: cerrada al año siguiente conserva su fecha');
-t_eq(InformeCierreDatos::fecha('sin fecha', '2026-10-01 09:00:00'), '2026-10-01', 'Informe: sin fecha legible, el día del cierre');
+t_eq(InformeCierreDatos::fecha('30-12-26', '2027-01-02 15:00:00'), '2026-12-30', 'Informe: cerrada al año siguiente conserva su fecha');
+t_eq(InformeCierreDatos::fecha('sin fecha', '2026-10-02 02:00:00'), '2026-10-01', 'Informe: sin fecha legible, el día del cierre en hora de Chile');
+
+// Texto fijo: cada frase sale de una cifra.
+require_once __DIR__ . '/../src/InformeCierreTexto.php';
+$tx = InformeCierreTexto::fijo($inf, 'Audiología aplicada');
+t_true(strpos($tx['resumen'], 'Durante el segundo semestre de 2026, 14 estudiantes de Audiología aplicada atendieron 11 pacientes') === 0, 'Texto: resumen con las cifras del curso');
+t_true(strpos($tx['resumen'], 'de 39 pasos evaluados por atención en los primeros pacientes a 61') !== false, 'Texto: la dificultad que sube');
+t_eq(array_column($tx['hallazgos'], 'titulo'), [
+    'El resultado final se ve bien; lo que falla está en el procedimiento.',
+    'Hay exámenes que se hacen bien y otros que cuestan.',
+    '¿Mejoraron? En los pasos comunes, no lo suficiente como para notarse.',
+    'Cada estudiante mantuvo su lugar.',
+], 'Texto: los cuatro hallazgos de ETMP176');
+t_true(strpos($tx['hallazgos'][0]['texto'], 'El 89 % de los umbrales quedó a ±5 dB del real, pero solo el 32 %') === 0, 'Texto: hallazgo del procedimiento');
+t_true(strpos($tx['hallazgos'][2]['texto'], 'bajó (67 % en los tres primeros, 61 % en los tres últimos)') !== false, 'Texto: ¿mejoraron?');
+t_eq(InformeCierreTexto::titulo($inf), 'Cierre del segundo semestre 2026', 'Texto: título');
+t_eq(InformeCierreTexto::desdeCuando($inf), ['la otoscopía' => '2026-11-13', 'los diapasones' => '2026-11-13', 'la tinnitumetría' => '2026-11-13',
+    'la duración de cada tono' => '2026-10-09'], 'Texto: desde cuándo se midió cada cosa, sacado de los datos');
+// Si los estudiantes confirman el umbral, el hallazgo cambia.
+$otro = $inf;
+$otro['kpis']['verificacion'] = 85;
+t_eq(InformeCierreTexto::fijo($otro, 'X')['hallazgos'][0]['titulo'], 'Umbrales y procedimiento van de la mano.', 'Texto: el hallazgo depende de la cifra');
+t_eq(InformeCierreTexto::fijo(['n' => 0], 'X')['hallazgos'], [], 'Texto: sin atenciones, sin hallazgos');
+t_true(strpos(implode(' ', array_merge([], ...array_column($inf['mirar'], 'motivos'))), 'en la audiometría, viene bajando') !== false,
+    'Informe: a quién mirar dice cuál baja, la audiometría o la atención completa');

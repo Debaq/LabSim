@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/InformeCierre.php';
 require_once __DIR__ . '/CourseAvance.php';
 require_once __DIR__ . '/Practica.php';
+require_once __DIR__ . '/Clock.php';
 
 /**
  * Las consultas del informe de cierre (InformeCierre): las atenciones
@@ -82,14 +83,15 @@ final class InformeCierreDatos
      * La fecha de la cita ('dd-MM-yy' de la agenda) en Y-m-d. Si no es una
      * fecha o el año queda lejos del cierre de la atención (en ETMP176 una
      * cita del 25-09 quedó con año 16), vale el año del cierre; sin fecha
-     * legible, el día del cierre.
+     * legible, el día del cierre (hora de Chile).
      */
     public static function fecha(string $cita, string $cierre): string
     {
         $f = CourseAvance::fechaCita($cita);
-        $anio = substr($cierre, 0, 4);
+        $dia = Clock::fromUtc($cierre)->format('Y-m-d');   // updated_at se guarda en UTC
+        $anio = substr($dia, 0, 4);
         if ($f === null) {
-            return substr($cierre, 0, 10);
+            return $dia;
         }
         if (strlen($anio) === 4 && abs((int) substr($f, 0, 4) - (int) $anio) > 1) {
             $f = $anio . substr($f, 4);
