@@ -110,6 +110,7 @@ final class InformeCierreVista
             self::ejeX($o, $x($i), $p, $H - $abajo);
         }
         $etiquetas = [];
+        $conPuntos = [];
         foreach ($series as [$k, $nombre, $c]) {
             $pts = [];
             foreach ($pacs as $i => $p) {
@@ -120,6 +121,7 @@ final class InformeCierreVista
             if (!$pts) {
                 continue;
             }
+            $conPuntos[] = [$k, $nombre, $c];
             $o[] = sprintf('<polyline points="%s" fill="none" stroke="%s" stroke-width="2"/>',
                 implode(' ', array_map(function ($q) { return self::f($q[0]) . ',' . self::f($q[1]); }, $pts)), $c);
             foreach ($pts as $q) {
@@ -139,7 +141,7 @@ final class InformeCierreVista
         }
         $o[] = '</svg>';
         $ley = '';
-        foreach ($series as [, $n, $c]) {
+        foreach ($conPuntos as [, $n, $c]) {
             $ley .= sprintf('<span><i style="background:%s"></i>%s</span>', $c, self::e($n));
         }
         return '<div class="ley">' . $ley . '</div>' . implode('', $o);
