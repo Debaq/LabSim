@@ -16,8 +16,7 @@ require_once __DIR__ . '/Clock.php';
 final class InformeCierreDatos
 {
     /** Informes de equipos que LabSim todavía no puntúa, con su nombre en el informe. */
-    public const SIN_PUNTAJE = ['EOA' => 'emisiones otoacústicas', 'ASSR' => 'ASSR', 'AABR' => 'AABR',
-        'POLISOMNOGRAFIA' => 'polisomnografía'];
+    public const SIN_PUNTAJE = ['POLISOMNOGRAFIA' => 'polisomnografía'];
 
     /**
      * Las cifras del informe del curso entre $desde y $hasta (Y-m-d, por la

@@ -28,8 +28,8 @@ final class InformeCierre
      * Exámenes del informe, en el orden de sus tablas: todos los que puntúa
      * AtencionTecnica (audiología y potenciales), la ficha al final.
      */
-    public const EXAMENES = ['entrevista', 'otoscopia', 'acumetria', 'audiometria', 'impedanciometria',
-        'peatc', 'ecochg', 'latencia_media', 'latencia_tardia', 'p300', 'mmn', 'cvemp', 'ovemp', 'ficha'];
+    public const EXAMENES = ['entrevista', 'otoscopia', 'acumetria', 'audiometria', 'impedanciometria', 'eoa',
+        'peatc', 'aabr', 'assr', 'ecochg', 'latencia_media', 'latencia_tardia', 'p300', 'mmn', 'cvemp', 'ovemp', 'ficha'];
 
     public const EX_T = AtencionTecnica::EXAMENES;
 

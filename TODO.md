@@ -212,8 +212,10 @@ gap significativo. § Parámetros de audiometría configurables por curso
 - [ ] 82. Otoscopía, diapasones e impedanciometría ya se evalúan por
       atención (T06-T08) y entran a la técnica del dashboard, la ficha del
       alumno, Avance y el PDF del curso (`~/Escritorio/indicadores_etmp176`).
-      Falta: registrar acción por acción EOA, potenciales y VEMP en la app
-      (hoy solo queda el informe final) y, con eso, sus indicadores. § Técnica de otoscopía, diapasones
+      EOA, AABR y ASSR ya se puntúan desde el informe (T13-T15). Falta:
+      registrar acción por acción EOA, potenciales, ASSR y VEMP en la app
+      (orden de las pruebas, chequeo de sonda, secuencia de niveles del
+      ASSR) y, con eso, completar sus indicadores. § Técnica de otoscopía, diapasones
       e impedanciometría en la atención · § Panel reordenado: una sola
       técnica por atención
 

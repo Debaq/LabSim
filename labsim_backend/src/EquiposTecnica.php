@@ -9,6 +9,7 @@ require_once __DIR__ . '/ImpedanciometriaTecnica.php';
 require_once __DIR__ . '/EntrevistaTecnica.php';
 require_once __DIR__ . '/FichaTecnica.php';
 require_once __DIR__ . '/PotencialesTecnica.php';
+require_once __DIR__ . '/InformeEquiposTecnica.php';
 require_once __DIR__ . '/ReportVerdad.php';
 
 /**
@@ -40,7 +41,10 @@ final class EquiposTecnica
         'otoscopia' => 'Otoscopía',
         'acumetria' => 'Diapasones',
         'impedanciometria' => 'Impedanciometría',
+        'eoa' => 'Emisiones otoacústicas',
         'peatc' => 'PEATC (ABR)',
+        'aabr' => 'AABR',
+        'assr' => 'ASSR',
         'ecochg' => 'ECochG',
         'latencia_media' => 'Latencia media (MLR)',
         'latencia_tardia' => 'Corticales (CAEP)',
@@ -73,6 +77,11 @@ final class EquiposTecnica
             'acumetria' => AcumetriaTecnica::evaluar($logs, $caso, $extra['informe_otoscopia'] ?? null, $extra['chat'] ?? []),
             'impedanciometria' => ImpedanciometriaTecnica::evaluar($logs, $caso, $extra['chat'] ?? []),
         ];
+        // EOA, AABR y ASSR: desde su informe (InformeEquiposTecnica, T13-T15).
+        $ie = $extra['informes_equipos'] ?? [];
+        $out['eoa'] = InformeEquiposTecnica::eoa($ie['EOA'] ?? null);
+        $out['aabr'] = InformeEquiposTecnica::aabr($ie['AABR'] ?? null);
+        $out['assr'] = InformeEquiposTecnica::assr($ie['ASSR'] ?? null);
         // Potenciales evocados: un examen por informe (PotencialesTecnica).
         foreach (array_keys(PotencialesTecnica::TITULOS) as $ex) {
             $inf = $extra['potenciales'][$ex] ?? null;
@@ -110,8 +119,9 @@ final class EquiposTecnica
      * 8: explicar el examen también por el chat; en los diapasones la
      *    pregunta cuenta con el diapasón recién retirado (2026-11-27).
      * 9: ficha: el tiempo a la vista se cuenta desde ficha_ver (2026-11-27).
+     * 10: EOA, AABR y ASSR desde su informe (InformeEquiposTecnica) (2026-11-28).
      */
-    public const CACHE_VERSION = 9;
+    public const CACHE_VERSION = 10;
 
     /** Los equipos de una atención, leyendo de la base lo que hace falta. */
     public static function paraAtencion(int $appointmentId, int $studentId): array
@@ -174,6 +184,9 @@ final class EquiposTecnica
                 'completa' => $completa[(string) $curso],
                 'informe' => $inf['OTOSCOPIA']['data'] ?? null,
                 'potenciales' => self::potenciales($inf),
+                'informes_equipos' => array_filter([
+                    'EOA' => $inf['EOA']['data'] ?? null, 'AABR' => $inf['AABR']['data'] ?? null, 'ASSR' => $inf['ASSR']['data'] ?? null,
+                ]),
                 'cerrada' => $f['estado'] === 'atendido',
                 'clave' => sha1(json_encode([self::CACHE_VERSION, $f['caso_at'], $f['att_at'], array_map(static function ($i) { return $i['updated_at']; }, $inf), $completa[(string) $curso]])),
             ];
@@ -206,6 +219,7 @@ final class EquiposTecnica
             $res = self::evaluar($logs[$ap] ?? [], $c['caso'], [
                 'informe_otoscopia' => $c['informe'], 'tipos_otoscopia' => $tiposPorCaso[$c['case_id']],
                 'chat' => $chats[$ap] ?? [], 'anamnesis_completa' => $c['completa'], 'potenciales' => $c['potenciales'],
+                'informes_equipos' => $c['informes_equipos'],
             ]);
             $out[$ap] = $res;
             if ($c['cerrada']) {
@@ -250,7 +264,7 @@ final class EquiposTecnica
  $ph = implode(',', array_fill(0, count($attendanceIds), '?'));
             $tipos = "'" . implode("', '", array_keys(PotencialesTecnica::EXAMEN_DE_INFORME)) . "'";
             $sql = "SELECT r.attendance_id, r.tipo, r.data, r.updated_at%s FROM reports r%s
-                     WHERE r.tipo IN ('OTOSCOPIA', {$tipos}) AND r.attendance_id IN ({$ph})";
+                     WHERE r.tipo IN ('OTOSCOPIA', 'EOA', 'AABR', 'ASSR', {$tipos}) AND r.attendance_id IN ({$ph})";
             try {
                 // Con la verdad del generador (report_verdad), si ya está la tabla.
                 $stmt = Db::get()->prepare(sprintf($sql, ', v.verdad, v.origen, v.updated_at AS verdad_at',

@@ -5,6 +5,33 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## EOA, AABR y ASSR se puntúan desde su informe (2026-11-28)
+
+Eran los equipos que el informe de cierre de ETMP196 dejaba fuera (34
+informes). Todavía no tienen registro acción por acción (TODO 82), así que
+`InformeEquiposTecnica` mira lo que el informe deja ver, con la técnica del
+libro (H09, H10 §AABR, H13). Son exámenes de la atención como los
+potenciales (`EquiposTecnica`, `CACHE_VERSION` 10) y entran al informe de
+cierre; en "sin puntaje" queda solo la polisomnografía.
+
+- **EOA (T13):** cada prueba hecha en los dos oídos y cada captura
+  completa; TEOAE click no lineal a 80 dB SPL (desde el 15-10, cuando la app
+  empezó a dejar elegirlos; antes no se juzga); DPOAE 65/55 y DP-grama de 1
+  a 8 kHz; SOAE de 30 s o más; conclusión en función coclear, no en
+  audición ni umbral. No se exigen las tres pruebas: "si se van a hacer".
+- **AABR (T14):** los dos oídos a 35 dB nHL, sonda sellada, registro hasta
+  el criterio o el máximo, y la conclusión pasa/refiere con la conducta, sin
+  "hipoacusia".
+- **ASSR (T15):** montaje (activo Cz, referencias en mastoides, tierra en la
+  frente), preparación de la piel en los sitios usados, impedancias, rechazo
+  hasta 40 µV, las ocho portadoras concluyentes, y el informe en nHL y eHL.
+- **Las reglas sobre el texto** (conclusión) buscan palabras: "coclear",
+  "pasa/refiere", "nHL/eHL". Es lo que permite el informe; un texto sin
+  conclusión no cumple.
+- Probado contra los 37 informes reales: en todas las EOA con modo
+  elegido el click quedó lineal o bajo 80 dB, casi ninguna trae
+  conclusión, y 8 de 11 ASSR se guardaron con el registro "en curso".
+
 ## LDL y reclutamiento se puntúan (2026-11-28)
 
 Después del deterioro tonal, el resto de las supraliminares: LDL (T11) y

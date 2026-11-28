@@ -14,7 +14,7 @@ final class InformeCierreVista
     private const COL = ['audiometria' => '#257de0', 'entrevista' => '#f47230', 'impedanciometria' => '#00b894',
         'otoscopia' => '#f2a600', 'acumetria' => '#ee7fac', 'peatc' => '#6c5ce7', 'ecochg' => '#8e6c3a',
         'latencia_media' => '#00a8b5', 'latencia_tardia' => '#b33771', 'p300' => '#576574', 'mmn' => '#9c88ff',
-        'cvemp' => '#2d6a4f', 'ovemp' => '#e17055'];
+        'cvemp' => '#2d6a4f', 'ovemp' => '#e17055', 'eoa' => '#fd79a8', 'aabr' => '#636e72', 'assr' => '#0abde3'];
 
     private static function e($s): string
     {
