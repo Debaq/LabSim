@@ -1,5 +1,9 @@
 # Plan: el informe de cierre del curso, desde el backend
 
+> **Estado (2026-11-27): F1-F4 hechas** (commits 560d3361, 87968400,
+> 83066883 y el de F4). Lo que cambió respecto del plan está en
+> `docs/decisiones.md` § El informe de cierre sale del panel.
+
 **Hoy.** El informe de cierre de ETMP176 (2026-11-27) se arma fuera del
 sistema: `~/Escritorio/indicadores_etmp176/` baja los datos de prod con la
 consola remota (`bajar.py`), los evalúa con las clases del repo

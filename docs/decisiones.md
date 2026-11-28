@@ -5,6 +5,45 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## El informe de cierre sale del panel (2026-11-27)
+
+El informe de cierre de ETMP176 se armaba fuera del sistema
+(`~/Escritorio/indicadores_etmp176/`: consola remota, Python y chromium).
+Ahora lo saca cualquier docente del curso desde Curso → Avance → "Informe
+de cierre" (`admin/course_informe.php`), en versión interna o para
+presentar, con periodo desde/hasta, y el navegador lo guarda como PDF. Plan
+en `docs/plan_informe_cierre.md`.
+
+- **Las cifras las calcula PHP.** `InformeCierre` (puro) porta
+  `informe.py`; la audiometría sale de `CursoEstadisticas` y la comparación
+  frente al curso de `TecnicaComparada`, así el panel y el informe dicen
+  lo mismo. El test usa las 143 atenciones de ETMP176 ya evaluadas, con
+  seudónimos (`tests/fixtures/informe_etmp176.json.gz`), y comprueba las
+  cifras del PDF del 27-11.
+- **Una sola cifra por concepto.** `paraMirar` compara contra la media de
+  las atenciones (52 %), no la de los alumnos (53 %). El enmascaramiento
+  por estudiante es la parte de los umbrales que lo necesitaban y lo
+  tuvieron (logro), la misma medida de la cifra del curso; el PDF viejo
+  usaba "cumplió del todo" y daba otras cifras por estudiante. La duración
+  del tono por paciente es la mediana de las medianas de cada atención
+  (lo que guarda la caché), no de todos los tonos juntos: 0,38 s en vez de
+  0,34 s en Samuel Arias.
+- **Los textos dependen de las cifras.** El resumen y los hallazgos de
+  ETMP176 estaban escritos para ese curso; `InformeCierreTexto` los arma
+  con condiciones (si el curso confirma el umbral, el primer hallazgo
+  cambia) y las fechas "desde cuándo se midió" salen de los datos.
+- **La IA solo redacta** (`InformeRedactor`): recibe hechos del curso sin
+  nombres, códigos ni cifras de estudiantes, y cada número del texto
+  devuelto tiene que estar en los hechos o se descarta. Sin api_key, sin
+  red o con una cifra ajena queda el texto fijo. Se guarda en
+  `informe_cierre` con el hash de los hechos; lo editado por el docente se
+  respeta (con aviso si cambiaron los datos). Gasto: tarea
+  `informe_cierre` en llm_usage.
+- **Fuera:** tiempo docente, percepción de los estudiantes y huecos "por
+  completar"; nada de eso está en los registros.
+
+`indicadores_etmp176/` queda como referencia histórica del primer cierre.
+
 ## La evolución se mide frente al curso, en el mismo paciente (2026-11-27)
 
 **Pedido.** "El informe no indica los tipos de exámenes, cómo evolucionó la
