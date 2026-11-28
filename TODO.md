@@ -196,6 +196,9 @@ gap significativo. § Parámetros de audiometría configurables por curso
       los indicadores y, cuando corresponde, activa la simulación, como hoy
       "duérmase". Hoy solo cuenta la explicación de la otoscopía, los
       diapasones y la Z (EquiposTecnica::EXPLICA_CHAT).
+- [ ] 89. Informe de cierre del curso desde el panel (versión interna y para
+      presentar), con la IA redactando el resumen desde cifras ya
+      calculadas. Plan en docs/plan_informe_cierre.md (F1-F4).
 
 ### Audiometría: leer el examen desde el registro
 § Audiometría: leer el examen del alumno desde el registro
