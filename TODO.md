@@ -216,13 +216,6 @@ gap significativo. § Parámetros de audiometría configurables por curso
       (hoy solo queda el informe final) y, con eso, sus indicadores. § Técnica de otoscopía, diapasones
       e impedanciometría en la atención · § Panel reordenado: una sola
       técnica por atención
-- [ ] 80. Indicador del deterioro tonal: con `audio_deterioro_tonal` (qué
-      prueba dedujo el motor, oído, frecuencia, `inicio_sl`) decir "hizo
-      Carhart en OD 1000 Hz partiendo en el umbral" y revisar el cronómetro
-      según la prueba elegida: Carhart reinicia en cada subida y termina con
-      un minuto entero en un nivel; Rosemberg no reinicia y corta a los 60 s
-      totales. Hoy los dos cuentan juntos como "supraliminar".
-      § Carhart y Rosemberg: un solo botón, la prueba sale del nivel de partida
 - [ ] 81. Indicador del Reger: con `audio_reger_respuesta` (las dos
       presentaciones comparadas y la respuesta) revisar los requisitos
       (mismo oído; una frecuencia conservada como referencia y otra

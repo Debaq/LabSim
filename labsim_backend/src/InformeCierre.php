@@ -49,6 +49,7 @@ final class InformeCierre
         'orden' => 'Audiometría · orden', 'pertinencia' => 'Audiometría · pruebas indicadas',
         'aereos' => 'Audiometría · vía aérea', 'oseos' => 'Audiometría · vía ósea',
         'enmascaramiento' => 'Audiometría · enmascaramiento', 'tinnitus' => 'Tinnitumetría',
+        'deterioro' => 'Audiometría · deterioro tonal',
     ];
 
     /** Lo que la audiometría de un caso puede exigir, con su nombre en el informe. */

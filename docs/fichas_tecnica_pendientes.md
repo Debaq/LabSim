@@ -19,7 +19,7 @@ Ya evaluadas hoy (no van aquí): T00 orden de las pruebas, T01 umbrales aéreos,
 |---|---|---|
 | Atención y anamnesis | Procedimiento general, anamnesis | La anamnesis y la presentación se leen en el chat con LLM (ya existe `OirsEvaluator` sobre el mismo chat). Consentimiento firmado, entrega al docente y salida: falta registro. |
 | Oído | Otoscopía, acumetría, timpanometría y reflejos, decay del reflejo, ETF | Acumetría e impedanciometría: casi todo registrado. Otoscopía: falta inspección externa, palpación y recorrido de la membrana. |
-| Audiometría | SDT, SRT, concordancia SRT-PTA, discriminación (UMD), LDL, Fowler, IWA, SISI, Carhart, Rosenberg, STAT, Stenger | Todo en `action_logs`; falta que el lector interprete logo, alternado, cronómetro e incrementos del SISI. Es lo más rápido de convertir en reglas. |
+| Audiometría | SDT, SRT, concordancia SRT-PTA, discriminación (UMD), LDL, Fowler, IWA, SISI, Carhart, Rosenberg, STAT, Stenger | Todo en `action_logs`. Carhart, Rosemberg y STAT ya se puntúan paso a paso (T10, `AudiometriaDeterioro`). Falta que el lector interprete logo, alternado e incrementos del SISI. |
 | Electrofisiología | EOA, tamizaje con OEA, ABR, AABR, ECochG, VEMP, ASSR, MLR, CAEP, MMN/P300 | ABR y los que comparten su informe: se evalúan **desde el informe** (impedancias, montaje, FSP, réplica). EOA, VEMP y ASSR: solo resultados, falta registro de la técnica. |
 | Rinología y sueño | Rinoscopía, rinomanometría, rinometría acústica, olfatometría, prick, espirometría, PSG/poligrafía, CPAP | La mayoría registrado (`ra_`, `rm_`, `olf_`, `prick_`, `esp_`, `psg_`, `cpap_`). Rinoscopía casi sin registro (solo `rs_mirada`). Faltan instrucciones al paciente, fármacos y contraindicaciones. |
 
@@ -282,7 +282,8 @@ Nota de registro: la app ya emite audio_logo_response, audio_logo_reset, audio_c
 - Lo que debería anotar: % por oído y frecuencia (>=70 % coclear; 25-65 dudoso; <=20 sin reclutamiento).
 - Dudas: (1) SISI manual: la app sube con la perilla a mano; ¿el alumno cuenta incrementos o se cuentan automáticos? (2) intervalo de 5 s: ¿tolerancia? (3) cortes "verificar" del libro.
 
-### Deterioro tonal: Carhart (fuente: H06 §Carhart)
+### Deterioro tonal: Carhart (fuente: H06 §Carhart) — evaluado (T10)
+Las dudas de Carhart, Rosenberg y STAT las resolvió el docente el 2026-11-27 (docs/decisiones.md, "Deterioro tonal"): dos frecuencias contiguas, ruido solo donde cruza, el cronómetro no se exige, LDL antes del STAT con ±5 dB de tolerancia en el nivel.
 - Resumen: tono continuo en el umbral; si baja la mano antes de 60 s, +5 dB sin cortar y el minuto reinicia.
 - Pasos:
   1. Instrucción "Mano levantada" (con ruido contralateral, más el aviso "Ruido en el otro oído"). [registrado: talkback]

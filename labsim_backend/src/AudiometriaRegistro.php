@@ -42,6 +42,14 @@ final class AudiometriaRegistro
     ];
     public const PREG_TINNITUS = ['acufeno_cual', 'acufeno_como_esta'];
     /**
+     * Deterioro tonal (T10, AudiometriaDeterioro): Carhart y Rosemberg se
+     * instruyen con "Mano levantada" (el motor deduce cuál por el nivel de
+     * partida, audio_deterioro_tonal); el STAT, con "Ruido blanco
+     * contralateral". mano_levantada_en_ruido y rosemberg_bilateral salieron
+     * de la app el 2026-11-13: quedan para leer las atenciones anteriores.
+     */
+    public const INSTR_DETERIORO = ['mano_levantada', 'mano_levantada_en_ruido', 'rosemberg_bilateral', 'ruido_blanco_contralateral'];
+    /**
      * Avisos del talkback (comandos_voz.AVISOS): "Ruido en el otro oído" se
      * dice además de la instrucción de la prueba y no la cambia.
      */
@@ -81,8 +89,8 @@ final class AudiometriaRegistro
             'instruccion' => null,
             'step' => 5,
             'canales' => [
-                ['on' => false, 'invertido' => false, 'int' => 20, 'stim' => 'Tono', 'output' => 'Derecha', 'trans' => 'Aerea'],
-                ['on' => false, 'invertido' => false, 'int' => 20, 'stim' => 'Narrow Band Noise', 'output' => 'Izquierda', 'trans' => 'Aerea'],
+                ['on' => false, 'invertido' => false, 'int' => 20, 'stim' => 'Tono', 'output' => 'Derecha', 'trans' => 'Aerea', 'contin' => null],
+                ['on' => false, 'invertido' => false, 'int' => 20, 'stim' => 'Narrow Band Noise', 'output' => 'Izquierda', 'trans' => 'Aerea', 'contin' => null],
             ],
         ];
         $mano = false;
@@ -94,6 +102,13 @@ final class AudiometriaRegistro
         // instrucciones; AudiometriaTecnica::tinnitus() la evalúa.
         $tin = ['verdad' => null, 'eventos' => []];
         $instrTin = null;
+        // Deterioro tonal: una foto del equipo por evento mientras rige una
+        // de sus instrucciones, más lo que dedujo el motor; lo evalúa
+        // AudiometriaDeterioro.
+        $det = ['eventos' => []];
+        // la instrucción de la prueba sin las preguntas ni los avisos: "¿Le
+        // molesta?" en medio del STAT no corta la corrida
+        $instrPrueba = null;
 
         foreach ($logs as $l) {
             $p = $l['payload'] ?? [];
@@ -101,8 +116,19 @@ final class AudiometriaRegistro
             // la duración solo se mide con milisegundos en las dos puntas
             $ms = (bool) preg_match('/\.\d{3}$/', (string) $l['client_ts']);
             $accion = (string) $l['action'];
+            $instrAntes = $instrPrueba;
             if (isset($p['estado']) && is_array($p['estado'])) {
                 $estado = self::aplicarFoto($estado, $p['estado']);
+                $fi = $p['estado']['instruccion'] ?? null;
+                if (is_string($fi) && !in_array($fi, self::PREGUNTAS, true) && !in_array($fi, self::AVISOS, true)) {
+                    $instrPrueba = $fi;
+                }
+            }
+            if ($accion === 'audio_talkback_press') {
+                $cmd = $p['command'] ?? null;
+                if (is_string($cmd) && $cmd !== 'pa_pa_pa' && !in_array($cmd, self::PREGUNTAS, true) && !in_array($cmd, self::AVISOS, true)) {
+                    $instrPrueba = $cmd;
+                }
             }
             $ch = isset($p['ch']) ? ((int) $p['ch'] === 1 ? 1 : 0) : null;
             $cambioEncendido = false;
@@ -179,6 +205,16 @@ final class AudiometriaRegistro
                         $estado['canales'][$ch]['stim'] = (string) $p['stim'];
                     }
                     break;
+                case 'audio_pulsatil_toggle':
+                    if ($ch !== null && isset($p['state'])) {
+                        $estado['canales'][$ch]['contin'] = (string) $p['state'];
+                    }
+                    break;
+                case 'audio_alternate_toggle':
+                    foreach ([0, 1] as $c) {
+                        $estado['canales'][$c]['contin'] = !empty($p['state']) ? 'Alternado' : null;
+                    }
+                    break;
                 case 'audio_prueba_change':
                     if (isset($p['prueba'])) {
                         $estado['prueba'] = (string) $p['prueba'];
@@ -205,6 +241,20 @@ final class AudiometriaRegistro
                     'mano' => $mano,
                     'p' => $accion === 'audio_acufeno_respuesta' ? $p
                         : ($accion === 'audio_talkback_press' ? ['command' => $p['command'] ?? null] : []),
+                ];
+            }
+
+            // también el cambio a otra instrucción: cierra la corrida que estaba sonando
+            if ($accion === 'audio_deterioro_tonal' || in_array($instrPrueba, self::INSTR_DETERIORO, true)
+                || in_array($instrAntes, self::INSTR_DETERIORO, true)) {
+                $det['eventos'][] = [
+                    't' => $t,
+                    'accion' => $accion,
+                    'instruccion' => $instrPrueba,
+                    'freq' => (int) $estado['freq'],
+                    'canales' => $estado['canales'],
+                    'mano' => $mano,
+                    'p' => $accion === 'audio_deterioro_tonal' ? $p : ['ch' => $ch],
                 ];
             }
 
@@ -249,6 +299,7 @@ final class AudiometriaRegistro
             'presentaciones' => $presentaciones,
             'pruebas' => $pruebas,
             'tinnitus' => $tin,
+            'deterioro' => $det,
         ];
     }
 
@@ -380,6 +431,9 @@ final class AudiometriaRegistro
             $estado = self::aplicarCanal($estado, $c, $fc);
             $estado['canales'][$c]['on'] = (bool) ($fc['on'] ?? false);
             $estado['canales'][$c]['invertido'] = (bool) ($fc['invertido'] ?? false);
+            if (isset($fc['contin'])) {
+                $estado['canales'][$c]['contin'] = (string) $fc['contin'];
+            }
         }
         return $estado;
     }

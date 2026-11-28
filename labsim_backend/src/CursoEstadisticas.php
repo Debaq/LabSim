@@ -30,6 +30,7 @@ final class CursoEstadisticas
         'enmascaramiento' => 70,
         'orden' => 60,
         'tinnitus' => 60,
+        'deterioro' => 60,
         'duracion_s' => 1.0,
     ];
 
@@ -346,6 +347,16 @@ final class CursoEstadisticas
                 'titulo' => 'Tinnitumetría',
                 'evidencia' => sprintf('La técnica de la tinnitumetría va en %d %%.', $tin),
                 'accion' => 'Revisar los pasos que más fallan en la tabla de pasos (comparación en el oído contrario, intensidad de 1 en 1 dB, inhibición residual).',
+                'alumnos' => [],
+                'alumnos_motivo' => '',
+            ];
+        }
+        $det = $k['secciones']['deterioro'] ?? null;
+        if ($det !== null && $det < self::CORTES['deterioro']) {
+            $out[] = [
+                'titulo' => 'Deterioro tonal',
+                'evidencia' => sprintf('La técnica del deterioro tonal (Carhart, Rosemberg y STAT) va en %d %%.', $det),
+                'accion' => 'Revisar los pasos que más fallan en la tabla de pasos (partir en el umbral o a 10 dB, subir 5 dB solo cuando baja la mano, el minuto, el nivel y el ruido del STAT).',
                 'alumnos' => [],
                 'alumnos_motivo' => '',
             ];

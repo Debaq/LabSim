@@ -5,6 +5,48 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## Deterioro tonal: Carhart, Rosemberg y STAT se puntúan (2026-11-27)
+
+Hasta hoy el deterioro tonal solo entraba en "Pruebas que correspondían"
+(si se buscó adaptación en una asimetría), no cómo se hizo. Ahora es una
+sección propia de la técnica de la audiometría (T10, `AudiometriaDeterioro`),
+con cada detalle medido desde el registro del audiómetro.
+
+- **Corridas.** `AudiometriaRegistro` guarda una foto del equipo por evento
+  mientras rige "Mano levantada" o "Ruido blanco contralateral" (las
+  preguntas al paciente no la cortan). Una corrida es el tono prendido en
+  un oído y frecuencia, con cada nivel, cada vez que el paciente bajó la
+  mano y el ruido del otro oído. Qué prueba es lo dice el motor
+  (`audio_deterioro_tonal`: Rosemberg desde 10 dB sobre el umbral).
+- **Criterios del docente** (preguntados hoy): dos frecuencias contiguas
+  por oído en Carhart y Rosemberg (una sola cumple a medias); ruido en el
+  otro oído solo donde el tono cruza, entre el mínimo y el máximo como en
+  T04; el cronómetro del equipo no se exige, se miden los tiempos; el LDL
+  se mide antes del STAT en esa frecuencia y oído.
+- **Tiempos.** El minuto vale desde 55 s (la misma holgura de la
+  inhibición residual) y el Rosemberg hasta 75 s. Los arranques de menos de
+  5 s sin que el paciente baje la mano no son corridas. Prender o apagar el
+  ruido en los 3 s de cada punta no cuenta.
+- **Un error, un descuento.** Cortar el tono cuando baja la mano y volver a
+  prenderlo más arriba (hasta 45 s después) es la misma corrida con una
+  subida mal hecha, no una partida y un final mal hechos. Una mano que baja
+  y no se sube es un error de subida, no además un final corto.
+- **Pesos.** Triple lo que cambia el resultado: subir de a 5 dB solo cuando
+  baja la mano, el minuto, el nivel del STAT y enmascarar donde cruza.
+  Doble la partida, el tono continuo, el ruido blanco a 90 dB y el LDL.
+- **Lo que debería anotar.** Como en la tinnitumetría: lo que salió según
+  la mano del paciente (dB subidos, positivo o negativo) y, para el
+  docente, el deterioro del caso. Un STAT fuera de nivel, sin ruido blanco
+  desde 90 dB o con tono no continuo dice "sin resultado": el motor no lo
+  cronometra.
+- **Probado contra las 19 atenciones reales con deterioro** (13 y 19 de
+  noviembre): aparecen los errores que se ven en el registro (Rosemberg a
+  20 dB sobre el umbral, subir sin que baje la mano, cortar para subir,
+  STAT sin LDL o con ruido de banda estrecha). En las del 13-11, la foto del
+  equipo marca a veces apagado un canal recién invertido; no se pudo
+  confirmar si sonaba y se lee como dice la foto.
+- `CACHE_VERSION` 11: todas las técnicas guardadas se recalculan.
+
 ## El informe de cierre sale del panel (2026-11-27)
 
 El informe de cierre de ETMP176 se armaba fuera del sistema

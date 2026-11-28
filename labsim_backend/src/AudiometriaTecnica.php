@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/AudiometriaPaciente.php';
 require_once __DIR__ . '/AudiometriaRegistro.php';
 require_once __DIR__ . '/AudiometriaTinnitus.php';
+require_once __DIR__ . '/AudiometriaDeterioro.php';
 require_once __DIR__ . '/AudiometriaPertinencia.php';
 require_once __DIR__ . '/AppConfig.php';
 require_once __DIR__ . '/CourseParams.php';
@@ -72,7 +73,7 @@ final class AudiometriaTecnica
     private const OIDOS = ['OD', 'OI'];
 
     /** Secciones del resultado, en el orden en que se muestran y suman. */
-    public const SECCIONES = ['orden', 'pertinencia', 'aereos', 'oseos', 'enmascaramiento', 'tinnitus'];
+    public const SECCIONES = ['orden', 'pertinencia', 'aereos', 'oseos', 'enmascaramiento', 'tinnitus', 'deterioro'];
 
     /** Parámetros del curso sobre los defaults (CourseParams 'audiometria.tecnica'). */
     public static function parametros(?int $courseId): array
@@ -125,7 +126,9 @@ final class AudiometriaTecnica
     // exigida si la app de la atención no la tenía (2026-11-27).
     // 10: tinnitumetría no exigida sin oído de comparación (acúfeno
     // bilateral parejo o en la cabeza) (2026-11-27).
-    public const CACHE_VERSION = 10;
+    // 11: deterioro tonal (T10: Carhart, Rosemberg y STAT) como sección
+    // propia (2026-11-27).
+    public const CACHE_VERSION = 11;
 
     /**
      * Indicadores de la atención $appointmentId del alumno $studentId, o null
@@ -332,12 +335,15 @@ final class AudiometriaTecnica
             'oseos' => self::via('oseos', $registro, $paciente, $params['oseos']),
             // T03; null si no hubo acúfeno ni tinnitumetría
             'tinnitus' => null,
+            // T10; null si no hubo deterioro tonal
+            'deterioro' => null,
             // T04; null si ningún umbral pedía ruido ni se usó
             'enmascaramiento' => null,
             // T05; null si no hubo nada que exigir ni advertir
             'pertinencia' => null,
         ];
         $out['tinnitus'] = AudiometriaTinnitus::evaluar($registro['tinnitus'] ?? [], $caso, $out['aereos']['umbrales'] ?? []);
+        $out['deterioro'] = AudiometriaDeterioro::evaluar($registro, $caso, $out['aereos']['umbrales'] ?? []);
         $out['enmascaramiento'] = self::enmascaramiento($out['aereos']['umbrales'], $out['oseos']['umbrales'], $paciente);
         $out['pertinencia'] = AudiometriaPertinencia::evaluar($registro, $caso, (int) $params['aereos']['oido_sano'],
             $out['aereos']['hecha']);
@@ -1149,6 +1155,18 @@ final class AudiometriaTecnica
         'El Stenger se hace en una frecuencia' => 2,
         'Con acúfeno el día del examen' => 2,
         'Un acúfeno pulsátil' => 2,
+        // deterioro tonal (T10); su enmascaramiento usa los textos de T04
+        'se sube de a 5 dB, sin cortar el tono' => 3,
+        'El Carhart termina cuando' => 3,
+        'El Rosemberg dura un minuto' => 3,
+        'El STAT va a 100 dB HL' => 3,
+        'El STAT dura un minuto' => 3,
+        'El Carhart parte en el umbral' => 2,
+        'El Rosemberg parte 10 dB' => 2,
+        'Deterioro tonal: el tono va continuo' => 2,
+        'ruido blanco a 90 dB' => 2,
+        'se mide el LDL en esa frecuencia' => 2,
+        'El STAT no se hace donde el LDL' => 2,
     ];
 
     /** Peso de una regla por su texto (PESOS), 1 si no figura. */

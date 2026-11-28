@@ -677,6 +677,24 @@ final class Bibliografia
             'fuentes' => [],
             'nota' => 'Se reconoce por palabras en el chat, probadas contra 2.312 mensajes reales de ETMP176 y ETMP196; no cuenta la instrucción de un examen.',
         ],
+        'T10' => [
+            'titulo' => 'Deterioro tonal: Carhart, Rosemberg y STAT',
+            'resumen' => 'Pruebas de adaptación: si el oído sostiene un tono continuo un minuto. Se lee del registro del audiómetro, corrida por corrida (oído y frecuencia).',
+            'pasos' => [
+                'Tono continuo por vía aérea, un oído a la vez.',
+                'Carhart: instrucción "Mano levantada"; parte en el umbral del oído (hasta 5 dB sobre él). Si el paciente baja la mano antes del minuto, se sube 5 dB sin cortar el tono y el minuto empieza de nuevo. Termina cuando oye un minuto entero en un nivel, o en el techo (salida máxima o LDL).',
+                'Rosemberg: la misma instrucción, desde 10 dB sobre el umbral. Cada vez que baja la mano se suben 5 dB sin cortar, pero el minuto es uno solo desde que se prende el tono.',
+                'Carhart y Rosemberg: en dos frecuencias contiguas de cada oído, de 500 Hz a 4 kHz. Ruido en el otro oído donde el tono cruza (el nivel menos la atenuación interaural alcanza su vía ósea), entre el mínimo y el máximo, como en los umbrales (T04).',
+                'STAT: antes, el LDL en esa frecuencia y oído; si llega al nivel de la prueba, el STAT no se hace ahí. Instrucción "Ruido blanco contralateral", ruido blanco a 90 dB en el otro oído y tono a 100 dB HL (105 en 1 kHz) en 500 Hz, 1 kHz y 2 kHz, sin subir ni bajar. Dura un minuto o hasta que el paciente baja la mano.',
+                'Lo que se anota: en Carhart y Rosemberg, los dB que se subieron (0 a 5 normal, 10 a 25 coclear, 30 o más retrococlear); en el STAT, positivo si no sostuvo el minuto.',
+            ],
+            'usa' => [
+                'Sección "Deterioro tonal" de la técnica de la audiometría (AudiometriaDeterioro), que ven el docente y el alumno.',
+                'Qué prueba hizo el alumno lo deduce el motor del audiómetro por el nivel de partida (audio_deterioro_tonal).',
+            ],
+            'fuentes' => [],
+            'nota' => 'Criterios del docente (2026-11-27): dos frecuencias contiguas, ruido solo donde el tono cruza, el cronómetro del equipo no se exige (se miden los tiempos) y el LDL antes del STAT. El minuto se acepta desde 55 s; el Rosemberg, hasta 75 s. Ver docs/decisiones.md, "Deterioro tonal".',
+        ],
         'T05' => [
             'titulo' => 'Pruebas que corresponden según el audiograma',
             'resumen' => 'Cada prueba se elige por lo que muestran los umbrales: algunas siempre, otras solo con un requisito.',

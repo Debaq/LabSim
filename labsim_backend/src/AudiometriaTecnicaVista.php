@@ -36,6 +36,7 @@ final class AudiometriaTecnicaVista
         'oseos' => 'Umbrales óseos',
         'enmascaramiento' => 'Enmascaramiento',
         'tinnitus' => 'Tinnitumetría',
+        'deterioro' => 'Deterioro tonal',
     ];
 
     /** Solo la audiometría: el puntaje grande y sus secciones. */
