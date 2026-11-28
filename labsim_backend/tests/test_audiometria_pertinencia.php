@@ -92,9 +92,12 @@ $rr = ap_reglas($r['pertinencia']);
 t_eq(ap_busca($rr, 'El Fowler'), false, 'Pertinencia: Fowler en una simétrica no tiene oído de referencia');
 t_eq(ap_busca($rr, 'logoaudiometría'), false, 'Pertinencia: toda audiometría lleva logo');
 t_eq(ap_busca($rr, 'asimétrica'), 'no está', 'Pertinencia: simétrica no exige adaptación');
-t_eq($r['pertinencia']['observaciones'], [], 'Pertinencia: SISI en una sensorioneural no es advertencia');
-t_true(strpos($r['pertinencia']['reglas'][1]['detalle_docente'], 'OD 40, OI 40') !== false, 'Pertinencia: los números solo en el detalle docente');
-t_true(strpos($r['pertinencia']['reglas'][1]['detalle'], '40') === false, 'Pertinencia: el detalle del alumno no lleva umbrales');
+t_eq($r['pertinencia']['observaciones'], ['Se hizo SISI y Fowler: no se hacen todas, basta una prueba de reclutamiento que cumpla sus requisitos.'],
+    'Pertinencia: SISI en una sensorioneural no es advertencia; dos de reclutamiento, sí');
+$fow = array_values(array_filter($r['pertinencia']['reglas'], static function ($x) { return strpos($x['texto'], 'El Fowler') === 0; }))[0];
+t_true(strpos($fow['detalle_docente'], 'OD 40, OI 40') !== false, 'Pertinencia: los números solo en el detalle docente');
+t_true(strpos($fow['detalle'], '40') === false, 'Pertinencia: el detalle del alumno no lleva umbrales');
+t_eq(ap_busca($rr, 'Toda audiometría lleva LDL'), false, 'Pertinencia: toda audiometría lleva LDL');
 
 // --- Asimétrica sensorioneural: adaptación exigida, Fowler y Stenger válidos ------
 $asim = ap_caso([10, 40], [10, 40]);

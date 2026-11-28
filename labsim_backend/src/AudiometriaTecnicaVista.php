@@ -36,6 +36,8 @@ final class AudiometriaTecnicaVista
         'oseos' => 'Umbrales óseos',
         'enmascaramiento' => 'Enmascaramiento',
         'tinnitus' => 'Tinnitumetría',
+        'ldl' => 'LDL (umbral de molestia)',
+        'reclutamiento' => 'Reclutamiento (SISI, Fowler, Reger, IWA)',
         'deterioro' => 'Deterioro tonal',
     ];
 

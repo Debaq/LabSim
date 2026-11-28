@@ -216,14 +216,6 @@ gap significativo. § Parámetros de audiometría configurables por curso
       (hoy solo queda el informe final) y, con eso, sus indicadores. § Técnica de otoscopía, diapasones
       e impedanciometría en la atención · § Panel reordenado: una sola
       técnica por atención
-- [ ] 81. Indicador del Reger: con `audio_reger_respuesta` (las dos
-      presentaciones comparadas y la respuesta) revisar los requisitos
-      (mismo oído; una frecuencia conservada como referencia y otra
-      patológica sobre 20 dB HL; diferencia entre 20 y 40 dB), que la
-      referencia suba de 20 en 20 y la patológica se iguale de 5 en 5, y
-      deducir lo que debió anotar (reclutamiento sí/no) contra el patrón del
-      caso. Hoy cuenta solo como "supraliminar".
-      § Reger: balance monoaural bifrecuencial
 
 ### Montaje de electrodos
 § Electrodos sobre una cabeza giratoria, sin 3D en vivo

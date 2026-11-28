@@ -6,6 +6,7 @@ require_once __DIR__ . '/AudiometriaPaciente.php';
 require_once __DIR__ . '/AudiometriaRegistro.php';
 require_once __DIR__ . '/AudiometriaTinnitus.php';
 require_once __DIR__ . '/AudiometriaDeterioro.php';
+require_once __DIR__ . '/AudiometriaSupraliminar.php';
 require_once __DIR__ . '/AudiometriaPertinencia.php';
 require_once __DIR__ . '/AppConfig.php';
 require_once __DIR__ . '/CourseParams.php';
@@ -73,7 +74,7 @@ final class AudiometriaTecnica
     private const OIDOS = ['OD', 'OI'];
 
     /** Secciones del resultado, en el orden en que se muestran y suman. */
-    public const SECCIONES = ['orden', 'pertinencia', 'aereos', 'oseos', 'enmascaramiento', 'tinnitus', 'deterioro'];
+    public const SECCIONES = ['orden', 'pertinencia', 'aereos', 'oseos', 'enmascaramiento', 'tinnitus', 'ldl', 'reclutamiento', 'deterioro'];
 
     /** Parámetros del curso sobre los defaults (CourseParams 'audiometria.tecnica'). */
     public static function parametros(?int $courseId): array
@@ -128,7 +129,10 @@ final class AudiometriaTecnica
     // bilateral parejo o en la cabeza) (2026-11-27).
     // 11: deterioro tonal (T10: Carhart, Rosemberg y STAT) como sección
     // propia (2026-11-27).
-    public const CACHE_VERSION = 11;
+    // 12: LDL (T11) y reclutamiento (T12: SISI, Fowler, Reger, IWA) como
+    // secciones propias; T05 exige el LDL y avisa si hay más de una prueba
+    // de reclutamiento (2026-11-28).
+    public const CACHE_VERSION = 12;
 
     /**
      * Indicadores de la atención $appointmentId del alumno $studentId, o null
@@ -337,6 +341,9 @@ final class AudiometriaTecnica
             'tinnitus' => null,
             // T10; null si no hubo deterioro tonal
             'deterioro' => null,
+            // T11 y T12; null si no se hicieron
+            'ldl' => null,
+            'reclutamiento' => null,
             // T04; null si ningún umbral pedía ruido ni se usó
             'enmascaramiento' => null,
             // T05; null si no hubo nada que exigir ni advertir
@@ -344,6 +351,9 @@ final class AudiometriaTecnica
         ];
         $out['tinnitus'] = AudiometriaTinnitus::evaluar($registro['tinnitus'] ?? [], $caso, $out['aereos']['umbrales'] ?? []);
         $out['deterioro'] = AudiometriaDeterioro::evaluar($registro, $caso, $out['aereos']['umbrales'] ?? []);
+        $sup = AudiometriaSupraliminar::evaluar($registro, $caso, $out['aereos']['umbrales'] ?? [], (int) $params['aereos']['oido_sano']);
+        $out['ldl'] = $sup['ldl'];
+        $out['reclutamiento'] = $sup['reclutamiento'];
         $out['enmascaramiento'] = self::enmascaramiento($out['aereos']['umbrales'], $out['oseos']['umbrales'], $paciente);
         $out['pertinencia'] = AudiometriaPertinencia::evaluar($registro, $caso, (int) $params['aereos']['oido_sano'],
             $out['aereos']['hecha']);
@@ -1167,6 +1177,17 @@ final class AudiometriaTecnica
         'ruido blanco a 90 dB' => 2,
         'se mide el LDL en esa frecuencia' => 2,
         'El STAT no se hace donde el LDL' => 2,
+        // LDL (T11) y reclutamiento (T12)
+        'Toda audiometría lleva LDL' => 2,
+        'Antes de anotar el LDL se confirma' => 2,
+        'SISI: 20 incrementos de 1 dB' => 3,
+        'SISI: el portador va 20 dB' => 2,
+        'SISI: el portador va continuo' => 2,
+        'la referencia queda fija hasta que suenan iguales' => 3,
+        'la referencia va 20, 40, 60' => 2,
+        'se mueve de 5 en 5 hasta igualar' => 2,
+        'se iguala nivel por nivel hasta cerca del LDL' => 2,
+        'IWA: se sube de 5 en 5' => 2,
     ];
 
     /** Peso de una regla por su texto (PESOS), 1 si no figura. */

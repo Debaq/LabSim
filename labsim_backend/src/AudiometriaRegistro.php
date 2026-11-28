@@ -48,6 +48,15 @@ final class AudiometriaRegistro
      * contralateral". mano_levantada_en_ruido y rosemberg_bilateral salieron
      * de la app el 2026-11-13: quedan para leer las atenciones anteriores.
      */
+    /**
+     * LDL y reclutamiento (T11 y T12, AudiometriaSupraliminar): "Pitos
+     * fuertes", "Dos pitos" (Fowler; "sonidos_iguales" hasta el 2026-11-13),
+     * "Cambie de volumen" (SISI), Weber audiométrico (IWA) y Reger.
+     */
+    public const INSTR_SUPRA_EVAL = ['pitos_fuertes', 'dos_pitos', 'sonidos_iguales', 'cambie_de_volumen', 'weber_audiometrico', 'reger'];
+    /** Lo que dice o hace el paciente y el motor en esas pruebas: va siempre a la línea de tiempo. */
+    private const EVENTOS_SUPRA = ['audio_paciente_dice', 'audio_reger_respuesta', 'audio_ldl_falso', 'audio_ldl_aclarado', 'audio_sisi_sorteo'];
+
     public const INSTR_DETERIORO = ['mano_levantada', 'mano_levantada_en_ruido', 'rosemberg_bilateral', 'ruido_blanco_contralateral'];
     /**
      * Avisos del talkback (comandos_voz.AVISOS): "Ruido en el otro oído" se
@@ -88,6 +97,7 @@ final class AudiometriaRegistro
             'freq_idx' => 3,
             'instruccion' => null,
             'step' => 5,
+            'instr_prueba' => null,
             'canales' => [
                 ['on' => false, 'invertido' => false, 'int' => 20, 'stim' => 'Tono', 'output' => 'Derecha', 'trans' => 'Aerea', 'contin' => null],
                 ['on' => false, 'invertido' => false, 'int' => 20, 'stim' => 'Narrow Band Noise', 'output' => 'Izquierda', 'trans' => 'Aerea', 'contin' => null],
@@ -106,6 +116,8 @@ final class AudiometriaRegistro
         // de sus instrucciones, más lo que dedujo el motor; lo evalúa
         // AudiometriaDeterioro.
         $det = ['eventos' => []];
+        // LDL y reclutamiento: lo mismo, con lo que dice el paciente
+        $sup = ['eventos' => []];
         // la instrucción de la prueba sin las preguntas ni los avisos: "¿Le
         // molesta?" en medio del STAT no corta la corrida
         $instrPrueba = null;
@@ -130,6 +142,7 @@ final class AudiometriaRegistro
                     $instrPrueba = $cmd;
                 }
             }
+            $estado['instr_prueba'] = $instrPrueba;
             $ch = isset($p['ch']) ? ((int) $p['ch'] === 1 ? 1 : 0) : null;
             $cambioEncendido = false;
 
@@ -258,6 +271,21 @@ final class AudiometriaRegistro
                 ];
             }
 
+            if (in_array($accion, self::EVENTOS_SUPRA, true) || in_array($instrPrueba, self::INSTR_SUPRA_EVAL, true)
+                || in_array($instrAntes, self::INSTR_SUPRA_EVAL, true)) {
+                $sup['eventos'][] = [
+                    't' => $t,
+                    'accion' => $accion,
+                    'instruccion' => $instrPrueba,
+                    'freq' => (int) $estado['freq'],
+                    'step' => $estado['step'],
+                    'canales' => $estado['canales'],
+                    'mano' => $mano,
+                    'p' => in_array($accion, self::EVENTOS_SUPRA, true) ? $p
+                        : ($accion === 'audio_talkback_press' ? ['command' => $p['command'] ?? null] : ['ch' => $ch]),
+                ];
+            }
+
             if (!$cambioEncendido) {
                 continue;
             }
@@ -300,6 +328,7 @@ final class AudiometriaRegistro
             'pruebas' => $pruebas,
             'tinnitus' => $tin,
             'deterioro' => $det,
+            'supra' => $sup,
         ];
     }
 
@@ -314,6 +343,12 @@ final class AudiometriaRegistro
             $ruido = ['int' => (int) $otro['int'], 'stim' => $stimOtro, 'oido' => self::oido($otro['output'])];
         }
         $via = $canal['trans'] === 'Aerea' ? 'aerea' : ($canal['trans'] === 'Oséa' ? 'osea' : 'campo');
+        // una pregunta ("¿Molesto o fuerte?", "¿En qué oído?") no cambia la
+        // prueba: el tono que sigue es de la misma (2026-11-28; antes, los
+        // tonos del LDL después de preguntar contaban como umbrales aéreos)
+        if (in_array($estado['instruccion'], self::PREGUNTAS, true) && ($estado['instr_prueba'] ?? null) !== null) {
+            $estado['instruccion'] = $estado['instr_prueba'];
+        }
         return [
             't_on' => $t,
             't_off' => null,

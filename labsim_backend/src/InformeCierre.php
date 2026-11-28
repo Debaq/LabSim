@@ -49,6 +49,7 @@ final class InformeCierre
         'orden' => 'Audiometría · orden', 'pertinencia' => 'Audiometría · pruebas indicadas',
         'aereos' => 'Audiometría · vía aérea', 'oseos' => 'Audiometría · vía ósea',
         'enmascaramiento' => 'Audiometría · enmascaramiento', 'tinnitus' => 'Tinnitumetría',
+        'ldl' => 'Audiometría · LDL', 'reclutamiento' => 'Audiometría · reclutamiento',
         'deterioro' => 'Audiometría · deterioro tonal',
     ];
 

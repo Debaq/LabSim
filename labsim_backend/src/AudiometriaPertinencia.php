@@ -46,6 +46,8 @@ final class AudiometriaPertinencia
     ];
     /** Las que buscan reclutamiento o adaptación: solo dicen algo con pérdida sensorioneural. */
     private const DE_COCLEA_O_NERVIO = ['SISI', 'Deterioro tonal', 'Rosemberg bilateral', 'STAT'];
+    /** Las que buscan reclutamiento: se elige una. */
+    private const DE_RECLUTAMIENTO = ['SISI', 'Fowler', 'Reger', 'Weber audiométrico'];
     /** Las que buscan adaptación (sospecha retrococlear). */
     private const DE_ADAPTACION = ['Deterioro tonal', 'Rosemberg bilateral', 'STAT'];
 
@@ -98,6 +100,13 @@ final class AudiometriaPertinencia
                     'texto' => 'Toda audiometría lleva logoaudiometría.',
                     'cumple' => $logo,
                     'detalle' => $logo ? 'Se hizo.' : 'No se hizo.',
+                ];
+                // el LDL va en la batería (H05 §6) y antes de las supraliminares (H06)
+                $ldl = isset($hechas['LDL']);
+                $reglas[] = [
+                    'texto' => 'Toda audiometría lleva LDL.',
+                    'cumple' => $ldl,
+                    'detalle' => $ldl ? 'Se hizo.' : 'No se hizo: sin el LDL no se sabe hasta dónde subir ni si el campo dinámico se estrecha.',
                 ];
             }
 
@@ -210,6 +219,12 @@ final class AudiometriaPertinencia
                     : 'No lo cumple en ' . self::lista($malas) . ': con oídos parejos el Stenger no dice nada.',
                 'detalle_docente' => implode('; ', $numeros),
             ];
+        }
+
+        // ---- más de una de reclutamiento: basta una (H06, Elegir las pruebas) --
+        $rec = array_values(array_intersect(self::DE_RECLUTAMIENTO, array_keys($hechas)));
+        if (count($rec) > 1) {
+            $obs[] = sprintf('Se hizo %s: no se hacen todas, basta una prueba de reclutamiento que cumpla sus requisitos.', self::lista($rec));
         }
 
         // ---- hechas sin necesidad ---------------------------------------------

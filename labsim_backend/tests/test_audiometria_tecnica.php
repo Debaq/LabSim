@@ -226,9 +226,9 @@ $tecnica = AudiometriaTecnica::sumar([$res['orden'], $res['aereos'], $res['oseos
 t_true($tecnica['total'] > 15 && $tecnica['cumple'] === $tecnica['total'], 'Técnica: puntaje (la sombra ósea no descuenta en T02)');
 // El examen de prueba no hace logo ni adaptación (OI 20 dB peor, sensorioneural)
 // y deja la ósea de OI sin enmascarar: lo dicen las secciones T04 y T05.
-t_eq(array_column($res['pertinencia']['reglas'], 'cumple'), [false, false], 'Técnica: sin logo ni adaptación en una asimétrica');
+t_eq(array_column($res['pertinencia']['reglas'], 'cumple'), [false, false, false], 'Técnica: sin logo, LDL ni adaptación en una asimétrica');
 t_eq(array_column($res['enmascaramiento']['reglas'], 'cumple'), [false], 'Técnica: la sombra ósea es enmascaramiento que faltó');
-t_eq($res['puntaje']['cumple'], $res['puntaje']['total'] - 3, 'Técnica: puntaje total con las secciones nuevas');
+t_eq($res['puntaje']['cumple'], $res['puntaje']['total'] - 4, 'Técnica: puntaje total con las secciones nuevas (más el LDL)');
 
 // --- El mismo examen en registro viejo: se reconstruye ---------------------
 $viejo = new AtExaminador(false);

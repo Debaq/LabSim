@@ -137,7 +137,7 @@ final class AudiometriaDeterioro
      * 'niveles' => [[t, dB]], 'manos' => [[t, bool]], 'ruidos' => [[t,
      * ?['stim', 'int', 'oido']]], 'contin' => [lo que se vio], 'inicio_sl'].
      */
-    public static function corridas(array $eventos): array
+    public static function corridas(array $eventos, array $instrucciones = AudiometriaRegistro::INSTR_DETERIORO): array
     {
         $out = [];
         $abierta = null;
@@ -152,7 +152,7 @@ final class AudiometriaDeterioro
         foreach ($eventos as $e) {
             $t = (float) $e['t'];
             $ultimoT = $t;
-            if (!in_array($e['instruccion'], AudiometriaRegistro::INSTR_DETERIORO, true) && $e['accion'] !== 'audio_deterioro_tonal') {
+            if (!in_array($e['instruccion'], $instrucciones, true) && $e['accion'] !== 'audio_deterioro_tonal') {
                 $cerrar($t);
                 continue;
             }
@@ -315,6 +315,9 @@ final class AudiometriaDeterioro
     {
         if ($instr === 'ruido_blanco_contralateral') {
             return 'STAT';
+        }
+        if ($instr === 'cambie_de_volumen') {
+            return 'SISI';
         }
         return $instr === 'rosemberg_bilateral' ? 'Rosemberg' : 'Carhart';
     }

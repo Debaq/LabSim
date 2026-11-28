@@ -695,6 +695,33 @@ final class Bibliografia
             'fuentes' => [],
             'nota' => 'Criterios del docente (2026-11-27): dos frecuencias contiguas, ruido solo donde el tono cruza, el cronómetro del equipo no se exige (se miden los tiempos) y el LDL antes del STAT. El minuto se acepta desde 55 s; el Rosemberg, hasta 75 s. Ver docs/decisiones.md, "Deterioro tonal".',
         ],
+        'T11' => [
+            'titulo' => 'LDL (umbral de molestia)',
+            'resumen' => 'Libro, H05 §6. Hasta dónde se puede subir sin molestar y si el campo dinámico se estrecha. Va en toda audiometría y antes de las supraliminares.',
+            'pasos' => [
+                'Instrucción "Pitos fuertes": avisar apenas un tono moleste, sin esperar a no aguantarlo.',
+                'Tonos cortos, de menos de 1 s, de 250 Hz a 4 kHz en los dos oídos.',
+                'Partir en 80 dB HL y subir de 5 en 5 hasta que avise o hasta la salida máxima.',
+                'Antes de anotar, confirmar que molesta ("¿Molesto o fuerte?"): a veces solo sonó fuerte.',
+                'Campo dinámico = LDL − umbral.',
+            ],
+            'usa' => ['Sección "LDL" de la técnica de la audiometría (AudiometriaSupraliminar), que ven el docente y el alumno. Que se haga lo exige "Pruebas que correspondían" (T05).'],
+            'fuentes' => [],
+            'nota' => 'El paciente avisa con la mano; hasta el 2026-11-13, de palabra. El falso aviso (fuerte por molesto, 30 % de las veces) lo sortea la app y queda en el registro.',
+        ],
+        'T12' => [
+            'titulo' => 'Reclutamiento: SISI, Fowler, Reger e IWA',
+            'resumen' => 'Libro, H06. No se hacen todas: la que contesta la pregunta del caso y cumple sus requisitos (T05). Se evalúa cómo se hizo la que se hizo.',
+            'pasos' => [
+                'SISI: portador continuo 20 dB sobre el umbral; 8 a 10 incrementos de 5 dB de familiarización; 20 de 1 dB, volviendo al portador, uno cada 5 s más o menos; en cada oído con pérdida sensorioneural; ruido en el otro oído si el tono cruza.',
+                'Fowler: instrucción "Dos pitos", un canal en cada oído en Alternado, desde los umbrales. La referencia sube 20 dB y queda fija; el oído en estudio sube de 5 en 5 hasta que suenan iguales. Se repite de 20 en 20 hasta cerca del LDL o del máximo. Se pregunta por diploacusia.',
+                'Reger: lo mismo en un oído, entre una frecuencia conservada (referencia) y otra 20 a 40 dB peor; "¿El primero o el segundo?".',
+                'IWA: vibrador en la frente, desde el umbral óseo, de 5 en 5 preguntando dónde lo oye, hasta que el Weber cambie de lado o el máximo de la vía ósea.',
+            ],
+            'usa' => ['Sección "Reclutamiento" de la técnica de la audiometría (AudiometriaSupraliminar), que ven el docente y el alumno.'],
+            'fuentes' => [],
+            'nota' => 'Lo que debería anotar sale de lo que contestó el paciente (el % del SISI, los pares igualados del Fowler y su lectura), con el caso al lado para el docente. Hacer más de una prueba de reclutamiento es un aviso, no descuenta.',
+        ],
         'T05' => [
             'titulo' => 'Pruebas que corresponden según el audiograma',
             'resumen' => 'Cada prueba se elige por lo que muestran los umbrales: algunas siempre, otras solo con un requisito.',

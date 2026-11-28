@@ -243,6 +243,12 @@ foreach ([40, 45, 50] as $db) {
 t_eq(det_regla($e->evaluar($caso), 'El Rosemberg parte 10 dB')['detalle'],
     'Partió fuera de nivel en OD 500 Hz (partió en 40 dB HL, 20 dB sobre el umbral; 3 corridas así).', 'Deterioro: fallas agrupadas');
 
+// LDL a 100 dB en 2 kHz: ahí el STAT no se hace
+$casoLdl = det_caso();
+$casoLdl['LDL'][4] = [100, 115];
+$e = new DetExaminador();
+$e->instr('ruido_blanco_contralateral')->ruido('White Noise', 90, 'Izquierda')->freq(2000)->oido('Derecha')->nivel(100)->prender()->apagar(61);
+t_true(!det_regla($e->evaluar($casoLdl), 'El STAT no se hace donde el LDL')['cumple'], 'STAT: hecho donde el LDL no deja margen');
 // apagar el ruido un segundo antes que el tono no es dejar el STAT sin ruido
 $e = new DetExaminador();
 $e->ldl('Derecha', 1000, 110);
@@ -250,10 +256,6 @@ $e->instr('ruido_blanco_contralateral')->ruido('White Noise', 90, 'Izquierda')->
     ->prender()->log('audio_stim_button', ['ch' => 1, 'play' => false], 61)->apagar(1);
 t_true(det_regla($e->evaluar($caso), 'En el STAT, ruido blanco')['cumple'], 'STAT: las puntas del ruido no cuentan');
 
-// LDL a 100 dB en 2 kHz: ahí el STAT no se hace
-$casoLdl = det_caso();
-$casoLdl['LDL'][4] = [100, 115];
-t_true(!det_regla($e->evaluar($casoLdl), 'El STAT no se hace donde el LDL')['cumple'], 'STAT: hecho donde el LDL no deja margen');
 // a 90 dB HL, fuera del nivel del protocolo
 $e = new DetExaminador();
 $e->instr('ruido_blanco_contralateral')->ruido('White Noise', 90, 'Izquierda')->freq(1000)->oido('Derecha')->nivel(90)->prender()->apagar(61);

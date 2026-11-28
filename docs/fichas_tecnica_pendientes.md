@@ -19,7 +19,7 @@ Ya evaluadas hoy (no van aquí): T00 orden de las pruebas, T01 umbrales aéreos,
 |---|---|---|
 | Atención y anamnesis | Procedimiento general, anamnesis | La anamnesis y la presentación se leen en el chat con LLM (ya existe `OirsEvaluator` sobre el mismo chat). Consentimiento firmado, entrega al docente y salida: falta registro. |
 | Oído | Otoscopía, acumetría, timpanometría y reflejos, decay del reflejo, ETF | Acumetría e impedanciometría: casi todo registrado. Otoscopía: falta inspección externa, palpación y recorrido de la membrana. |
-| Audiometría | SDT, SRT, concordancia SRT-PTA, discriminación (UMD), LDL, Fowler, IWA, SISI, Carhart, Rosenberg, STAT, Stenger | Todo en `action_logs`. Carhart, Rosemberg y STAT ya se puntúan paso a paso (T10, `AudiometriaDeterioro`). Falta que el lector interprete logo, alternado e incrementos del SISI. |
+| Audiometría | SDT, SRT, concordancia SRT-PTA, discriminación (UMD), LDL, Fowler, IWA, SISI, Carhart, Rosenberg, STAT, Stenger | Todo en `action_logs`. Carhart, Rosemberg y STAT (T10), LDL (T11) y SISI, Fowler, Reger e IWA (T12) ya se puntúan paso a paso. Falta la logoaudiometría (SDT, SRT, UMD) y el Stenger. |
 | Electrofisiología | EOA, tamizaje con OEA, ABR, AABR, ECochG, VEMP, ASSR, MLR, CAEP, MMN/P300 | ABR y los que comparten su informe: se evalúan **desde el informe** (impedancias, montaje, FSP, réplica). EOA, VEMP y ASSR: solo resultados, falta registro de la técnica. |
 | Rinología y sueño | Rinoscopía, rinomanometría, rinometría acústica, olfatometría, prick, espirometría, PSG/poligrafía, CPAP | La mayoría registrado (`ra_`, `rm_`, `olf_`, `prick_`, `esp_`, `psg_`, `cpap_`). Rinoscopía casi sin registro (solo `rs_mirada`). Faltan instrucciones al paciente, fármacos y contraindicaciones. |
 

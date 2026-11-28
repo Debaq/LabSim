@@ -5,6 +5,41 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## LDL y reclutamiento se puntúan (2026-11-28)
+
+Después del deterioro tonal, el resto de las supraliminares: LDL (T11) y
+reclutamiento (T12: SISI, Fowler, Reger e IWA), en `AudiometriaSupraliminar`.
+El docente pidió seguir "lo que diga la técnica" (libro H05 §6 y H06):
+
+- **No se hacen todas.** "Se hacen las que contestan la pregunta del caso":
+  ninguna de reclutamiento es obligatoria, y hacer más de una es un aviso
+  en T05, no un descuento. El LDL sí va en toda audiometría (salvo pérdida
+  profunda bilateral, como la logo): es parte de la batería (H05) y va
+  "primero", antes de las supraliminares (H06).
+- **LDL:** partir en 80, de 5 en 5, tonos de menos de 1 s, confirmar la
+  molestia ("¿Molesto o fuerte?"), de 250 Hz a 4 kHz en los dos oídos
+  (salvo donde el umbral no deja campo) y antes de las demás supraliminares.
+- **SISI:** portador a 20 dB SL (±5, contra el umbral del alumno), 8 de
+  familiarización, 20 de 1 dB volviendo al portador, uno cada 3 a 10 s,
+  continuo, en cada oído con pérdida sensorioneural y ruido si cruza. El
+  portador es el nivel más repetido de la corrida.
+- **Fowler y Reger:** referencia en su umbral +20, +40... (±5), fija hasta
+  que el paciente dice "iguales"; el otro de 5 en 5; tantos niveles como
+  caben bajo el LDL (criterio del docente: "hasta cerca del LDL", cada nivel
+  que falta descuenta en proporción). El Fowler, en Alternado y con la
+  pregunta de diploacusia.
+- **IWA:** desde el umbral óseo, de 5 en 5 con respuesta en cada nivel,
+  hasta que el Weber cambie o el máximo óseo.
+- **Arreglo en el registro:** una pregunta del talkback ("¿Molesto o
+  fuerte?") ya no cambia la prueba de los tonos que siguen. Antes, los
+  tonos del LDL después de preguntar contaban como umbrales aéreos: en 16 de
+  40 atenciones reales el puntaje sube 1 a 7 puntos.
+- Probado contra 40 atenciones reales (13, 19 y 27 de noviembre):
+  aparecen el SISI solo con pasos de 5 dB, el portador a 80 dB sin ruido
+  donde cruza, LDL sin confirmar y partiendo en 100 dB, y el Fowler que
+  sube la referencia sin igualar. Del Reger no hay atenciones todavía.
+- `CACHE_VERSION` 12.
+
 ## Deterioro tonal: Carhart, Rosemberg y STAT se puntúan (2026-11-27)
 
 Hasta hoy el deterioro tonal solo entraba en "Pruebas que correspondían"
