@@ -227,10 +227,13 @@ final class CursoEstadisticas
             $out[$uid]['motivos'][] = $m;
         };
         // Los dos más bajos, solo si quedan 10 puntos o más bajo el promedio
-        // del curso: si todos van bien, el último no está mal por serlo.
+        // del curso: si todos van bien, el último no está mal por serlo. El
+        // promedio es el de las atenciones (kpis 'logro'), la misma cifra del
+        // resto del panel y del informe de cierre; antes era la media de los
+        // alumnos y decía 53 % donde todo lo demás decía 52 % (2026-11-27).
         $orden = $porAlumno;
         uasort($orden, static function ($a, $b) { return $a['logro'] <=> $b['logro']; });
-        $media = AlumnoIndicadores::promedio(array_column($porAlumno, 'logro'));
+        $media = AlumnoIndicadores::promedio(array_merge([], ...array_values(array_column($porAlumno, 'serie'))));
         foreach (array_slice($orden, 0, 2, true) as $uid => $al) {
             if ($media !== null && $al['logro'] <= $media - 10) {
                 $add($uid, $al, "logro bajo el del curso ({$al['logro']} % contra {$media} %)");

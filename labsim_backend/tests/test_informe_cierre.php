@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../src/InformeCierre.php';
+
+/**
+ * Las cifras del informe de cierre (InformeCierre) contra el PDF de ETMP176
+ * del 27-11-2026. El fixture son las 143 atenciones de ese curso ya
+ * evaluadas (InformeCierre::registro), con los estudiantes cambiados por
+ * seudónimos en el mismo orden alfabético; se armó desde
+ * ~/Escritorio/indicadores_etmp176/datos con las reglas de ese día, así que
+ * no cambia si cambian las reglas de evaluación.
+ */
+
+$fx = json_decode((string) gzdecode((string) file_get_contents(__DIR__ . '/fixtures/informe_etmp176.json.gz')), true);
+foreach ($fx['registros'] as &$r) {
+    $rr = [];
+    foreach ($r['reglas'] as [$i, $c, $l, $p]) {
+        $rr[$fx['textos'][$i]] = [(bool) $c, (float) $l, (int) $p];
+    }
+    $r['reglas'] = $rr;
+}
+unset($r);
+$inf = InformeCierre::calcular($fx['registros'], $fx['cuadros'], array_map('strval', $fx['nombres']));
+$k = $inf['kpis'];
+
+t_eq([$inf['n'], $inf['n_estudiantes'], $inf['n_pacientes']], [143, 14, 11], 'Informe: 143 atenciones, 14 estudiantes, 11 pacientes');
+t_eq([$inf['desde'], $inf['hasta']], ['2026-09-04', '2026-11-27'], 'Informe: del 4 sep al 27 nov');
+t_eq($inf['evolucion']['pasos'], [39, 61], 'Informe: de 39 a 61 pasos por atención');
+t_eq($inf['evolucion']['pasos_audio'], [20, 30], 'Informe: la audiometría de 20 a 30 pasos');
+t_eq([$k['logro'], $k['verificacion'], $k['a_5db']], [52, 32, 89], 'Informe: audiometría 52 %, 2 de 3 en 32 %, ±5 dB en 89 %');
+t_eq($k['oseos'], [93, 142], 'Informe: vía ósea en 93 de 142');
+t_eq($inf['evolucion']['mismos'], [67, 61], 'Informe: pasos comunes de 67 a 61 %');
+t_eq($inf['evolucion']['mov'], 'bajó', 'Informe: los pasos comunes bajaron');
+t_eq($inf['evolucion']['verif'], [37, 29], 'Informe: confirmar el umbral 37 % al inicio, 29 % al final');
+t_eq($inf['comunes'], 35, 'Informe: 35 pasos comunes a todos los pacientes');
+t_eq([$inf['estables'], $inf['con_tendencia']], [12, 14], 'Informe: 12 de 14 estables frente al curso');
+t_eq([$inf['examenes']['impedanciometria'], $inf['examenes']['otoscopia'], $inf['examenes']['acumetria'], $inf['examenes']['entrevista']],
+    [91, 90, 89, 65], 'Informe: los exámenes fuera del audiómetro');
+t_eq($inf['evolucion']['desde_otoscopia'], '2026-11-13', 'Informe: otoscopía desde el 13 nov');
+
+$p = $inf['pacientes'];
+t_eq(array_column($p, 'pac'), ['Julia Valdez', 'Rosa Moreno', 'Sara Vargas', 'Eva Gómez', 'Raquel Arias', 'Patricia Rivas',
+    'Samuel Arias', 'Víctor Cruz', 'Héctor Riquelme', 'Jorge Pizarro', 'Samuel Guzmán'], 'Informe: pacientes en el orden en que se atendieron');
+t_eq($p[8]['nuevo'], ['Otoscopía', 'Diapasones', 'tinnitumetría'], 'Informe: lo que se pidió por primera vez');
+t_eq($p[0]['nuevo'], [], 'Informe: el primer paciente no tiene "primera vez"');
+t_eq($p[8]['exige'], ['vía ósea', 'enmascarar', 'tinnitumetría'], 'Informe: lo que exigía la audiometría');
+t_eq(InformeCierre::cuadroTexto($p[10]['cuadro']), 'OD mixta 58 dB · OI mixta 75 dB', 'Informe: cuadro mixto');
+t_eq($p[10]['rasgos'], ['pérdida severa (OI 75 dB)', 'mixta'], 'Informe: rasgos del cuadro');
+t_eq($p[9]['rasgos'], ['pérdida solo en agudos'], 'Informe: pérdida solo en agudos');
+t_eq([$p[0]['n'], $p[0]['pasos'], $p[0]['pct'], $p[0]['mismos'], $p[0]['ok5'], $p[0]['verif']], [14, 41, 69, 66, 97, 37],
+    'Informe: anexo A, primer paciente');
+t_eq($p[0]['dur'], null, 'Informe: sin duración del tono antes del 9 oct');
+
+$e = $inf['estudiantes'];
+t_eq(array_column($e, 'codigo'), array_map(static function ($i) { return sprintf('E%02d', $i); }, range(1, 14)), 'Informe: códigos E01-E14');
+t_eq(array_column($e, 'nombre')[0], 'Abarca P., Estudiante', 'Informe: códigos por orden alfabético del nombre');
+t_eq([$e[0]['n'], $e[0]['tec'], $e[0]['tec_f'], $e[0]['au'], $e[0]['au_f'], $e[0]['verif'], $e[0]['oseos']],
+    [10, 74, 8, 64, 12, 70, [6, 10]], 'Informe: anexo B, E01');
+t_eq(array_sum(array_map(static function ($f) { return $f['oseos'][1]; }, $e)), 142, 'Informe: la vía ósea por estudiante suma la del curso');
+
+$pasos = $inf['pasos'];
+t_true(count($pasos) >= 16, 'Informe: anexo C con 16 pasos o más');
+$oseo = array_values(array_filter($pasos, static function ($x) { return strpos($x['texto'], 'Se toman los umbrales óseos') !== false; }));
+t_true(!$oseo || [$oseo[0]['fallas'], $oseo[0]['n']] === [49, 142], 'Informe: la vía ósea se cuenta sobre las atenciones que la pedían');
+t_eq([$pasos[8]['fallas'], $pasos[8]['n'], $pasos[8]['peso']], [142, 142, 3], 'Informe: confirmar el umbral aéreo, ×3, falló en 142 de 142');
+
+$titulos = array_column($inf['recomendaciones'], 'titulo');
+t_eq($titulos, ['Verificar el umbral con 2 de 3', 'Tomar los umbrales óseos', 'Enmascarar donde el tono cruza',
+    'Buscar adaptación en la sensorioneural asimétrica', 'Sostener el estímulo 1 a 2 segundos', 'Orden de las pruebas', 'Tinnitumetría'],
+    'Informe: las recomendaciones que piden los datos, sin "seguimiento individual"');
+t_true(strpos($inf['recomendaciones'][1]['evidencia'], '49 de las 142') !== false, 'Informe: la recomendación trae su cifra');
+
+// A quién mirar: el promedio es el de las atenciones (52 %), no el de los alumnos (53 %).
+$motivos = implode(' ', array_merge([], ...array_column($inf['mirar'], 'motivos')));
+t_true(strpos($motivos, 'contra 52 %') !== false, 'Informe: a quién mirar con la media de las atenciones');
+t_true(strpos($motivos, 'la atención completa viene bajando') !== false, 'Informe: a quién mirar suma la atención completa');
+
+// registro(): los pasos en todos los oídos y el logro medio.
+$tec = [
+    'puntaje' => ['pct' => 50, 'total' => 3],
+    'examenes' => ['entrevista' => ['pct' => 50]],
+    'entrevista' => ['reglas' => [['texto' => 'Pregunta A', 'cumple' => true, 'peso' => 1], ['texto' => 'No aplica', 'cumple' => null]],
+        'oidos' => ['OD' => [['texto' => 'Por oído', 'cumple' => true, 'logro' => 1.0, 'peso' => 2]],
+            'OI' => [['texto' => 'Por oído', 'cumple' => false, 'logro' => 0.5, 'peso' => 2]]]],
+    'audiometria' => null,
+];
+$reg = InformeCierre::registro($tec, ['appt' => 1, 'uid' => 2, 'case_id' => 'X', 'paciente' => 'Ana Pérez', 'fecha' => '2026-09-01']);
+t_eq($reg['reglas'], ['entrevista|Pregunta A' => [true, 1.0, 1], 'entrevista|Por oído' => [false, 0.75, 2]],
+    'Informe: registro junta los oídos (cumple en todos, logro medio) y omite lo que no aplica');
+t_eq([$reg['audio'], $reg['examenes']], [null, ['entrevista' => 50]], 'Informe: registro sin audiometría');
+
+t_eq(InformeCierre::nombreInterno('JUAN ANDRÉS PÉREZ SOTO'), 'Pérez S., Juan', 'Informe: nombre interno');
+t_eq(InformeCierre::pacienteCorto('Julia Rosa Valdez Reyes'), 'Julia Valdez', 'Informe: paciente corto');
+t_eq(InformeCierre::fechaTxt('2026-09-04'), '4 sep', 'Informe: fecha corta');
+t_eq(InformeCierre::calcular([], [], []), ['n' => 0], 'Informe: sin atenciones');
+
+require_once __DIR__ . '/../src/InformeCierreDatos.php';
+t_eq(InformeCierreDatos::fecha('25-09-16', '2026-09-25 12:00:00'), '2026-09-25', 'Informe: la cita con año 16 toma el año del cierre');
+t_eq(InformeCierreDatos::fecha('30-12-26', '2027-01-02 09:00:00'), '2026-12-30', 'Informe: cerrada al año siguiente conserva su fecha');
+t_eq(InformeCierreDatos::fecha('sin fecha', '2026-10-01 09:00:00'), '2026-10-01', 'Informe: sin fecha legible, el día del cierre');
