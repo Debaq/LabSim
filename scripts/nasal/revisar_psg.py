@@ -45,6 +45,10 @@ from nasal import sueno as Z  # noqa: E402
 
 CORTO = {'ao': 'AO', 'am': 'AM', 'ac': 'AC', 'h': 'H', 'rera': 'RERA'}
 FICHAS_GUIA = {'159': 'roncador', '160': 'moderado', '161': 'grave', '162': 'dudosa'}
+# Decir que NO se diagnostica no es diagnosticar ("No incluye diagnóstico ni
+# indicación terapéutica"): se saca antes de buscar (igual que PsgTecnica).
+NEGADO = (r'\b(no|sin|ni)\s+(incluye\s+|se\s+hace\s+|es\s+(un\s+)?|constituye\s+|emite\s+|entrega\s+)?'
+          r'(un\s+|el\s+|la\s+)?(diagn[oó]stic\w*|tratamiento\w*|indicaci[oó]n\w*(\s+terap[eé]utic\w*)?)')
 PROHIBIDO = (r'\bSA[HO]{1,2}S\b', r's[ií]ndrome', r'\bCPAP\b', r'roncador simple', r'no tiene nada',
              r'debe dormir', r'necesita', r'\bdiagn[oó]stic', r'tratamiento', r'cirug[ií]a')
 
@@ -94,7 +98,8 @@ def revisar(S, data, appointment_id):
     auto = Z.auto_puntuar(S, montaje, f'psg/{appointment_id}')
     r_auto = Z.indices(S, [dict(e) for e in auto], regla)
     texto = ' '.join([data.get('hallazgos') or '', data.get('conclusion') or ''])
-    prohibido = sorted({m.group(0) for p in PROHIBIDO for m in re.finditer(p, texto, re.I)})
+    sin_negados = re.sub(NEGADO, ' ', texto, flags=re.I)
+    prohibido = sorted({m.group(0) for p in PROHIBIDO for m in re.finditer(p, sin_negados, re.I)})
     dice_regla = bool(re.search(r'(3|4)\s*%|regla', texto, re.I))
     faltan = [k for k in Z.sensores_del_estudio(S['estudio']) if k not in montaje]
     return dict(

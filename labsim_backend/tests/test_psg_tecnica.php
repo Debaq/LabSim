@@ -61,6 +61,17 @@ t_eq(psg_regla($s, 'Estudio de sueño: la gravedad')['detalle'], 'Eligió grave;
 t_true(strpos(psg_regla($s, 'Estudio de sueño: el informe describe')['detalle'], '"SAHOS"') !== false, 'PSG: el informe no diagnostica');
 t_true(!psg_regla($s, 'Estudio de sueño: la noche se registra completa')['cumple'], 'PSG: cerrar con la noche corriendo');
 
+// decir que no se diagnostica no es diagnosticar
+$neg = $bien;
+$neg['conclusion'] = 'IAH 18,2 (regla del 3 %), moderado. No incluye diagnóstico ni indicación terapéutica.';
+t_true(psg_regla(PsgTecnica::evaluar($neg, $noche), 'Estudio de sueño: el informe describe')['cumple'], 'PSG: "no incluye diagnóstico" no es un diagnóstico');
+$neg['conclusion'] = 'Sin diagnóstico. Necesita CPAP.';
+t_true(!psg_regla(PsgTecnica::evaluar($neg, $noche), 'Estudio de sueño: el informe describe')['cumple'], 'PSG: la indicación de CPAP sí cuenta');
+// antes de la intercomunicación (2026-11-16) el informe no trae 'bio': no se exigen
+$viejo = $bien;
+unset($viejo['bio']);
+t_eq(psg_regla(PsgTecnica::evaluar($viejo, $noche), 'Polisomnografía: biocalibraciones'), null, 'PSG: sin biocalibraciones en la app, no se exigen');
+
 // sin la noche de verdad: todo lo demás, y el aviso
 $s = PsgTecnica::evaluar($bien, null);
 t_eq(psg_regla($s, 'Estudio de sueño: cada evento'), null, 'PSG sin verdad: los eventos no se corrigen');

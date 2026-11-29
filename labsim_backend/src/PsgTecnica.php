@@ -31,6 +31,13 @@ final class PsgTecnica
     /** Lo que el informe no escribe: diagnóstico ni tratamiento (H31, Errores frecuentes). */
     private const PROHIBIDO = ['/\bSA[HO]{1,2}S\b/u', '/s[ií]ndrome/iu', '/\bCPAP\b/u', '/roncador simple/iu', '/no tiene nada/iu',
         '/debe dormir/iu', '/necesita/iu', '/\bdiagn[oó]stic/iu', '/tratamiento/iu', '/cirug[ií]a/iu'];
+    /**
+     * Decir que NO se diagnostica no es diagnosticar: "No incluye diagnóstico
+     * ni indicación terapéutica" (9 de 16 informes de ETMP172) se saca
+     * antes de buscar lo prohibido.
+     */
+    private const NEGADO = '/\b(no|sin|ni)\s+(incluye\s+|se\s+hace\s+|es\s+(un\s+)?|constituye\s+|emite\s+|entrega\s+)?(un\s+|el\s+|la\s+)?(diagn[oó]stic\w*|tratamiento\w*|indicaci[oó]n\w*(\s+terap[eé]utic\w*)?)/iu';
+
     /** La poligrafía pide al menos 4 h de buena señal (Kapur y cols., 2017). */
     public const PG_MIN_MINUTOS = 240;
 
@@ -66,7 +73,9 @@ final class PsgTecnica
             'detalle' => $faltan === [] ? "Montaje completo de la {$nombre}."
                 : 'Faltó ' . self::lista(array_map(static function ($k) { return self::NOMBRE_SENSOR[$k] ?? $k; }, $faltan)) . '.',
         ];
-        if ($psg) {
+        // las biocalibraciones están en la app desde el 2026-11-16 (12:40):
+        // un informe sin 'bio' es de antes y no se le exigen
+        if ($psg && array_key_exists('bio', $data)) {
             $hechas = [];
             foreach ((array) ($data['bio'] ?? []) as $b) {
                 if (is_array($b) && isset($b[1])) {
@@ -81,7 +90,7 @@ final class PsgTecnica
                 'logro' => $n / max(1, count($bio)),
                 'detalle' => sprintf('Hizo %d de %d maniobras.', $n, count($bio)),
             ];
-        } else {
+        } elseif (!$psg) {
             $min = (float) ($data['indices']['min validos'] ?? 0);
             $reglas[] = [
                 'texto' => 'Poligrafía: al menos 4 h de registro con buena señal.',
@@ -148,8 +157,9 @@ final class PsgTecnica
         ];
         $texto = trim(((string) ($data['hallazgos'] ?? '')) . ' ' . ((string) ($data['conclusion'] ?? '')));
         $prohibido = [];
+        $sinNegados = (string) preg_replace(self::NEGADO, ' ', $texto);
         foreach (self::PROHIBIDO as $re) {
-            if (preg_match($re, $texto, $m)) {
+            if (preg_match($re, $sinNegados, $m)) {
                 $prohibido[] = '"' . $m[0] . '"';
             }
         }
