@@ -19,7 +19,7 @@ final class AlumnoIndicadores
         'acumetria' => 'Diapasones', 'orden' => 'Orden', 'pertinencia' => 'Pruebas que correspondían', 'aereos' => 'Aéreos',
         'oseos' => 'Óseos', 'enmascaramiento' => 'Enmascaramiento', 'tinnitus' => 'Tinnitumetría', 'ldl' => 'LDL', 'reclutamiento' => 'Reclutamiento', 'deterioro' => 'Deterioro tonal',
         'impedanciometria' => 'Impedanciometría', 'eoa' => 'EOA', 'aabr' => 'AABR', 'assr' => 'ASSR', 'peatc' => 'PEATC', 'ecochg' => 'ECochG', 'latencia_media' => 'MLR',
-        'latencia_tardia' => 'CAEP', 'p300' => 'P300', 'mmn' => 'MMN', 'cvemp' => 'cVEMP', 'ovemp' => 'oVEMP'];
+        'latencia_tardia' => 'CAEP', 'p300' => 'P300', 'mmn' => 'MMN', 'cvemp' => 'cVEMP', 'ovemp' => 'oVEMP', 'psg' => 'PSG'];
 
     /**
      * Pasos de la técnica que el alumno no cumplió, sumados entre atenciones:

@@ -1188,6 +1188,13 @@ final class AudiometriaTecnica
         'se mueve de 5 en 5 hasta igualar' => 2,
         'se iguala nivel por nivel hasta cerca del LDL' => 2,
         'IWA: se sube de 5 en 5' => 2,
+        // estudio de sueño (T16)
+        'cada evento marcado existe' => 3,
+        'no se pasa ninguna apnea' => 3,
+        'el montaje completo del estudio' => 2,
+        'la gravedad corresponde a su IAH' => 2,
+        'describe, sin diagnóstico' => 2,
+        'al menos 4 h de registro' => 2,
     ];
 
     /** Peso de una regla por su texto (PESOS), 1 si no figura. */

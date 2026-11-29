@@ -662,7 +662,7 @@ Marcas: [registrado] = la app lo deja en action_logs o en el informe; [falta reg
   2. ¿Se evalúa la verificación con jeringa cada atención o se da por hecha?
   3. ¿Se exige anotar los errores de la maniobra (esp_marca) o solo el resultado final?
 
-### Polisomnografía y poligrafía respiratoria (fuente: H31 §Antes de empezar, §Paso a paso, §Cómo se informa)
+### Polisomnografía y poligrafía respiratoria (fuente: H31 §Antes de empezar, §Paso a paso, §Cómo se informa) — evaluado (T16)
 - Resumen: se monta el estudio correcto, se registra la noche, se puntúan los eventos y se informa IAH y gravedad.
 - Pasos:
   1. Se elige el estudio (polisomnografía o poligrafía) según la sospecha. [registrado: psg_estudio]

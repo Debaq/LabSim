@@ -797,8 +797,11 @@ class PolisomnografiaWindow(QMainWindow):
             'hallazgos': self.txt_hallazgos.toPlainText(),
             'conclusion': self.txt_conclusion.toPlainText(),
         }
+        # La noche de verdad va aparte del informe (report_verdad): con ella
+        # el servidor corrige la puntuación evento por evento (PsgTecnica)
+        # y el alumno no la ve al volver a abrir el informe.
         return {'appointment_id': appointment_id, 'tipo': self.TIPO, 'data': data,
-                'images': self._exportar_imagenes}
+                'images': self._exportar_imagenes, 'verdad': {'noche': Z.verdad_informe(self.S)}}
 
     def submit_report(self):
         return sesion_nasal.subir_al_cerrar(self)

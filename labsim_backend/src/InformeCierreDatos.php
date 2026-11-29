@@ -16,7 +16,7 @@ require_once __DIR__ . '/Clock.php';
 final class InformeCierreDatos
 {
     /** Informes de equipos que LabSim todavía no puntúa, con su nombre en el informe. */
-    public const SIN_PUNTAJE = ['POLISOMNOGRAFIA' => 'polisomnografía'];
+    public const SIN_PUNTAJE = [];
 
     /**
      * Las cifras del informe del curso entre $desde y $hasta (Y-m-d, por la
@@ -78,6 +78,9 @@ final class InformeCierreDatos
     private static function sinPuntaje(array $attendanceIds): array
     {
         $n = [];
+        if (self::SIN_PUNTAJE === []) {
+            return $n;
+        }
         $tipos = "'" . implode("', '", array_keys(self::SIN_PUNTAJE)) . "'";
         foreach (array_chunk($attendanceIds, 500) as $parte) {
             $ph = implode(',', array_fill(0, count($parte), '?'));

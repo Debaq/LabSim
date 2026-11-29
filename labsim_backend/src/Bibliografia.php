@@ -763,6 +763,21 @@ final class Bibliografia
             'fuentes' => [],
             'nota' => 'La secuencia de niveles (subir de 20 en 20 sin respuesta, bajar de 10 en 10) no queda en el informe, solo el último nivel de cada portadora: falta registro (TODO 82).',
         ],
+        'T16' => [
+            'titulo' => 'Polisomnografía y poligrafía respiratoria',
+            'resumen' => 'Libro, H31. Desde el informe POLISOMNOGRAFIA y la noche de verdad que la app manda aparte (report_verdad).',
+            'pasos' => [
+                'El montaje completo del estudio elegido (la poligrafía, sin EEG, EOG ni EMG).',
+                'Polisomnografía: biocalibraciones antes de apagar las luces. Poligrafía: al menos 4 h de buena señal.',
+                'La noche registrada completa antes de cerrar.',
+                'Cada evento marcado existe y con su tipo (obstructiva, central, mixta, hipopnea), y no se pasa ninguna apnea ni hipopnea.',
+                'Hipopneas con la regla recomendada (3 % o despertar), y el informe dice cuál usó.',
+                'La gravedad por IAH (< 5, 5 a 15, 15 a 30, 30 o más); el informe describe, sin diagnóstico ni tratamiento.',
+            ],
+            'usa' => ['Examen "Polisomnografía" de la técnica de la atención (PsgTecnica); port de scripts/nasal/revisar_psg.py.'],
+            'fuentes' => [],
+            'nota' => 'La noche es la del modelo del libro (nasal/sueno.py) con los acomodos del técnico. Los informes de antes del 2026-11-29 la reciben recalculada (scripts/nasal/verdad_psg.py); sin ella se evalúa todo menos los eventos.',
+        ],
         'T05' => [
             'titulo' => 'Pruebas que corresponden según el audiograma',
             'resumen' => 'Cada prueba se elige por lo que muestran los umbrales: algunas siempre, otras solo con un requisito.',

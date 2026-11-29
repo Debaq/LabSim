@@ -29,7 +29,7 @@ final class InformeCierre
      * AtencionTecnica (audiología y potenciales), la ficha al final.
      */
     public const EXAMENES = ['entrevista', 'otoscopia', 'acumetria', 'audiometria', 'impedanciometria', 'eoa',
-        'peatc', 'aabr', 'assr', 'ecochg', 'latencia_media', 'latencia_tardia', 'p300', 'mmn', 'cvemp', 'ovemp', 'ficha'];
+        'peatc', 'aabr', 'assr', 'ecochg', 'latencia_media', 'latencia_tardia', 'p300', 'mmn', 'cvemp', 'ovemp', 'psg', 'ficha'];
 
     public const EX_T = AtencionTecnica::EXAMENES;
 

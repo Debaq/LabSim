@@ -45,7 +45,7 @@ from nasal import sueno as Z  # noqa: E402
 
 CORTO = {'ao': 'AO', 'am': 'AM', 'ac': 'AC', 'h': 'H', 'rera': 'RERA'}
 FICHAS_GUIA = {'159': 'roncador', '160': 'moderado', '161': 'grave', '162': 'dudosa'}
-PROHIBIDO = (r'\bSA[HO]S\b', r's[ií]ndrome', r'\bCPAP\b', r'roncador simple', r'no tiene nada',
+PROHIBIDO = (r'\bSA[HO]{1,2}S\b', r's[ií]ndrome', r'\bCPAP\b', r'roncador simple', r'no tiene nada',
              r'debe dormir', r'necesita', r'\bdiagn[oó]stic', r'tratamiento', r'cirug[ií]a')
 
 

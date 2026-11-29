@@ -218,6 +218,12 @@ def test_ventana_flujo_completo():
     job = w.report_job()
     assert job['tipo'] == 'POLISOMNOGRAFIA' and job['data']['estudio'] == 'psg'
     assert len(job['data']['eventos']) == len(w.eventos) and job['data']['excluidos'] == [[3600, 5400]]
+    # La noche de verdad va aparte (report_verdad), no dentro del informe que ve el alumno.
+    noche = job['verdad']['noche']
+    assert noche['estudio'] == 'psg' and noche['sensores'] == Z.sensores_del_estudio('psg')
+    assert len(noche['eventos']) == len(w.S['ev']) and noche['gravedad'] == Z.gravedad_clave(noche['iah']['3'])
+    assert noche['iah']['4'] <= noche['iah']['3'] and set(noche['biocal']) == set(Z.BIOCAL)
+    assert 'verdad' not in job['data'] and 'iah' not in job['data']
     imagenes = job['images']()
     assert set(imagenes) == {'psg_noche'} and os.path.isfile(imagenes['psg_noche'])
     w2 = ventana()

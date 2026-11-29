@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 
 require_once dirname(__DIR__) . '/src/EquiposTecnica.php';
+require_once dirname(__DIR__) . '/src/AtencionTecnica.php';
 
 function iet_regla(?array $s, string $frag): ?array
 {

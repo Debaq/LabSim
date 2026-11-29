@@ -10,6 +10,7 @@ require_once __DIR__ . '/EntrevistaTecnica.php';
 require_once __DIR__ . '/FichaTecnica.php';
 require_once __DIR__ . '/PotencialesTecnica.php';
 require_once __DIR__ . '/InformeEquiposTecnica.php';
+require_once __DIR__ . '/PsgTecnica.php';
 require_once __DIR__ . '/ReportVerdad.php';
 
 /**
@@ -45,6 +46,7 @@ final class EquiposTecnica
         'peatc' => 'PEATC (ABR)',
         'aabr' => 'AABR',
         'assr' => 'ASSR',
+        'psg' => 'Polisomnografía',
         'ecochg' => 'ECochG',
         'latencia_media' => 'Latencia media (MLR)',
         'latencia_tardia' => 'Corticales (CAEP)',
@@ -82,6 +84,8 @@ final class EquiposTecnica
         $out['eoa'] = InformeEquiposTecnica::eoa($ie['EOA'] ?? null);
         $out['aabr'] = InformeEquiposTecnica::aabr($ie['AABR'] ?? null);
         $out['assr'] = InformeEquiposTecnica::assr($ie['ASSR'] ?? null);
+        // Polisomnografía y poligrafía: el informe y la noche de verdad (T16)
+        $out['psg'] = PsgTecnica::evaluar($ie['POLISOMNOGRAFIA'] ?? null, $extra['verdad_psg'] ?? null);
         // Potenciales evocados: un examen por informe (PotencialesTecnica).
         foreach (array_keys(PotencialesTecnica::TITULOS) as $ex) {
             $inf = $extra['potenciales'][$ex] ?? null;
@@ -120,8 +124,9 @@ final class EquiposTecnica
      *    pregunta cuenta con el diapasón recién retirado (2026-11-27).
      * 9: ficha: el tiempo a la vista se cuenta desde ficha_ver (2026-11-27).
      * 10: EOA, AABR y ASSR desde su informe (InformeEquiposTecnica) (2026-11-28).
+     * 11: polisomnografía con la noche de verdad (PsgTecnica) (2026-11-29).
      */
-    public const CACHE_VERSION = 10;
+    public const CACHE_VERSION = 11;
 
     /** Los equipos de una atención, leyendo de la base lo que hace falta. */
     public static function paraAtencion(int $appointmentId, int $studentId): array
@@ -186,7 +191,9 @@ final class EquiposTecnica
                 'potenciales' => self::potenciales($inf),
                 'informes_equipos' => array_filter([
                     'EOA' => $inf['EOA']['data'] ?? null, 'AABR' => $inf['AABR']['data'] ?? null, 'ASSR' => $inf['ASSR']['data'] ?? null,
+                    'POLISOMNOGRAFIA' => $inf['POLISOMNOGRAFIA']['data'] ?? null,
                 ]),
+                'verdad_psg' => $inf['POLISOMNOGRAFIA']['verdad']['curvas']['noche'] ?? null,
                 'cerrada' => $f['estado'] === 'atendido',
                 'clave' => sha1(json_encode([self::CACHE_VERSION, $f['caso_at'], $f['att_at'], array_map(static function ($i) { return $i['updated_at']; }, $inf), $completa[(string) $curso]])),
             ];
@@ -219,7 +226,7 @@ final class EquiposTecnica
             $res = self::evaluar($logs[$ap] ?? [], $c['caso'], [
                 'informe_otoscopia' => $c['informe'], 'tipos_otoscopia' => $tiposPorCaso[$c['case_id']],
                 'chat' => $chats[$ap] ?? [], 'anamnesis_completa' => $c['completa'], 'potenciales' => $c['potenciales'],
-                'informes_equipos' => $c['informes_equipos'],
+                'informes_equipos' => $c['informes_equipos'], 'verdad_psg' => $c['verdad_psg'],
             ]);
             $out[$ap] = $res;
             if ($c['cerrada']) {
@@ -264,7 +271,7 @@ final class EquiposTecnica
  $ph = implode(',', array_fill(0, count($attendanceIds), '?'));
             $tipos = "'" . implode("', '", array_keys(PotencialesTecnica::EXAMEN_DE_INFORME)) . "'";
             $sql = "SELECT r.attendance_id, r.tipo, r.data, r.updated_at%s FROM reports r%s
-                     WHERE r.tipo IN ('OTOSCOPIA', 'EOA', 'AABR', 'ASSR', {$tipos}) AND r.attendance_id IN ({$ph})";
+                     WHERE r.tipo IN ('OTOSCOPIA', 'EOA', 'AABR', 'ASSR', 'POLISOMNOGRAFIA', {$tipos}) AND r.attendance_id IN ({$ph})";
             try {
                 // Con la verdad del generador (report_verdad), si ya está la tabla.
                 $stmt = Db::get()->prepare(sprintf($sql, ', v.verdad, v.origen, v.updated_at AS verdad_at',

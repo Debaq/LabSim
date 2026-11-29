@@ -44,6 +44,7 @@ final class AtencionTecnica
         'mmn' => 'MMN',
         'cvemp' => 'cVEMP',
         'ovemp' => 'oVEMP',
+        'psg' => 'Polisomnografía',
     ];
 
     /** Nombre corto para las columnas y los chips. */
@@ -65,6 +66,7 @@ final class AtencionTecnica
         'mmn' => 'MMN',
         'cvemp' => 'cVEMP',
         'ovemp' => 'oVEMP',
+        'psg' => 'PSG',
     ];
 
     /**

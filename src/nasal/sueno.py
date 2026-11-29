@@ -831,3 +831,25 @@ def indices(S, eventos, regla='3', excluidos=()):
 
 def gravedad_clave(iah):
     return None if iah is None else ('normal' if iah < 5 else 'leve' if iah < 15 else 'moderada' if iah < 30 else 'grave')
+
+
+def verdad_informe(S):
+    """Lo que el backend necesita para corregir el informe y el alumno no
+    ve (va a report_verdad, aparte del informe): los eventos reales de esta
+    noche (con los acomodos que hizo el técnico), el IAH de la noche bien
+    puntuada con cada regla y su gravedad, y lo que pide el estudio
+    (sensores y biocalibraciones). Lo evalúa PsgTecnica (T16)."""
+    ideal = [{'t': int(x['t']), 'dur': int(x['dur']), 'tipo': x['tipo'], 'etapa': x['etapa'], 'pos': x['pos']}
+             for x in S['ev']]
+    iah = {}
+    for regla, _nombre in REGLAS:
+        r = indices(S, [dict(e) for e in ideal], regla)
+        iah[regla] = None if r['IAH'] is None else round(r['IAH'], 1)
+    return {
+        'estudio': S['estudio'],
+        'eventos': ideal,
+        'iah': iah,
+        'gravedad': gravedad_clave(iah['3']),
+        'sensores': sensores_del_estudio(S['estudio']),
+        'biocal': list(BIOCAL) if S['estudio'] == 'psg' else [],
+    }

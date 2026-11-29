@@ -5,6 +5,30 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## La polisomnografía se puntúa con la noche de verdad (2026-11-29)
+
+Para corregir la puntuación de eventos hace falta la noche real, que vive
+en el modelo de Python (`nasal/sueno.py`). Se eligió que **la app la mande
+aparte del informe** (`verdad` → `report_verdad`, como el ABR) en vez de
+copiar el modelo a PHP: una sola copia del modelo, y el alumno no la ve.
+
+- `sueno.verdad_informe(S)`: los eventos de la noche (con los acomodos), el
+  IAH bien puntuado con 3 % y con 4 % y su gravedad, y lo que pide el
+  estudio (sensores, biocalibraciones). Va en cada subida del informe.
+- `PsgTecnica` (T16, examen "Polisomnografía" de la atención) porta
+  `scripts/nasal/revisar_psg.py` con la técnica de H31: montaje,
+  biocalibraciones o 4 h de poligrafía, noche completa, eventos bien
+  marcados y ninguno perdido (peso 3), regla del 3 %, gravedad que calza con
+  su IAH, informe que dice la regla y no diagnostica.
+- Los informes ya hechos (ETMP172) reciben la noche recalculada con
+  `scripts/nasal/verdad_psg.py` (origen 'recalculada', r = 1: el modelo es
+  determinista). Sin ella se evalúa todo menos los eventos, con un aviso.
+- "SAHOS" no lo reconocía el filtro de diagnósticos (solo SAHS/SAOS): se
+  arregló también en `revisar_psg.py`.
+- Con esto ya no queda ningún informe de equipo sin puntaje en el informe
+  de cierre. Los equipos nasales (TODO 73-74) siguen como demo, sin
+  alumnos.
+
 ## EOA, AABR y ASSR se puntúan desde su informe (2026-11-28)
 
 Eran los equipos que el informe de cierre de ETMP196 dejaba fuera (34
