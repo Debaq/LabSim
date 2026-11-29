@@ -25,7 +25,11 @@ final class AudiometriaRegistro
     // app el 2026-11-13 (ver AVISOS): quedan para leer las atenciones anteriores
     public const INSTR_AEREA = ['colocar_fonos', 'aerea_+_ruido'];
     public const INSTR_OSEA = ['colocar_vibrador', 'vibrador_+_ruido'];
-    public const INSTR_LOGO = ['escuche_mi_voz', 'dictar_palabras'];
+    // dictar_compuestas (SRT) se reconoce desde el 2026-11-29; antes sus
+    // tonos de habla igual eran logo por el estímulo
+    public const INSTR_LOGO = ['escuche_mi_voz', 'dictar_compuestas', 'dictar_palabras'];
+    /** Lo de la logoaudiometría que va a su línea de tiempo (AudiometriaLogo, T17). */
+    private const EVENTOS_LOGO = ['audio_logo_response', 'audio_logo_reset', 'audio_papa'];
     public const INSTR_SUPRA = [
         'pitos_fuertes', 'dos_pitos', 'cambie_de_volumen', 'mano_levantada',
         'mano_levantada_en_ruido', 'ruido_blanco_contralateral', 'rosemberg_bilateral',
@@ -118,6 +122,9 @@ final class AudiometriaRegistro
         $det = ['eventos' => []];
         // LDL y reclutamiento: lo mismo, con lo que dice el paciente
         $sup = ['eventos' => []];
+        // logoaudiometría: el canal de habla, la mano, los aciertos que marca
+        // el alumno y cada "Limpiar"
+        $logo = ['eventos' => []];
         // la instrucción de la prueba sin las preguntas ni los avisos: "¿Le
         // molesta?" en medio del STAT no corta la corrida
         $instrPrueba = null;
@@ -271,6 +278,21 @@ final class AudiometriaRegistro
                 ];
             }
 
+            $hayHabla = AudiometriaPaciente::estimulo((string) $estado['canales'][0]['stim']) === 'Habla'
+                || AudiometriaPaciente::estimulo((string) $estado['canales'][1]['stim']) === 'Habla';
+            if (in_array($accion, self::EVENTOS_LOGO, true) || in_array($instrPrueba, self::INSTR_LOGO, true)
+                || in_array($instrAntes, self::INSTR_LOGO, true) || $hayHabla || $estado['prueba'] !== 'Umbrales') {
+                $logo['eventos'][] = [
+                    't' => $t,
+                    'accion' => $accion,
+                    'instruccion' => $instrPrueba,
+                    'prueba' => $estado['prueba'],
+                    'canales' => $estado['canales'],
+                    'mano' => $mano,
+                    'p' => in_array($accion, self::EVENTOS_LOGO, true) ? $p
+                        : ($accion === 'audio_talkback_press' ? ['command' => $p['command'] ?? null] : ['ch' => $ch]),
+                ];
+            }
             if (in_array($accion, self::EVENTOS_SUPRA, true) || in_array($instrPrueba, self::INSTR_SUPRA_EVAL, true)
                 || in_array($instrAntes, self::INSTR_SUPRA_EVAL, true)) {
                 $sup['eventos'][] = [
@@ -329,6 +351,7 @@ final class AudiometriaRegistro
             'tinnitus' => $tin,
             'deterioro' => $det,
             'supra' => $sup,
+            'logo' => $logo,
         ];
     }
 

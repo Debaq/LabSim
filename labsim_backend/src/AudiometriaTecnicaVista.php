@@ -36,9 +36,11 @@ final class AudiometriaTecnicaVista
         'oseos' => 'Umbrales óseos',
         'enmascaramiento' => 'Enmascaramiento',
         'tinnitus' => 'Tinnitumetría',
+        'logo' => 'Logoaudiometría',
         'ldl' => 'LDL (umbral de molestia)',
         'reclutamiento' => 'Reclutamiento (SISI, Fowler, Reger, IWA)',
         'deterioro' => 'Deterioro tonal',
+        'stenger' => 'Stenger',
     ];
 
     /** Solo la audiometría: el puntaje grande y sus secciones. */

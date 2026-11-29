@@ -17,7 +17,7 @@ final class AlumnoIndicadores
      */
     private const SECCIONES = ['ficha' => 'Ficha', 'entrevista' => 'Entrevista', 'otoscopia' => 'Otoscopía',
         'acumetria' => 'Diapasones', 'orden' => 'Orden', 'pertinencia' => 'Pruebas que correspondían', 'aereos' => 'Aéreos',
-        'oseos' => 'Óseos', 'enmascaramiento' => 'Enmascaramiento', 'tinnitus' => 'Tinnitumetría', 'ldl' => 'LDL', 'reclutamiento' => 'Reclutamiento', 'deterioro' => 'Deterioro tonal',
+        'oseos' => 'Óseos', 'enmascaramiento' => 'Enmascaramiento', 'tinnitus' => 'Tinnitumetría', 'logo' => 'Logoaudiometría', 'ldl' => 'LDL', 'reclutamiento' => 'Reclutamiento', 'deterioro' => 'Deterioro tonal', 'stenger' => 'Stenger',
         'impedanciometria' => 'Impedanciometría', 'eoa' => 'EOA', 'aabr' => 'AABR', 'assr' => 'ASSR', 'peatc' => 'PEATC', 'ecochg' => 'ECochG', 'latencia_media' => 'MLR',
         'latencia_tardia' => 'CAEP', 'p300' => 'P300', 'mmn' => 'MMN', 'cvemp' => 'cVEMP', 'ovemp' => 'oVEMP', 'psg' => 'PSG'];
 

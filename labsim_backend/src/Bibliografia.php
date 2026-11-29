@@ -778,6 +778,33 @@ final class Bibliografia
             'fuentes' => [],
             'nota' => 'La noche es la del modelo del libro (nasal/sueno.py) con los acomodos del técnico. Los informes de antes del 2026-11-29 la reciben recalculada (scripts/nasal/verdad_psg.py); sin ella se evalúa todo menos los eventos.',
         ],
+        'T17' => [
+            'titulo' => 'Logoaudiometría: SDT, SRT y discriminación',
+            'resumen' => 'Libro, H05 §1-5. De lo fácil a lo exigente: detectar, reconocer, discriminar una lista.',
+            'pasos' => [
+                'Cada prueba con su instrucción: "Escuche mi voz" (SDT), palabras compuestas (SRT), "Dictar palabras" (discriminación).',
+                'SDT: "pa pa pa" 10 dB bajo el mejor umbral tonal de 250 Hz a 4 kHz, subiendo de 5 en 5 hasta que levante la mano.',
+                'SRT: desde el SDT, de 5 en 5 con dos palabras por nivel; el primer nivel con una de dos.',
+                'Discriminación: lista de 25 bisílabos a SRT + 20, contador limpio antes de cada lista; bajo 92 %, 5 dB más con otra lista, hasta tres; sin pasar el LDL. En los dos oídos.',
+                'Ruido de habla en el oído no evaluado si voz − PTP óseo del no evaluado ≥ 45 dB, entre el mínimo (voz − 45 − PTP óseo + PTP aéreo del no evaluado) y el máximo (PTP óseo del evaluado + 45).',
+            ],
+            'usa' => ['Sección "Logoaudiometría" de la técnica de la audiometría (AudiometriaLogo).'],
+            'fuentes' => [],
+            'nota' => 'El registro no guarda qué palabra se dictó ni qué repitió el paciente: la cuenta del alumno no se verifica palabra por palabra, y el SRT que anotó no se conoce (la concordancia SRT-PTP queda para el docente). Al lado va lo del caso: SDT, SRT y su curva de discriminación (CaseCharts::pctLogo).',
+        ],
+        'T18' => [
+            'titulo' => 'Stenger',
+            'resumen' => 'Libro, H06 §Pérdida no orgánica. Si correspondía lo dice T05; acá, cómo se hizo.',
+            'pasos' => [
+                'Con la instrucción de los umbrales, sin anunciar otra prueba.',
+                'Primero el tono solo al oído bueno, 10 dB sobre su umbral.',
+                'Después a los dos oídos a la vez: el bueno 10 dB sobre su umbral y el malo 10 dB bajo el umbral informado.',
+                'Responde: negativo. No responde: positivo (pérdida no orgánica).',
+            ],
+            'usa' => ['Sección "Stenger" de la técnica de la audiometría (AudiometriaStenger).'],
+            'fuentes' => [],
+            'nota' => 'Solo se juzga donde hay al menos 20 dB entre los umbrales informados: dos tonos a la vez con oídos parejos no son un Stenger (T05 lo marca como hecho sin requisito).',
+        ],
         'T05' => [
             'titulo' => 'Pruebas que corresponden según el audiograma',
             'resumen' => 'Cada prueba se elige por lo que muestran los umbrales: algunas siempre, otras solo con un requisito.',

@@ -7,6 +7,8 @@ require_once __DIR__ . '/AudiometriaRegistro.php';
 require_once __DIR__ . '/AudiometriaTinnitus.php';
 require_once __DIR__ . '/AudiometriaDeterioro.php';
 require_once __DIR__ . '/AudiometriaSupraliminar.php';
+require_once __DIR__ . '/AudiometriaLogo.php';
+require_once __DIR__ . '/AudiometriaStenger.php';
 require_once __DIR__ . '/AudiometriaPertinencia.php';
 require_once __DIR__ . '/AppConfig.php';
 require_once __DIR__ . '/CourseParams.php';
@@ -74,7 +76,7 @@ final class AudiometriaTecnica
     private const OIDOS = ['OD', 'OI'];
 
     /** Secciones del resultado, en el orden en que se muestran y suman. */
-    public const SECCIONES = ['orden', 'pertinencia', 'aereos', 'oseos', 'enmascaramiento', 'tinnitus', 'ldl', 'reclutamiento', 'deterioro'];
+    public const SECCIONES = ['orden', 'pertinencia', 'aereos', 'oseos', 'enmascaramiento', 'logo', 'tinnitus', 'ldl', 'reclutamiento', 'deterioro', 'stenger'];
 
     /** Parámetros del curso sobre los defaults (CourseParams 'audiometria.tecnica'). */
     public static function parametros(?int $courseId): array
@@ -132,7 +134,9 @@ final class AudiometriaTecnica
     // 12: LDL (T11) y reclutamiento (T12: SISI, Fowler, Reger, IWA) como
     // secciones propias; T05 exige el LDL y avisa si hay más de una prueba
     // de reclutamiento (2026-11-28).
-    public const CACHE_VERSION = 12;
+    // 13: logoaudiometría (T17) y Stenger (T18) como secciones propias;
+    // "Dictar palabras compuestas" es instrucción de logo (2026-11-29).
+    public const CACHE_VERSION = 13;
 
     /**
      * Indicadores de la atención $appointmentId del alumno $studentId, o null
@@ -343,6 +347,9 @@ final class AudiometriaTecnica
             'deterioro' => null,
             // T11 y T12; null si no se hicieron
             'ldl' => null,
+            // T17 y T18; null si no se hicieron
+            'logo' => null,
+            'stenger' => null,
             'reclutamiento' => null,
             // T04; null si ningún umbral pedía ruido ni se usó
             'enmascaramiento' => null,
@@ -353,6 +360,8 @@ final class AudiometriaTecnica
         $out['deterioro'] = AudiometriaDeterioro::evaluar($registro, $caso, $out['aereos']['umbrales'] ?? []);
         $sup = AudiometriaSupraliminar::evaluar($registro, $caso, $out['aereos']['umbrales'] ?? [], (int) $params['aereos']['oido_sano']);
         $out['ldl'] = $sup['ldl'];
+        $out['logo'] = AudiometriaLogo::evaluar($registro, $caso, $out['aereos']['umbrales'] ?? []);
+        $out['stenger'] = AudiometriaStenger::evaluar($registro, $caso, $out['aereos']['umbrales'] ?? []);
         $out['reclutamiento'] = $sup['reclutamiento'];
         $out['enmascaramiento'] = self::enmascaramiento($out['aereos']['umbrales'], $out['oseos']['umbrales'], $paciente);
         $out['pertinencia'] = AudiometriaPertinencia::evaluar($registro, $caso, (int) $params['aereos']['oido_sano'],
@@ -1188,6 +1197,15 @@ final class AudiometriaTecnica
         'se mueve de 5 en 5 hasta igualar' => 2,
         'se iguala nivel por nivel hasta cerca del LDL' => 2,
         'IWA: se sube de 5 en 5' => 2,
+        // logoaudiometría (T17) y Stenger (T18)
+        'SDT: se parte 10 dB bajo' => 2,
+        'SRT: se parte desde el SDT' => 2,
+        'Discriminación: la primera lista 20 dB' => 2,
+        'Discriminación: si no llega a 92' => 3,
+        'Logoaudiometría: se enmascara con ruido de habla' => 3,
+        'Discriminación: se limpia el contador' => 2,
+        'Stenger: el oído bueno 10 dB sobre' => 3,
+        'Stenger: primero el tono solo' => 2,
         // estudio de sueño (T16)
         'cada evento marcado existe' => 3,
         'no se pasa ninguna apnea' => 3,

@@ -5,6 +5,37 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## Logoaudiometría y Stenger se puntúan (2026-11-29)
+
+Las últimas pruebas del audiómetro sin técnica puntuada, con el libro (H05
+§1-5, H06 §Pérdida no orgánica): `AudiometriaLogo` (T17) y
+`AudiometriaStenger` (T18), secciones propias de la audiometría
+(`CACHE_VERSION` 13).
+
+- **Lo que no se puede saber:** el registro no guarda la palabra dictada ni
+  lo que repitió el paciente; del UMD solo quedan los +1/−1 del alumno y
+  cada "Limpiar". La cuenta no se verifica palabra por palabra y el SRT que
+  anotó no se conoce, así que la concordancia SRT-PTP no se puntúa. Al lado
+  va lo del caso (SDT, SRT, % de su curva en cada nivel) para el docente.
+- **SDT:** 10 dB bajo el mejor umbral de 250 a 4000 Hz (el del alumno, si
+  lo tomó), de 5 en 5 hasta la mano. Lo que anota es el nivel más bajo con
+  respuesta: en las atenciones reales hay quien parte arriba y baja.
+- **SRT:** desde el SDT (hasta 10 dB sobre él), de 5 en 5. "Dictar palabras
+  compuestas" pasa a ser instrucción de logo en el registro.
+- **Discriminación:** primera lista a SRT + 20 (el del caso, ±5), limpiar
+  antes de cada lista, bajo 92 % +5 dB con otra lista hasta tres (una lista
+  15-20 dB sobre el máximo es roll-over), sin pasar el LDL de la voz, en los
+  dos oídos (cuenta también la voz con "Dictar palabras" sin marcar).
+- **Enmascaramiento:** la regla de 45 dB del protocolo, con ruido de habla
+  entre el mínimo y el máximo de H05 §5.
+- **Stenger:** instrucción de umbrales, el tono solo al bueno a +10, después
+  bueno +10 y malo −10 del informado. Solo con 20 dB de diferencia: dos
+  tonos a la vez con oídos parejos (en una atención real, un enmascaramiento
+  con tono) los marca T05.
+- Probado con 40 atenciones reales: lo más repetido es partir el SDT en el
+  umbral, saltos en el SRT, no enmascarar la voz que cruza y no subir 5 dB
+  con una lista nueva.
+
 ## La polisomnografía se puntúa con la noche de verdad (2026-11-29)
 
 Para corregir la puntuación de eventos hace falta la noche real, que vive
