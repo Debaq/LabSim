@@ -28,6 +28,11 @@ ms en caliente; el tablero, 0,9-1,2 s.
   reglas nuevas (sube `CACHE_VERSION`) recalcula todas las atenciones; desde
   la segunda, se lee lo guardado. Las atenciones que quedan "atendiendo"
   (hoy 5) no se guardan y se recalculan en cada visita.
+- **Medido en prod después de subirlo:** el tablero bajó de 0,9-1,2 s a
+  100-120 ms; avance del curso 70-135 ms, ficha del alumno 60-95 ms, Fichas
+  45-80 ms, informe de cierre 40-120 ms (2-2,5 s la primera vez). La red
+  suma ~150 ms por petición (ida y vuelta al servidor), lo mismo que un CSS
+  estático; los estáticos ya van con caché de 7 días, brotli y HTTP/2.
 
 ## Logoaudiometría y Stenger se puntúan (2026-11-29)
 
