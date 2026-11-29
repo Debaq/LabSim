@@ -241,10 +241,13 @@ gap significativo. § Parámetros de audiometría configurables por curso
       rinometría, olfatometría, prick, espirometría, PSG, CPAP), como demo
       interna que solo ve el admin. Fases en `docs/roadmap_nasal.md`.
       § Nariz: todo en LabSim, como demo interna
-- [ ] 74. Indicadores de técnica de los equipos nasales sobre lo que ya
-      registran (`rm_`, `ra_`, `rs_` en action_logs), como el T01 del
-      audiómetro; qué medir lo decide él. Con eso, ver si se saca la pestaña
-      "Lo que el equipo no sabe" de la app.
+- [ ] 74. Puntuar los siete equipos nasales (rinoscopía, rinomanometría,
+      rinometría, olfatometría, prick, espirometría, CPAP) como el resto de
+      la atención (T19 a T25). Para el segundo semestre de 2027, cuando
+      vuelva la línea nasal; antes del práctico, agregar a la app lo que
+      falta registrar. Plan completo, con la receta de T10-T18 y lo que
+      falta por equipo: `docs/plan_puntaje_nasal.md`. Con eso, ver si se
+      saca la pestaña "Lo que el equipo no sabe" de la app.
       § Equipos nasales: cada acción y todas las variables a action_logs
 
 ### Práctica deliberada
