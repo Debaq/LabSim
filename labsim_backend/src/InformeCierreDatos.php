@@ -6,6 +6,7 @@ require_once __DIR__ . '/InformeCierre.php';
 require_once __DIR__ . '/CourseAvance.php';
 require_once __DIR__ . '/Practica.php';
 require_once __DIR__ . '/Clock.php';
+require_once __DIR__ . '/ProgramaCurso.php';
 
 /**
  * Las consultas del informe de cierre (InformeCierre): las atenciones
@@ -70,6 +71,10 @@ final class InformeCierreDatos
         }
         unset($tecnicas);
         $inf = InformeCierre::calcular($registros, self::cuadros(array_keys($casos)), $nombres);
+        // el programa de la asignatura cruzado con lo medido (null sin la tabla)
+        $items = ProgramaCurso::itemsSiHay($courseId);
+        $inf['programa'] = $items ? ProgramaCurso::cruzar($items, $registros, InformeCierre::MIN_PASO) : [];
+        $inf['ambitos'] = ProgramaCurso::porAmbito($registros, InformeCierre::MIN_PASO);
         $inf['sin_puntaje'] = self::sinPuntaje(array_map('intval', array_column($filas, 'attendance_id')));
         return $inf;
     }

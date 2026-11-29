@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/ConclusionTecnica.php';
 require_once __DIR__ . '/AudiometriaTecnica.php';
 require_once __DIR__ . '/OtoscopiaTecnica.php';
 require_once __DIR__ . '/AcumetriaTecnica.php';
@@ -90,6 +91,12 @@ final class EquiposTecnica
         foreach (array_keys(PotencialesTecnica::TITULOS) as $ex) {
             $inf = $extra['potenciales'][$ex] ?? null;
             $out[$ex] = $inf === null ? null : PotencialesTecnica::evaluar($ex, $inf['data'], $inf['verdad']);
+            // la conclusión escrita: los dos oídos y, en el PEATC, contra el paciente
+            if ($out[$ex] !== null) {
+                foreach (ConclusionTecnica::reglas($ex, $inf['data'], $caso) as $r) {
+                    $out[$ex]['reglas'][] = $r;
+                }
+            }
         }
         foreach ($out as $k => $sec) {
             if ($sec !== null) {
@@ -125,8 +132,10 @@ final class EquiposTecnica
      * 9: ficha: el tiempo a la vista se cuenta desde ficha_ver (2026-11-27).
      * 10: EOA, AABR y ASSR desde su informe (InformeEquiposTecnica) (2026-11-28).
      * 11: polisomnografía con la noche de verdad (PsgTecnica) (2026-11-29).
+     * 12: la conclusión de los potenciales (ConclusionTecnica) y el informe
+     *     de otoscopía como paso (2026-11-29).
      */
-    public const CACHE_VERSION = 11;
+    public const CACHE_VERSION = 12;
 
     /** Los equipos de una atención, leyendo de la base lo que hace falta. */
     public static function paraAtencion(int $appointmentId, int $studentId): array

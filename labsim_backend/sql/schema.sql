@@ -891,6 +891,24 @@ CREATE TABLE IF NOT EXISTS course_objectives (
 );
 CREATE INDEX IF NOT EXISTS idx_course_objectives_course ON course_objectives(course_id, orden);
 
+-- Programa de la asignatura del curso (ver src/ProgramaCurso.php): sus
+-- competencias y resultados de aprendizaje, con el texto del programa
+-- oficial. evidencia: JSON con los ámbitos de lo que LabSim mide que lo
+-- respaldan (ProgramaCurso::AMBITOS); [] = sin medición en LabSim. El
+-- informe de cierre cruza cada ítem con lo medido en el periodo.
+CREATE TABLE IF NOT EXISTS course_programa (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    course_id INTEGER NOT NULL REFERENCES courses(id),
+    tipo TEXT NOT NULL CHECK (tipo IN ('competencia', 'resultado')),
+    codigo TEXT NOT NULL DEFAULT '',
+    unidad TEXT NOT NULL DEFAULT '',
+    texto TEXT NOT NULL,
+    evidencia TEXT NOT NULL DEFAULT '[]',
+    orden INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_course_programa_course ON course_programa(course_id, orden);
+
 -- Evaluación de la técnica de audiometría de cada atención cerrada (ver
 -- AudiometriaTecnica::deAtenciones): calcularla relee todos los registros
 -- del audiómetro del alumno, y un curso ya tenía ~70 mil. Se guarda una vez;

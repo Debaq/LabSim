@@ -12,6 +12,7 @@
  * quien renderiza es courses.php.
  */
 require_once __DIR__ . '/CourseAvance.php';
+require_once __DIR__ . '/ProgramaCurso.php';
 
 final class CourseAdmin
 {
@@ -43,6 +44,9 @@ final class CourseAdmin
         'objective_edit' => 'avance',
         'objective_delete' => 'avance',
         'objective_move' => 'avance',
+        'programa_guardar' => 'avance',
+        'programa_borrar' => 'avance',
+        'programa_importar' => 'avance',
     ];
 
     public static function tabForAction(string $action): ?string
@@ -172,6 +176,33 @@ final class CourseAdmin
 
             case 'objective_move':
                 CourseAvance::moverObjetivo($courseId, (int) ($post['objective_id'] ?? 0), ($post['dir'] ?? '') === 'up' ? -1 : 1);
+                break;
+
+            case 'programa_guardar':
+                $id = (int) ($post['programa_id'] ?? 0);
+                $err = ProgramaCurso::guardar($courseId, $id, (string) ($post['tipo'] ?? ''), (string) ($post['codigo'] ?? ''),
+                    (string) ($post['unidad'] ?? ''), (string) ($post['texto'] ?? ''), array_map('strval', (array) ($post['evidencia'] ?? [])));
+                if ($err !== null) {
+                    $res['error'] = $err;
+                    break;
+                }
+                $res['success'] = $id > 0 ? 'Ítem del programa actualizado.' : 'Ítem del programa agregado.';
+                AdminAudit::log($me, 'course_programa_guardar', ['course_id' => $courseId, 'programa_id' => $id]);
+                break;
+
+            case 'programa_borrar':
+                $id = (int) ($post['programa_id'] ?? 0);
+                ProgramaCurso::borrar($courseId, $id);
+                $res['success'] = 'Ítem del programa eliminado.';
+                AdminAudit::log($me, 'course_programa_borrar', ['course_id' => $courseId, 'programa_id' => $id]);
+                break;
+
+            case 'programa_importar':
+                $tipo = (string) ($post['tipo'] ?? 'resultado');
+                $n = isset(ProgramaCurso::TIPOS[$tipo])
+                    ? ProgramaCurso::importar($courseId, $tipo, (string) ($post['unidad'] ?? ''), (string) ($post['lineas'] ?? '')) : 0;
+                $res['success'] = $n === 0 ? 'No había ítems nuevos (los repetidos no se agregan).' : "{$n} ítem(s) agregado(s) al programa. Marque en cada uno qué lo mide.";
+                AdminAudit::log($me, 'course_programa_importar', ['course_id' => $courseId, 'n' => $n]);
                 break;
 
             case 'generate_demo_code':

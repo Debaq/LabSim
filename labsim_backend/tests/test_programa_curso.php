@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * La conclusión escrita de los potenciales (ConclusionTecnica) y el cruce
+ * del programa de la asignatura con lo medido (ProgramaCurso). Las frases
+ * son de informes reales de prod (2026-11-29).
+ */
+
+require_once dirname(__DIR__) . '/src/ConclusionTecnica.php';
+require_once dirname(__DIR__) . '/src/ProgramaCurso.php';
+
+$lee = static function (string $t): array {
+    $out = [];
+    foreach (ConclusionTecnica::leer($t) as $lado => $ls) {
+        $out[$lado] = array_map(static function ($l) { return ($l['estado'] ?? '-') . '/' . ($l['tipo'] ?? '-'); }, $ls);
+    }
+    return $out;
+};
+t_eq($lee('Examen sugiere audición normal en OD e hipoacusia sensorioneural en OI en estimulo click.'),
+    ['OD' => ['normal/-'], 'OI' => ['alterada/coclear'], 'sin_oido' => []], 'Conclusión: un oído normal y el otro coclear');
+t_eq($lee('Examen sugiere neuropatía bilateral.'), ['OD' => ['alterada/neural'], 'OI' => ['alterada/neural'], 'sin_oido' => []], 'Conclusión: bilateral vale para los dos');
+t_eq($lee('examen sugiere hipoacusia bilateral sensorial/neural en frecuencias de 2.0 y 4 kHZ.')['OD'], ['alterada/coclear'], 'Conclusión: sensorial/neural es sensorioneural');
+t_eq($lee('Examen sugiere hipoacusia sensorial severa retrocolear en OI.')['OI'], ['alterada/neural'], 'Conclusión: "retrocolear" con la falta de ortografía');
+t_eq($lee('Valor de PS/PA en OD  de 0.40 (dentro de los valores de normalidad) y en OI de 0,40 (dentro de los valorers de normalidad).'),
+    ['OD' => ['normal/-'], 'OI' => ['normal/-'], 'sin_oido' => []], 'Conclusión: los decimales no cortan la frase');
+t_eq($lee('Examen sugiere audición normal en OD y OI de 20 dB nHL.')['OI'], ['normal/-'], 'Conclusión: "en OD y OI" comparte la lectura');
+t_eq($lee('Exámen sugiere audición normal en OD. En OI no se observa respuesta.')['OI'], ['alterada/-'], 'Conclusión: sin respuesta es alterado');
+t_eq($lee('Examen sugiere audición normal')['sin_oido'], ['normal/-'], 'Conclusión: sin oídos');
+
+// el PEATC contra el ABR del caso: OD normal, OI retrococlear
+$caso = ['ABR' => ['OD' => ['type' => 'normal', 'umbral_por_estimulo' => ['click' => 10]],
+    'OI' => ['type' => 'neural', 'umbral_por_estimulo' => ['click' => 50]]]];
+$reglas = static function (string $t) use ($caso): array {
+    $out = [];
+    foreach (ConclusionTecnica::reglas('peatc', ['conclusion' => $t], $caso) as $r) {
+        $out[mb_substr($r["texto"], 0, 24)] = round($r['logro'], 2);
+    }
+    return $out;
+};
+t_eq($reglas('Examen sugiere audición normal en OD e hipoacusia retrococlear en OI.'),
+    ['La conclusión dice el re' => 1.0, 'La conclusión de cada oí' => 1.0], 'PEATC: al pie de la letra');
+t_eq($reglas('Examen sugiere audición normal en OD e hipoacusia sensorioneural en OI.')['La conclusión de cada oí'], 0.75,
+    'PEATC: retrococlear informado como sensorioneural pierde el tipo');
+t_eq($reglas('Examen sugiere hipoacusia retrococlear en OI.'), ['La conclusión dice el re' => 0.5, 'La conclusión de cada oí' => 1.0],
+    'PEATC: el oído que calla descuenta una sola vez');
+t_eq($reglas(''), ['La conclusión dice el re' => 0.0], 'PEATC: sin conclusión');
+t_eq(ConclusionTecnica::reglas('eoa', ['conclusion' => 'x'], $caso), [], 'Las EOA tienen su propia regla de conclusión');
+// sin respuesta al máximo no hay topodiagnóstico que pedir
+$sorda = ['ABR' => ['OD' => ['type' => 'coclear', 'umbral_por_estimulo' => ['click' => 100]], 'OI' => ['type' => 'coclear', 'umbral_por_estimulo' => ['click' => 100]]]];
+t_eq(round(ConclusionTecnica::reglas('peatc', ['conclusion' => 'Hipoacusia profunda bilateral.'], $sorda)[1]['logro'], 2), 1.0,
+    'PEATC: sin respuesta basta con decir que está alterado');
+
+// ---- ámbitos y cobertura ---------------------------------------------------
+t_eq(ProgramaCurso::ambito('aereos|Se verifica el umbral con 2 de 3 o 3 de 5 respuestas subiendo antes de cambiar de frecuencia.'), 'calidad', 'Ámbito: verificar el umbral');
+t_eq(ProgramaCurso::ambito('entrevista|Motivo de consulta: qué lo trae.'), 'informacion', 'Ámbito: entrevista');
+t_eq(ProgramaCurso::ambito('pertinencia|Toda audiometría lleva LDL.'), 'identificacion', 'Ámbito: elegir las pruebas');
+t_eq(ProgramaCurso::ambito('peatc|La conclusión dice el resultado de cada oído (OD y OI).'), 'informe', 'Ámbito: la conclusión');
+t_eq(ProgramaCurso::ambito('otoscopia|Se deja el informe de otoscopía.'), 'registro', 'Ámbito: dejar el informe');
+t_eq(ProgramaCurso::ambito('aereos|Se parte por el oído mejor.'), 'procedimiento', 'Ámbito: lo demás es técnica');
+
+$reg = static function (int $uid, array $reglas): array { return ['uid' => $uid, 'reglas' => $reglas]; };
+$registros = [
+    $reg(1, ['entrevista|Motivo de consulta: qué lo trae.' => [true, 1.0, 1], 'aereos|Se parte por el oído mejor.' => [false, 0.0, 2]]),
+    $reg(2, ['entrevista|Motivo de consulta: qué lo trae.' => [false, 0.5, 1], 'aereos|Se parte por el oído mejor.' => [true, 1.0, 2]]),
+];
+$c = ProgramaCurso::cobertura($registros, ['informacion'], 2);
+t_eq([$c['pct'], $c['atenciones'], $c['pasos'], $c['estudiantes']], [75, 2, 1, [50, 100, 2]], 'Cobertura: entrevista del curso y rango por estudiante');
+t_eq(ProgramaCurso::cobertura($registros, ['informacion', 'procedimiento'], 2)['pct'], 58, 'Cobertura: dos ámbitos ponderados juntos (7/12)');
+t_eq(ProgramaCurso::cobertura($registros, ['calidad'], 2), null, 'Cobertura: ámbito sin pasos');
+t_eq(ProgramaCurso::cobertura($registros, [], 2), null, 'Cobertura: ítem sin ámbitos');
+t_eq(array_keys(ProgramaCurso::porAmbito($registros, 2)), ['informacion', 'procedimiento'], 'Cobertura: solo los ámbitos medidos');
+$x = ProgramaCurso::cruzar([['texto' => 'a', 'evidencia' => ['informacion']], ['texto' => 'b', 'evidencia' => []]], $registros, 2);
+t_eq([$x[0]['cobertura']['pct'], $x[1]['cobertura']], [75, null], 'Cruce: cada ítem con su cobertura');
+
+// pegar del programa
+t_eq(ProgramaCurso::lineas("C4: Realizar procedimientos.\n\n- Informar de forma guiada.\n2) Identificar alteraciones"),
+    [['C4', 'Realizar procedimientos.'], ['', 'Informar de forma guiada.'], ['', 'Identificar alteraciones']], 'Pegar: código y viñetas');

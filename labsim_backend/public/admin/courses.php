@@ -114,6 +114,7 @@ if ($detailId !== null) {
                 $objetivos = [];
                 $faltaSchema = true;
             }
+            $programa = ProgramaCurso::itemsSiHay($courseId);
             $avanceAlumnos = CourseAvance::porAlumno($courseId);
             $objetivos = CourseAvance::resumenObjetivos($objetivos, $avanceAlumnos);
             $avanceSemanas = CourseAvance::porSemana($avanceAlumnos, $courseId);

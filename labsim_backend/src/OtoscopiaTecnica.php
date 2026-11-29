@@ -224,9 +224,14 @@ final class OtoscopiaTecnica
             $oidos[self::OIDOS[$o]] = $r;
         }
 
-        if (!is_array($informe)) {
-            $obs[] = 'No dejó informe de otoscopía: lo que vio no quedó registrado.';
-        }
+        // registrar lo examinado es parte del examen (programa: "registrar
+        // las atenciones en la ficha"); antes era solo una observación
+        $reglas[] = [
+            'texto' => 'Se deja el informe de otoscopía.',
+            'cumple' => is_array($informe),
+            'detalle' => is_array($informe) ? 'Quedó registrado.' : 'No dejó informe: lo que vio no quedó registrado.',
+            'peso' => 1,
+        ];
         return ['hecha' => true, 'reglas' => $reglas, 'oidos' => $oidos, 'observaciones' => $obs];
     }
 

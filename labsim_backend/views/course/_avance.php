@@ -434,3 +434,5 @@ $meses = ['01' => 'enero', '02' => 'febrero', '03' => 'marzo', '04' => 'abril', 
     </details>
     <?php endif; ?>
 </div>
+
+<?php require __DIR__ . '/_programa.php'; ?>

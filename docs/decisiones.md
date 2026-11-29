@@ -5,6 +5,46 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## El informe de cierre se cruza con el programa de la asignatura (2026-11-29)
+
+El docente pidió cruzar el informe de cierre con los resultados de
+aprendizaje y las competencias del programa, y medir lo necesario para que
+el cruce funcione "porque los datos los tenemos, solo que no los usamos".
+
+- **El programa en la app:** tabla `course_programa` (`ProgramaCurso`),
+  pestaña Avance → "Programa de la asignatura". El texto es el del
+  programa oficial (se pega, uno por línea; "C4: texto" guarda el código).
+  En cada ítem el docente marca qué lo respalda; sin marcar, el informe
+  dice "no se mide en LabSim" y no afirma nada. LabSim no propone
+  resultados de aprendizaje.
+- **Ámbitos:** cada paso ya puntuado cae en uno solo de seis ámbitos
+  (entrevista y ficha, técnica de los exámenes, control de calidad,
+  resultados y alteraciones, informe escrito, registro en la ficha), por
+  sección o por un fragmento del texto (`ProgramaCurso::ambito`, como
+  `PESOS`). La cobertura de un ítem es el logro ponderado de los pasos de
+  sus ámbitos; un paso cuenta una vez aunque el ítem tenga dos ámbitos.
+- **Lo que se empezó a medir con datos que ya estaban:**
+  - La conclusión escrita de los potenciales (`ConclusionTecnica`, 128
+    informes en prod sin leer): habla de los dos oídos (OD y OI), y en el
+    PEATC lo que dice de cada oído (normal o hipoacusia y su tipo) contra
+    el ABR del caso (`ABR.OD.type` y su umbral con click). Peso 3: es el
+    topodiagnóstico que pide el programa. Sin respuesta al máximo basta
+    decir que está alterado (no hay ondas con qué localizar), salvo la
+    neuropatía, que se ve en la microfónica. Un oído que la conclusión no
+    nombra descuenta solo en la regla de los dos oídos (un error, un
+    descuento). "Sensorial/neural" se lee como sensorioneural.
+  - Dejar el informe de otoscopía pasa de observación a paso (registro).
+  - `EquiposTecnica::CACHE_VERSION` 12.
+- **En el informe:** sección "Resultados de aprendizaje del programa"
+  (logro del curso, rango por estudiante, los dos pasos más bajos) y la
+  tabla de ámbitos; la IA recibe el cruce y no puede afirmar nada de lo
+  que no se mide. La limitación "los informes escritos no se evalúan"
+  quedó en lo cierto: la audiometría y la impedanciometría no dejan
+  informe escrito en LabSim.
+- **ETMP176:** `scripts/programas/etmp176_2026.sql` carga el programa 2026
+  (4 competencias específicas, 4 genéricas, 6 de sello y 8 resultados de
+  aprendizaje) con el cruce propuesto; el docente lo corrige en Avance.
+
 ## El panel ya no lee los informes completos para usar la caché (2026-11-29)
 
 El tablero tardaba ~1 s en el servidor con todo guardado, y 3 a 9 s la

@@ -314,8 +314,57 @@ $lista = static function (array $xs): string {
     paciente</b>.<?= $inf['con_tendencia'] > 0 ? sprintf(' %d de %d estudiantes cambiaron su posición en %d puntos o menos durante el periodo.',
         $inf['estables'], $inf['con_tendencia'], InformeCierre::ESTABLE) : '' ?> El detalle por estudiante está en el anexo B.</p>
 
+<?php
+$nSec = 3;
+$prog = $inf['programa'] ?? [];
+if ($prog):
+    $medidos = array_values(array_filter($prog, static function ($it) { return $it['cobertura'] !== null; }));
+    $sinMedir = array_values(array_filter($prog, static function ($it) { return $it['evidencia'] === []; }));
+    $sinDatos = array_values(array_filter($prog, static function ($it) { return $it['evidencia'] !== [] && $it['cobertura'] === null; }));
+    $nombreItem = static function (array $it): string {
+        return ($it['tipo'] === 'competencia' ? 'Competencia' : 'Resultado') . ($it['codigo'] !== '' ? ' ' . $it['codigo'] : '');
+    };
+?>
+<h2 class="pb"><?= $nSec++ ?>. Resultados de aprendizaje del programa</h2>
+<p>Cada competencia y resultado de aprendizaje del programa de la asignatura, con lo que LabSim midió que lo respalda. El logro es el de
+    los pasos de la técnica de esos ámbitos en el periodo, cada paso con su peso, como el puntaje de la atención; el rango es el promedio
+    del estudiante más bajo y del más alto.</p>
+<?php if ($medidos): ?>
+<table>
+    <tr><th>Del programa</th><th>Lo respalda en LabSim</th><th class="n">Logro del curso</th><th class="n">Por estudiante</th><th>Pasos más bajos</th></tr>
+    <?php foreach ($medidos as $it): $c = $it['cobertura']; ?>
+    <tr>
+        <td><b><?= $h($nombreItem($it)) ?>.</b> <?= $h($it['texto']) ?></td>
+        <td><?= $h(implode(', ', array_map(static function ($k) { return ProgramaCurso::AMBITOS[$k][0]; }, $it['evidencia']))) ?></td>
+        <td class="n"><?= (int) $c['pct'] ?> %<div class="nota"><?= (int) $c['atenciones'] ?> atenciones, <?= (int) $c['pasos'] ?> pasos</div></td>
+        <td class="n"><?= $c['estudiantes'][2] > 1 ? (int) $c['estudiantes'][0] . '–' . (int) $c['estudiantes'][1] . ' %' : '—' ?></td>
+        <td><?= $c['debiles'] ? $h(implode(' · ', array_map(static function ($d) { return $d['paso'] . ' (' . $d['pct'] . ' %)'; }, $c['debiles']))) : '—' ?></td>
+    </tr>
+    <?php endforeach; ?>
+</table>
+<?php endif; ?>
+<?php if ($sinDatos): ?>
+<p><b>Sin datos en el periodo:</b> <?= $h($lista(array_map($nombreItem, $sinDatos))) ?> (lo que los respalda no se midió en estas atenciones).</p>
+<?php endif; ?>
+<?php if ($sinMedir): ?>
+<p><b>No se miden en LabSim:</b> <?= $h($lista(array_map(static function ($it) use ($nombreItem) {
+    return $nombreItem($it) . ($it['codigo'] === '' ? ' («' . mb_substr($it['texto'], 0, 60) . (mb_strlen($it['texto']) > 60 ? '…' : '') . '»)' : '');
+}, $sinMedir))) ?>. Para ellos el informe no afirma nada.</p>
+<?php endif; ?>
+<?php if (!empty($inf['ambitos'])): ?>
+<div class="avoid"><h3>Lo que mide cada ámbito</h3>
+<table>
+    <tr><th>Ámbito</th><th>Qué entra</th><th class="n">Logro</th><th class="n">Atenciones</th></tr>
+    <?php foreach ($inf['ambitos'] as $k => $c): ?>
+    <tr><td><?= $h(ProgramaCurso::AMBITOS[$k][0]) ?></td><td class="nota"><?= $h(ProgramaCurso::AMBITOS[$k][1]) ?></td>
+        <td class="n"><?= (int) $c['pct'] ?> %</td><td class="n"><?= (int) $c['atenciones'] ?></td></tr>
+    <?php endforeach; ?>
+</table></div>
+<?php endif; ?>
+<?php endif; ?>
+
 <?php if ($inf['recomendaciones']): ?>
-<h2 class="pb">3. Qué se cambia el próximo periodo</h2>
+<h2 class="pb"><?= $nSec++ ?>. Qué se cambia el próximo periodo</h2>
 <p>Cada recomendación sale de una cifra del curso que quedó bajo lo esperado.</p>
 <ol class="rec">
     <?php foreach ($inf['recomendaciones'] as $r): ?>
@@ -329,7 +378,7 @@ $lista = static function (array $xs): string {
 </ol>
 <?php endif; ?>
 
-<h2><?= $inf['recomendaciones'] ? '4' : '3' ?>. Limitaciones</h2>
+<h2><?= $nSec ?>. Limitaciones</h2>
 <ul>
     <li>Es un solo curso de <?= $nEst ?> estudiantes y <?= $inf['n_pacientes'] ?> pacientes: las cifras describen este grupo y no permiten generalizar.</li>
     <li>Los pacientes tenían dificultades distintas; por eso la evolución se mide frente al curso en el mismo paciente y en los pasos comunes a todos.</li>
@@ -342,7 +391,8 @@ $lista = static function (array $xs): string {
     <li>LabSim todavía no puntúa <?= $h($lista(array_keys($inf['sin_puntaje']))) ?>: los <?= array_sum($inf['sin_puntaje']) ?> informes de esos equipos en el periodo
         (<?= $h($lista(array_map(static function ($que, $n) { return $n . ' de ' . $que; }, array_keys($inf['sin_puntaje']), $inf['sin_puntaje']))) ?>) no entran en estas cifras.</li>
     <?php endif; ?>
-    <li>El puntaje mide el procedimiento, no la conclusión diagnóstica: los informes escritos de los estudiantes no se evalúan aquí.</li>
+    <li>La conclusión escrita se evalúa en los informes que LabSim guarda (otoscopía, potenciales evocados, emisiones, AABR, ASSR y
+        polisomnografía). La audiometría y la impedanciometría no dejan un informe escrito en LabSim, así que su conclusión no se evalúa.</li>
     <li>Todas las cifras se calcularon con las reglas de evaluación vigentes al <?= $h($fecha(date('Y-m-d'))) ?>, aplicadas por igual a todo el periodo.</li>
 </ul>
 

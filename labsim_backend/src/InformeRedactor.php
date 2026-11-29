@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/InformeCierre.php';
 require_once __DIR__ . '/InformeCierreTexto.php';
+require_once __DIR__ . '/ProgramaCurso.php';
 require_once __DIR__ . '/LlmChat.php';
 require_once __DIR__ . '/AnamnesisDraft.php';
 
@@ -64,6 +65,9 @@ Reglas:
   los estudiantes, ni causas que los datos no muestran. Nada "por
   completar".
 - No nombres a ningún estudiante (no te paso ninguno).
+- Si vienen los resultados de aprendizaje del programa, el resumen puede
+  decir en cuáles el curso logró más y menos, con su logro; de los que
+  "no_se_miden_en_labsim" no afirmes nada.
 - El resumen: un párrafo de 2 a 4 frases. Cada hallazgo: un título corto
   que sea la conclusión, y un texto de 1 a 3 frases con sus cifras.
 
@@ -138,7 +142,32 @@ TXT;
             'criterios' => ['examen_bien_desde_pct' => 80, 'estable_si_cambia_hasta_puntos' => InformeCierre::ESTABLE],
             'estudiantes_estables_frente_al_curso' => sprintf('%d de %d cambiaron %d puntos o menos', $inf['estables'], $inf['con_tendencia'], InformeCierre::ESTABLE),
             'pacientes' => $pacientes,
-        ];
+        ] + self::hechosPrograma($inf['programa'] ?? []);
+    }
+
+    /**
+     * El programa de la asignatura cruzado con lo medido (ProgramaCurso),
+     * si el curso lo tiene cargado: el logro de cada ítem y los que LabSim
+     * no mide, para que el texto no afirme nada de ellos.
+     */
+    private static function hechosPrograma(array $items): array
+    {
+        if ($items === []) {
+            return [];
+        }
+        $medidos = $noMide = [];
+        foreach ($items as $it) {
+            $nombre = ($it['tipo'] === 'competencia' ? 'Competencia ' . $it['codigo'] : 'Resultado de aprendizaje') . ': ' . $it['texto'];
+            if ($it['evidencia'] === []) {
+                $noMide[] = $nombre;
+            } elseif ($it['cobertura'] !== null) {
+                $c = $it['cobertura'];
+                $medidos[] = ['item' => $nombre, 'lo_respalda' => array_map(static function ($k) { return ProgramaCurso::AMBITOS[$k][0]; }, $it['evidencia']),
+                    'logro_pct' => $c['pct'], 'atenciones' => $c['atenciones'],
+                    'estudiante_mas_bajo_y_mas_alto_pct' => $c['estudiantes'][2] > 1 ? [$c['estudiantes'][0], $c['estudiantes'][1]] : null];
+            }
+        }
+        return ['programa_de_la_asignatura' => ['medidos_en_labsim' => $medidos, 'no_se_miden_en_labsim' => $noMide]];
     }
 
     /**
