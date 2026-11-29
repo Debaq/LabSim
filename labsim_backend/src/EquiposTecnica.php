@@ -171,29 +171,27 @@ final class EquiposTecnica
         $filas = $stmt->fetchAll();
         $stmt->closeCursor();
 
-        $informes = self::informes(array_values(array_filter(array_map(static function ($f) {
+        // La clave de la caché sale de las FECHAS de los informes: leer y
+        // decodificar su contenido (un ABR pesa ~350 KB de JSON) solo hace
+        // falta para las atenciones que se recalculan (2026-11-29: el tablero
+        // decodificaba ~25 MB de informes en cada visita, con todo guardado).
+        $fechas = self::informes(array_values(array_filter(array_map(static function ($f) {
             return $f['attendance_id'] !== null ? (int) $f['attendance_id'] : null;
-        }, $filas))));
+        }, $filas))), false);
         $completa = [];
         $citas = [];
         foreach ($filas as $f) {
-            $caso = $f['data'] ? json_decode((string) $f['data'], true) : null;
             $curso = $f['course_id'] !== null ? (int) $f['course_id'] : null;
             if (!array_key_exists((string) $curso, $completa)) {
                 $completa[(string) $curso] = self::anamnesisCompleta($curso);
             }
-            $inf = $f['attendance_id'] !== null ? ($informes[(int) $f['attendance_id']] ?? []) : [];
+            $inf = $f['attendance_id'] !== null ? ($fechas[(int) $f['attendance_id']] ?? []) : [];
+            ksort($inf);
             $citas[(int) $f['id']] = [
-                'caso' => is_array($caso) ? $caso : null,
+                'data' => $f['data'],
                 'case_id' => (string) $f['case_id'],
+                'attendance_id' => $f['attendance_id'] !== null ? (int) $f['attendance_id'] : null,
                 'completa' => $completa[(string) $curso],
-                'informe' => $inf['OTOSCOPIA']['data'] ?? null,
-                'potenciales' => self::potenciales($inf),
-                'informes_equipos' => array_filter([
-                    'EOA' => $inf['EOA']['data'] ?? null, 'AABR' => $inf['AABR']['data'] ?? null, 'ASSR' => $inf['ASSR']['data'] ?? null,
-                    'POLISOMNOGRAFIA' => $inf['POLISOMNOGRAFIA']['data'] ?? null,
-                ]),
-                'verdad_psg' => $inf['POLISOMNOGRAFIA']['verdad']['curvas']['noche'] ?? null,
                 'cerrada' => $f['estado'] === 'atendido',
                 'clave' => sha1(json_encode([self::CACHE_VERSION, $f['caso_at'], $f['att_at'], array_map(static function ($i) { return $i['updated_at']; }, $inf), $completa[(string) $curso]])),
             ];
@@ -203,7 +201,7 @@ final class EquiposTecnica
         $guardadas = self::leerCache($studentId, array_keys($citas));
         $faltan = [];
         foreach ($citas as $ap => $c) {
-            if ($c['caso'] === null) {
+            if (!$c['data']) {
                 $out[$ap] = self::vacio();
             } elseif ($c['cerrada'] && isset($guardadas[$ap]) && $guardadas[$ap]['clave'] === $c['clave']) {
                 $out[$ap] = $guardadas[$ap]['resultado'];
@@ -215,18 +213,31 @@ final class EquiposTecnica
             return $out;
         }
 
+        $informes = self::informes(array_values(array_filter(array_map(static function ($ap) use ($citas) {
+            return $citas[$ap]['attendance_id'];
+        }, $faltan))));
         $logs = self::logsPorCita($studentId, $faltan);
         $chats = self::chats($studentId, $faltan);
         $tiposPorCaso = [];
         foreach ($faltan as $ap) {
             $c = $citas[$ap];
+            $caso = json_decode((string) $c['data'], true);
+            if (!is_array($caso)) {
+                $out[$ap] = self::vacio();
+                continue;
+            }
+            $inf = $c['attendance_id'] !== null ? ($informes[$c['attendance_id']] ?? []) : [];
             if (!isset($tiposPorCaso[$c['case_id']])) {
                 $tiposPorCaso[$c['case_id']] = self::tiposOtoscopia($c['case_id']);
             }
-            $res = self::evaluar($logs[$ap] ?? [], $c['caso'], [
-                'informe_otoscopia' => $c['informe'], 'tipos_otoscopia' => $tiposPorCaso[$c['case_id']],
-                'chat' => $chats[$ap] ?? [], 'anamnesis_completa' => $c['completa'], 'potenciales' => $c['potenciales'],
-                'informes_equipos' => $c['informes_equipos'], 'verdad_psg' => $c['verdad_psg'],
+            $res = self::evaluar($logs[$ap] ?? [], $caso, [
+                'informe_otoscopia' => $inf['OTOSCOPIA']['data'] ?? null, 'tipos_otoscopia' => $tiposPorCaso[$c['case_id']],
+                'chat' => $chats[$ap] ?? [], 'anamnesis_completa' => $c['completa'], 'potenciales' => self::potenciales($inf),
+                'informes_equipos' => array_filter([
+                    'EOA' => $inf['EOA']['data'] ?? null, 'AABR' => $inf['AABR']['data'] ?? null, 'ASSR' => $inf['ASSR']['data'] ?? null,
+                    'POLISOMNOGRAFIA' => $inf['POLISOMNOGRAFIA']['data'] ?? null,
+                ]),
+                'verdad_psg' => $inf['POLISOMNOGRAFIA']['verdad']['curvas']['noche'] ?? null,
             ]);
             $out[$ap] = $res;
             if ($c['cerrada']) {
@@ -262,10 +273,13 @@ final class EquiposTecnica
     }
 
     /** Informes OTOSCOPIA y ABR de cada atención: [attendance_id => [tipo => ['data' => array, 'updated_at' => string]]]. */
-    private static function informes(array $attendanceIds): array
+    private static function informes(array $attendanceIds, bool $completos = true): array
     {
         if (!$attendanceIds) {
             return [];
+        }
+        if (!$completos) {
+            return self::fechasInformes($attendanceIds);
         }
         try {
  $ph = implode(',', array_fill(0, count($attendanceIds), '?'));
@@ -289,6 +303,37 @@ final class EquiposTecnica
                     'data' => is_array($d) ? $d : null,
                     'updated_at' => (string) $r['updated_at'] . '|' . (string) ($r['verdad_at'] ?? ''),
                     'verdad' => is_array($v) ? ReportVerdad::utilizable($v, (string) $r['origen']) : null,
+                ];
+            }
+            return $out;
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
+    /**
+     * Solo las fechas de los informes ([attendance_id => [tipo =>
+     * ['updated_at' => 'informe|verdad']]]): lo que entra en la clave de la
+     * caché, sin traer el contenido.
+     */
+    private static function fechasInformes(array $attendanceIds): array
+    {
+        $ph = implode(',', array_fill(0, count($attendanceIds), '?'));
+        $tipos = "'" . implode("', '", array_keys(PotencialesTecnica::EXAMEN_DE_INFORME)) . "'";
+        $sql = "SELECT r.attendance_id, r.tipo, r.updated_at%s FROM reports r%s
+                 WHERE r.tipo IN ('OTOSCOPIA', 'EOA', 'AABR', 'ASSR', 'POLISOMNOGRAFIA', {$tipos}) AND r.attendance_id IN ({$ph})";
+        try {
+            try {
+                $stmt = Db::get()->prepare(sprintf($sql, ', v.updated_at AS verdad_at', ' LEFT JOIN report_verdad v ON v.report_id = r.id'));
+                $stmt->execute($attendanceIds);
+            } catch (PDOException $e) {
+                $stmt = Db::get()->prepare(sprintf($sql, '', ''));
+                $stmt->execute($attendanceIds);
+            }
+            $out = [];
+            foreach ($stmt->fetchAll() as $r) {
+                $out[(int) $r['attendance_id']][(string) $r['tipo']] = [
+                    'updated_at' => (string) $r['updated_at'] . '|' . (string) ($r['verdad_at'] ?? ''),
                 ];
             }
             return $out;

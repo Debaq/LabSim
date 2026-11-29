@@ -116,7 +116,37 @@ final class AtencionTecnica
      * @param array<int,int> $appointmentIds
      * @return array<int,?array>
      */
+    /**
+     * Lo ya calculado en esta petición, [alumno][cita]: el tablero pide la
+     * técnica de cada alumno y después TecnicaComparada la vuelve a pedir
+     * para compararlo con el curso.
+     *
+     * @var array<int,array<int,?array>>
+     */
+    private static $memo = [];
+
     public static function deAtenciones(int $studentId, array $appointmentIds, ?array $logsAudio = null): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $appointmentIds)));
+        $hay = self::$memo[$studentId] ?? [];
+        $faltan = array_values(array_filter($ids, static function ($ap) use ($hay) { return !array_key_exists($ap, $hay); }));
+        if ($faltan) {
+            self::$memo[$studentId] = $hay + self::calcular($studentId, $faltan, $logsAudio);
+        }
+        $out = [];
+        foreach ($ids as $ap) {
+            $out[$ap] = self::$memo[$studentId][$ap] ?? null;
+        }
+        return $out;
+    }
+
+    /** Olvida lo calculado en esta petición (tests, o después de cambiar registros). */
+    public static function olvidar(): void
+    {
+        self::$memo = [];
+    }
+
+    private static function calcular(int $studentId, array $appointmentIds, ?array $logsAudio): array
     {
         $audio = AudiometriaTecnica::deAtenciones($studentId, $appointmentIds, $logsAudio);
         $equipos = EquiposTecnica::deAtenciones($studentId, $appointmentIds);

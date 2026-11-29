@@ -5,6 +5,30 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## El panel ya no lee los informes completos para usar la caché (2026-11-29)
+
+El tablero tardaba ~1 s en el servidor con todo guardado, y 3 a 9 s la
+primera vez después de un cambio de reglas. Medido con la consola
+(`consola.py pagina`): el avance del curso y la ficha del alumno, 85-170
+ms en caliente; el tablero, 0,9-1,2 s.
+
+- **La causa:** `EquiposTecnica::deAtenciones` armaba la clave de su caché
+  leyendo y decodificando el contenido de cada informe de la atención, y
+  los ABR y ASSR pesan ~350 KB de JSON cada uno (25,8 MB en 101 informes;
+  decodificarlos son ~280 ms en un computador rápido). Lo hacía en cada
+  visita aunque todo estuviera guardado, y el tablero dos veces: por alumno
+  y otra vez en `TecnicaComparada::porAlumno`.
+- **El arreglo:** la clave sale solo de las fechas de los informes
+  (`fechasInformes`); el contenido se lee únicamente para las atenciones que
+  se recalculan. El caso se decodifica también solo entonces (en
+  `AudiometriaTecnica` y `EquiposTecnica`). `AtencionTecnica::deAtenciones`
+  recuerda lo calculado durante la petición (`$memo`), así la segunda
+  pasada del tablero no repite nada.
+- **Lo que sigue lento a propósito:** la primera visita después de subir
+  reglas nuevas (sube `CACHE_VERSION`) recalcula todas las atenciones; desde
+  la segunda, se lee lo guardado. Las atenciones que quedan "atendiendo"
+  (hoy 5) no se guardan y se recalculan en cada visita.
+
 ## Logoaudiometría y Stenger se puntúan (2026-11-29)
 
 Las últimas pruebas del audiómetro sin técnica puntuada, con el libro (H05

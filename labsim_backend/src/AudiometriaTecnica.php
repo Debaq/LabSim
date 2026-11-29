@@ -189,8 +189,9 @@ final class AudiometriaTecnica
             if (!isset($paramsCurso[$k])) {
                 $paramsCurso[$k] = self::parametros($courseId);
             }
+            // el caso se decodifica solo si hay que recalcular (abajo)
             $citas[(int) $f['id']] = [
-                'caso' => $f['data'] ? json_decode((string) $f['data'], true) : null,
+                'data' => $f['data'],
                 'params' => $paramsCurso[$k],
                 'cerrada' => $f['estado'] === 'atendido',
                 'clave' => sha1(json_encode([self::CACHE_VERSION, $paramsCurso[$k], $f['caso_at'], $f['att_at']])),
@@ -201,7 +202,7 @@ final class AudiometriaTecnica
         $guardadas = self::leerCache($studentId, array_keys($citas));
         $faltan = [];
         foreach ($citas as $ap => $c) {
-            if (!is_array($c['caso'])) {
+            if (!$c['data']) {
                 $out[$ap] = null;
             } elseif ($c['cerrada'] && isset($guardadas[$ap]) && $guardadas[$ap]['clave'] === $c['clave']) {
                 $out[$ap] = $guardadas[$ap]['resultado'];
@@ -235,6 +236,11 @@ final class AudiometriaTecnica
         }
         foreach ($faltan as $ap) {
             $c = $citas[$ap];
+            $c['caso'] = json_decode((string) $c['data'], true);
+            if (!is_array($c['caso'])) {
+                $out[$ap] = null;
+                continue;
+            }
             $res = isset($porCita[$ap])
                 ? self::evaluar(AudiometriaRegistro::leer($porCita[$ap], $c['caso']), $c['caso'], $c['params'])
                 : null;
