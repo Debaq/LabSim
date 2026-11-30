@@ -7,7 +7,7 @@ El modelo es el de RinoSim portado (nasal/modelo.py, rinomanometria.py,
 rinometria.py): la misma nariz da las mismas curvas que las figuras del
 libro.
 
-Demo interna (docs/roadmap_nasal.md): solo el admin abre estos equipos. Los
+Sueltos para el alumno desde 2026-11-30 (docs/roadmap_nasal.md). Los
 errores de técnica se ponen a mano ("Simular"), como en RinoSim: el alumno
 todavía no los comete con sus manos.
 

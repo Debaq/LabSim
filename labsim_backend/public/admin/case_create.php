@@ -27,10 +27,6 @@ require_once __DIR__ . '/../../src/ExamenesPrevios.php';
 
 $me = Auth::requireAdminSession();
 $pdo = Db::get();
-// Fichas con CaseReview::TABS[..]['solo_admin'] (la Nariz, demo interna de
-// los equipos nasales): se dibujan solo con permission 777. Un docente (555)
-// no las ve, pero el hidden nasal_json sí viaja en su formulario.
-$esAdminCompleto = (int) ($me['permission'] ?? 0) === Auth::PERMISSION_ADMIN;
 
 // Editar un caso existente: ?edit=<id> precarga el formulario con lo ya
 // guardado (reverso de CaseBuilder::buildCaseData). En un POST el id viaja
@@ -488,13 +484,11 @@ admin_add_js('case/profile-preview.js');
 admin_add_js('case/abr.js');
 admin_add_js('case/oae.js');
 admin_add_js('case/vemp.js');
-if ($esAdminCompleto) {
-    admin_add_js('case/nariz.js');
-    admin_add_js('case/pulmon.js');
-    admin_add_js('case/olfato.js');
-    admin_add_js('case/prick.js');
-    admin_add_js('case/sueno.js');
-}
+admin_add_js('case/nariz.js');
+admin_add_js('case/pulmon.js');
+admin_add_js('case/olfato.js');
+admin_add_js('case/prick.js');
+admin_add_js('case/sueno.js');
 admin_add_js('case/patient-photo.js');
 admin_add_js('case/sala.js');
 admin_add_js('case/examenes-previos.js');
@@ -587,7 +581,6 @@ $tabsGrupoActual = null;
 ?>
 <div class="tabs" role="tablist">
 <?php foreach (CaseReview::TABS as $tabKey => $tabMeta): ?>
-    <?php if (!empty($tabMeta['solo_admin']) && !$esAdminCompleto) { continue; } ?>
     <?php if ($tabMeta['grupo'] !== $tabsGrupoActual): ?>
         <?= $tabsGrupoActual === null ? '' : "</div>\n    </div>" ?>
     <div class="tab-group">
@@ -619,7 +612,7 @@ $tabsGrupoActual = null;
 <?php include __DIR__ . '/../../views/case/_eoas.php'; ?>
 <?php include __DIR__ . '/../../views/case/_vemp.php'; ?>
 <?php include __DIR__ . '/../../views/case/_tinnitus.php'; ?>
-<?php if ($esAdminCompleto) { include __DIR__ . '/../../views/case/_nariz.php'; } ?>
+<?php include __DIR__ . '/../../views/case/_nariz.php'; ?>
 <?php include __DIR__ . '/../../views/case/_anamnesis.php'; ?>
 <?php include __DIR__ . '/../../views/case/_resumen.php'; ?>
 
@@ -722,15 +715,15 @@ window.CASE_CONST = <?= json_encode([
     // se puede pedir por HTTP, viaja serializado acá, igual que el banco de
     // nombres) -- lo usa la vista previa de la ficha VEMP.
     'vempNormative' => CaseBuilder::vempNormative(),
-    // Cuadros de RinoSim de la ficha Nariz; solo el admin la dibuja.
-    'nasalCuadros' => $esAdminCompleto ? CaseBuilder::nasalCuadros() : null,
+    // Cuadros de RinoSim de la ficha Nariz.
+    'nasalCuadros' => CaseBuilder::nasalCuadros(),
     // La tarjeta Pulmón de la misma ficha: rangos y GLI-2012 para los previstos.
-    'espiro' => $esAdminCompleto ? ['rangos' => CaseForm::ESPIRO_RANGOS, 'gli' => CaseBuilder::gli2012()] : null,
+    'espiro' => ['rangos' => CaseForm::ESPIRO_RANGOS, 'gli' => CaseBuilder::gli2012()],
     // Tarjetas Olfato y Prick de la misma ficha: rangos, listas y normas (las de la app).
-    'olfato' => $esAdminCompleto ? ['rangos' => CaseForm::OLFATO_RANGOS, 'normas' => CaseBuilder::olfatoNormas()] : null,
-    'prick' => $esAdminCompleto ? ['rangos' => CaseForm::PRICK_RANGOS, 'alergenos' => CaseForm::PRICK_ALERGENOS, 'farmacos' => CaseForm::PRICK_FARMACOS] : null,
+    'olfato' => ['rangos' => CaseForm::OLFATO_RANGOS, 'normas' => CaseBuilder::olfatoNormas()],
+    'prick' => ['rangos' => CaseForm::PRICK_RANGOS, 'alergenos' => CaseForm::PRICK_ALERGENOS, 'farmacos' => CaseForm::PRICK_FARMACOS],
     // Tarjeta Sueño de la misma ficha: perfiles del libro y parámetros del personalizado (los de la app).
-    'sueno' => $esAdminCompleto ? ['perfiles' => CaseForm::SUENO_PERFILES, 'parametros' => CaseForm::SUENO_PARAMETROS, 'cpap' => ['rangos' => CaseForm::SUENO_CPAP_RANGOS, 'perfil' => CaseForm::SUENO_CPAP_PERFIL, 'tallas' => CaseForm::SUENO_TALLAS]] : null,
+    'sueno' => ['perfiles' => CaseForm::SUENO_PERFILES, 'parametros' => CaseForm::SUENO_PARAMETROS, 'cpap' => ['rangos' => CaseForm::SUENO_CPAP_RANGOS, 'perfil' => CaseForm::SUENO_CPAP_PERFIL, 'tallas' => CaseForm::SUENO_TALLAS]],
     'vempBaselineOverride' => $vempBaselineOverride,
     'escenarios' => CaseProfile::SCENARIOS,
     // Qué se le puede ofrecer a esta edad y qué va primero en el turno del

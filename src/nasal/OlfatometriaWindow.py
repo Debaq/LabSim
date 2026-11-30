@@ -1,4 +1,4 @@
-"""La olfatometría de LabSim (H28 del libro), demo interna del Box Rinología.
+"""La olfatometría de LabSim (H28 del libro), en el Box Rinología.
 
 Como se hace en la sala, con la batería completa de bolígrafos: el alumno
 le pregunta al paciente si comió, fumó o se perfumó en la última hora (y

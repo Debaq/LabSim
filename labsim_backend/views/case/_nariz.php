@@ -2,9 +2,8 @@
 /**
  * Ficha Nariz -- el paciente de RinoSim para los equipos nasales.
  *
- * Demo interna: la dibuja admin/case_create.php solo con permission 777
- * (CaseReview::TABS la marca `solo_admin`). No es revisable: no entra en el
- * Resumen ni bloquea el guardado.
+ * La ven el admin y el docente (desde 2026-11-30). No es revisable: no
+ * entra en el Resumen ni bloquea el guardado.
  *
  * Vive fuera de public/ a propósito (ver las otras fichas). Incluido por
  * admin/case_create.php, que comparte su scope: espera $v. El estado entero

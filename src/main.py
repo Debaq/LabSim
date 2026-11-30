@@ -1763,9 +1763,9 @@ class MainWindow(QMainWindow, Ui_MainWindow, ToolBar):
             "INBOX": FrameSubMdi(inbox.InboxWidget(self), expand=True),
             "MIS_PACIENTES": FrameSubMdi(mis_pacientes.MisPacientesWidget(self), expand=True),
         })
-        # Nariz y sueño, demo interna (docs/roadmap_nasal.md): cada código
-        # tiene su cartel hasta que llegue su equipo; sin entrada aquí el
-        # botón del admin revienta con KeyError.
+        # Nariz y sueño (docs/roadmap_nasal.md): el que no se armó (layout
+        # viejo, o fuera de la sesión sin cuenta) queda con su cartel; sin
+        # entrada aquí su botón revienta con KeyError.
         for codigo, titulo in self.MODULOS_NASALES.items():
             if codigo not in self.subw:   # `in` cuenta los diferidos
                 self.subw[codigo] = FrameSubMdi(ModulePlaceholder(titulo), expand=True)

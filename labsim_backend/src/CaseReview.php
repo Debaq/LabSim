@@ -34,8 +34,8 @@ final class CaseReview
      * peor, olvidarse de listar una que sí).
      *
      * `revisable` en false son las que no se revisan: el Armado rápido
-     * (herramienta, no dato), el Resumen mismo y la Nariz (demo interna).
-     * `solo_admin` marca las que el editor no dibuja para un docente.
+     * (herramienta, no dato), el Resumen mismo y la Nariz (sin puntaje
+     * todavía: no cambia los números de las otras fichas).
      */
     public const TABS = [
         'armado' => ['grupo' => 'Empezar acá', 'label' => 'Armado rápido', 'revisable' => false],
@@ -49,10 +49,10 @@ final class CaseReview
         'eoas' => ['grupo' => 'Exámenes', 'label' => 'EOA'],
         'vemp' => ['grupo' => 'Exámenes', 'label' => 'VEMP'],
         'tinnitus' => ['grupo' => 'Exámenes', 'label' => 'Tinnitus'],
-        // Demo interna de los equipos nasales: solo la ve el admin (777) y no
-        // entra en la revisión, así el docente no la necesita para guardar y
-        // los números de las otras fichas no cambian.
-        'nariz' => ['grupo' => 'Exámenes', 'label' => 'Nariz', 'revisable' => false, 'solo_admin' => true],
+        // Los equipos nasales y de sueño (sueltos desde 2026-11-30). No entra
+        // en la revisión: no hace falta para guardar y los números de las
+        // otras fichas no cambian.
+        'nariz' => ['grupo' => 'Exámenes', 'label' => 'Nariz', 'revisable' => false],
         'anamnesis' => ['grupo' => 'Entrevista', 'label' => 'Anamnesis'],
         'resumen' => ['grupo' => 'Cerrar', 'label' => 'Resumen', 'revisable' => false],
     ];

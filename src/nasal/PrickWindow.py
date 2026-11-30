@@ -1,4 +1,4 @@
-"""El prick test de LabSim (H29 del libro), demo interna del Box Rinología.
+"""El prick test de LabSim (H29 del libro), en el Box Rinología.
 
 Como se hace en la sala: el alumno pregunta por los fármacos, elige un
 extracto y hace clic en el antebrazo volar para marcar el sitio y poner la

@@ -28,7 +28,7 @@ Cada imagen tarda un par de segundos: se calculan fuera de la ventana,
 primero la que se pide y después las demás, y quedan guardadas en el equipo
 (local_cache/nasal/rinoscopia) para la próxima vez.
 
-Demo interna (docs/roadmap_nasal.md): solo el admin abre el módulo.
+Suelto para el alumno desde 2026-11-30 (docs/roadmap_nasal.md).
 Sin `cases.data['NASAL']` la nariz es normal (nasal/normales.py).
 """
 

@@ -1,4 +1,4 @@
-"""El espirómetro de LabSim (H30 del libro), demo interna del Box Rinología.
+"""El espirómetro de LabSim (H30 del libro), en el Box Rinología.
 
 Como se hace en la sala: el alumno pone la pinza nasal y la boquilla con
 filtro, anota los datos del paciente (la talla la mide), verifica el equipo

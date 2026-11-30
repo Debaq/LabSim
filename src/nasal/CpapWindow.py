@@ -1,4 +1,4 @@
-"""La titulación de CPAP de LabSim (H32 del libro), demo interna del
+"""La titulación de CPAP de LabSim (H32 del libro), en el
 Laboratorio de sueño.
 
 Como se hace: el alumno elige la interfaz y la talla, parte la noche con la

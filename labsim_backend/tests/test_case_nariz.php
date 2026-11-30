@@ -127,7 +127,7 @@ t_eq($nsOtra->data['NASAL'], $nsForm->data['NASAL'], 'Nariz: reeditar sin tocar 
 t_true(!isset(CaseBuilder::caseDataToForm(['gender' => 0])['nasal_json']), 'Nariz: un caso sin NASAL no carga el hidden');
 
 // La ficha no es revisable: ni al Resumen ni a la numeración.
-t_true(isset(CaseReview::TABS['nariz']) && !empty(CaseReview::TABS['nariz']['solo_admin']), 'Nariz: ficha de solo admin');
+t_true(isset(CaseReview::TABS['nariz']) && empty(CaseReview::TABS['nariz']['solo_admin']), 'Nariz: la ficha la ve también el docente');
 t_true(!isset(CaseReview::revisables()['nariz']), 'Nariz: no entra en las revisables');
 t_eq(count(CaseReview::revisables()), 11, 'Nariz: siguen siendo once las fichas a revisar');
 t_eq(CaseReview::label('nariz'), 'Nariz', 'Nariz: label sin número');

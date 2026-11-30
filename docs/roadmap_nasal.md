@@ -7,6 +7,12 @@ todo pero solo demos internas que no podrán ver los estudiantes por ahora").
 Revierte la decisión del 2026-10-16 de dejar lo nasal fuera de LabSim
 (§ Nariz: todo en LabSim, como demo interna, en `docs/decisiones.md`).
 
+**Suelto para el alumno desde el 2026-11-30** ("saca todo lo nasal de
+development"): los 8 equipos en 'pre', Box Rinología y Laboratorio de sueño
+activos, y la ficha Nariz del editor de casos también para el docente. Siguen
+sin puntaje (docs/plan_puntaje_nasal.md). Lo de abajo cuenta cómo estaba
+oculto hasta entonces.
+
 ## Reglas
 
 - **Cómo queda oculto:** dos boxes nuevos con `activo = false` y sus

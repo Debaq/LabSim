@@ -1,5 +1,5 @@
 """La poligrafía y la polisomnografía de LabSim (H31 y cap. 38 del libro),
-demo interna del Laboratorio de sueño.
+en el Laboratorio de sueño.
 
 Como se hace: el alumno elige el estudio (polisomnografía en el laboratorio
 o poligrafía en la casa), monta los sensores y registra la noche. En el

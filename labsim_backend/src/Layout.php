@@ -51,18 +51,18 @@ final class Layout
         // del libro, ver core/ficha.HojaPrevia en la app). Se abre desde la
         // ficha, no tiene botón ni switch por curso.
         'PREVIO'     => [false, 'Examen que trae el paciente', 22, [false, true], [760, 450], 'pre'],
-        // Nariz y sueño (H25-H32 del libro): demo interna, solo la ve el admin
-        // (docs/roadmap_nasal.md): 'development' y boxes inactivos.
-        // PSG se soltó el 2026-11-16 para el práctico de polisomnografía:
-        // 'pre' y Box_5 activo.
-        'RS'         => [false, 'Rinoscopía', 23, [false, true], 'max', 'development'],
-        'RM'         => [false, 'Rinomanometría anterior', 24, [false, true], 'max', 'development'],
-        'RA'         => [false, 'Rinometría acústica', 25, [false, true], 'max', 'development'],
-        'OLF'        => [false, 'Olfatometría', 26, [false, true], 'max', 'development'],
-        'PRICK'      => [false, 'Prick test', 27, [false, true], 'max', 'development'],
-        'ESP'        => [false, 'Espirometría', 28, [false, true], 'max', 'development'],
+        // Nariz y sueño (H25-H32 del libro, docs/roadmap_nasal.md). PSG se
+        // soltó el 2026-11-16 (práctico de polisomnografía) y el resto el
+        // 2026-11-30: 'pre' y sus boxes activos. Todavía sin puntaje
+        // (docs/plan_puntaje_nasal.md).
+        'RS'         => [false, 'Rinoscopía', 23, [false, true], 'max', 'pre'],
+        'RM'         => [false, 'Rinomanometría anterior', 24, [false, true], 'max', 'pre'],
+        'RA'         => [false, 'Rinometría acústica', 25, [false, true], 'max', 'pre'],
+        'OLF'        => [false, 'Olfatometría', 26, [false, true], 'max', 'pre'],
+        'PRICK'      => [false, 'Prick test', 27, [false, true], 'max', 'pre'],
+        'ESP'        => [false, 'Espirometría', 28, [false, true], 'max', 'pre'],
         'PSG'        => [false, 'Polisomnografía y poligrafía', 29, [false, true], 'max', 'pre'],
-        'CPAP'       => [false, 'CPAP y avance mandibular', 30, [false, true], 'max', 'development'],
+        'CPAP'       => [false, 'CPAP y avance mandibular', 30, [false, true], 'max', 'pre'],
     ];
 
     public const SECTORS = [
@@ -83,7 +83,7 @@ final class Layout
         'Box_1'       => [true,  ['OT', 'AC', 'A', 'Z'],                              'Box Audiología'],
         'Box_2'       => [true,  ['ABR', 'AABR', 'VEMP', 'EOAS'],                     'Box Electrofisiología'],
         'Box_3'       => [false, ['VNG', 'VHIT', 'POS'],                              'Box Otoneurología'],
-        'Box_4'       => [false, ['RS', 'RM', 'RA', 'OLF', 'PRICK', 'ESP'],           'Box Rinología'],
+        'Box_4'       => [true,  ['RS', 'RM', 'RA', 'OLF', 'PRICK', 'ESP'],           'Box Rinología'],
         'Box_5'       => [true,  ['PSG', 'CPAP'],                                     'Laboratorio de sueño'],
     ];
 

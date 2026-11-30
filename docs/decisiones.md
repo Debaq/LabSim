@@ -11035,3 +11035,17 @@ vieja (los grupos vacíos las dejaban sin dueño). Borrar las tablas de grupos
 local, "Aplicar schema.sql" con citas de grupo sembradas: 2 citas → 4
 copias, registros movidos, sync del alumno con su cita y la del curso;
 Personas, Parámetros, Agenda y la lista de cursos renderizados.
+
+## Lo nasal sale de development (2026-11-30)
+
+**Decidido.** "saca todo lo nasal de development, vestibular lo dejamos aún
+en development". Rinoscopía, rinomanometría, rinometría, olfatometría, prick,
+espirometría y CPAP pasan a 'pre' (PSG ya lo estaba desde el 2026-11-16) y el
+Box Rinología queda activo. La ficha Nariz del editor de casos deja de ser
+solo del admin: el docente la ve y la edita (sigue fuera de la revisión, así
+no cambia los números de las otras fichas). Lo vestibular (VNG, vHIT,
+posturografía, Box Otoneurología) y el EOA clínico siguen en 'development'.
+
+**Lo que queda.** Los equipos nasales siguen sin puntaje
+(docs/plan_puntaje_nasal.md): el alumno los usa, pero todavía no se
+evalúan.
