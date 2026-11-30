@@ -48,8 +48,8 @@ final class InformeCierreTexto
         $ext = ProgramaCurso::extremos($inf['programa'] ?? []);
         if ($ext !== null && $ext['alto'] !== null) {
             $resumen .= sprintf(' De lo que pide el programa de la asignatura y LabSim mide, el logro fue de %d %% en %s a %d %% en %s.',
-                $ext['bajo']['cobertura']['pct'], ProgramaCurso::nombreAmbitos($ext['bajo']['ambitos']),
-                $ext['alto']['cobertura']['pct'], ProgramaCurso::nombreAmbitos($ext['alto']['ambitos']));
+                $ext['bajo']['cobertura']['pct'], ProgramaCurso::nombreAmbitos($ext['bajo']['ambitos'], $ext['bajo']['examenes']),
+                $ext['alto']['cobertura']['pct'], ProgramaCurso::nombreAmbitos($ext['alto']['ambitos'], $ext['alto']['examenes']));
         }
         $h = array_values(array_filter([
             self::procedimiento($inf['kpis']),
@@ -145,7 +145,7 @@ final class InformeCierreTexto
         }
         $parte = static function (array $g): string {
             $c = $g['cobertura'];
-            return sprintf('%s (%s, %d %%', ProgramaCurso::listaItems($g['items']), ProgramaCurso::nombreAmbitos($g['ambitos']), $c['pct'])
+            return sprintf('%s (%s, %d %%', ProgramaCurso::listaItems($g['items']), ProgramaCurso::nombreAmbitos($g['ambitos'], $g['examenes']), $c['pct'])
                 . ($c['estudiantes'][2] > 1 ? sprintf('; entre %d y %d %% por estudiante)', $c['estudiantes'][0], $c['estudiantes'][1]) : ')');
         };
         [$bajo, $alto] = [$ext['bajo'], $ext['alto']];
@@ -154,7 +154,7 @@ final class InformeCierreTexto
                 'texto' => 'Lo que LabSim mide del programa de la asignatura es ' . $parte($bajo) . '. Lo demás del programa no se mide en LabSim.'];
         }
         $titulo = $alto['cobertura']['pct'] - $bajo['cobertura']['pct'] >= 15
-            ? 'Del programa, lo que más cuesta es ' . ProgramaCurso::nombreAmbitos($bajo['ambitos']) . '.'
+            ? 'Del programa, lo que más cuesta es ' . ProgramaCurso::nombreAmbitos($bajo['ambitos'], $bajo['examenes']) . '.'
             : 'Los resultados del programa quedan parejos.';
         return ['titulo' => $titulo,
             'texto' => 'De lo que el programa de la asignatura pide y LabSim mide, lo más bajo fue ' . $parte($bajo) . ' y lo más alto, ' . $parte($alto) . '. '

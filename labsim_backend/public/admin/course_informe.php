@@ -382,15 +382,16 @@ if ($prog):
 ?>
 <h2 class="pb"><?= $nSec++ ?>. Resultados de aprendizaje del programa</h2>
 <p>Cada competencia y resultado de aprendizaje del programa de la asignatura, con lo que LabSim midió que lo respalda. El logro es el de
-    los pasos de la técnica de esos ámbitos en el periodo, cada paso con su peso, como el puntaje de la atención; el rango es el promedio
-    del estudiante más bajo y del más alto.</p>
+    los pasos de la técnica de esos ámbitos en el periodo (si el ítem es de ciertos exámenes, solo los de esos exámenes), cada paso con su
+    peso, como el puntaje de la atención; el rango es el promedio del estudiante más bajo y del más alto.</p>
 <?php if ($medidos): ?>
 <table>
     <tr><th>Del programa</th><th>Lo respalda en LabSim</th><th class="n">Logro del curso</th><th class="n">Por estudiante</th><th>Pasos más bajos</th></tr>
     <?php foreach ($medidos as $it): $c = $it['cobertura']; ?>
     <tr>
         <td><b><?= $h($nombreItem($it)) ?>.</b> <?= $h($it['texto']) ?></td>
-        <td><?= $h(implode(', ', array_map(static function ($k) { return ProgramaCurso::AMBITOS[$k][0]; }, $it['evidencia']))) ?></td>
+        <td><?= $h(implode(', ', array_map(static function ($k) { return ProgramaCurso::AMBITOS[$k][0]; }, $it['evidencia']))) ?>
+            <?php if (!empty($it['examenes'])): ?><div class="nota">Solo <?= $h(ProgramaCurso::nombreExamenes($it['examenes'])) ?></div><?php endif; ?></td>
         <td class="n"><?= (int) $c['pct'] ?> %<div class="nota"><?= (int) $c['atenciones'] ?> atenciones, <?= (int) $c['pasos'] ?> pasos</div></td>
         <td class="n"><?= $c['estudiantes'][2] > 1 ? (int) $c['estudiantes'][0] . '–' . (int) $c['estudiantes'][1] . ' %' : '—' ?></td>
         <td><?= $c['debiles'] ? $h(implode(' · ', array_map(static function ($d) { return $d['paso'] . ' (' . $d['pct'] . ' %)'; }, array_slice($c['debiles'], 0, 2)))) : '—' ?></td>

@@ -898,6 +898,8 @@ CREATE TABLE IF NOT EXISTS course_programa (
     unidad TEXT NOT NULL DEFAULT '',
     texto TEXT NOT NULL,
     evidencia TEXT NOT NULL DEFAULT '[]',
+    -- exámenes a los que se acota (ProgramaCurso::examenes); [] = toda la atención
+    examenes TEXT NOT NULL DEFAULT '[]',
     orden INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

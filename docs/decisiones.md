@@ -5,6 +5,35 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## Programa de ETMP196 y los ítems acotados a sus exámenes (2026-11-30)
+
+El docente pidió cargar en el sistema las competencias y todo lo necesario
+del programa de Métodos de exploración electrofisiológico (ETMP196, curso 2).
+
+- **Ítems acotados a sus exámenes:** el programa de ETMP196 tiene un
+  resultado por unidad (U1 PEATC, U3 VEMP) con los mismos ámbitos. Si solo
+  se cruzaba por ámbito, los dos salían con la misma cifra. Además, el curso
+  hace audiometría, Z y otoscopía en las mismas atenciones, y esos pasos se
+  colaban en un resultado de potenciales.
+  - Cada ítem puede marcar "Solo en estos exámenes" (`course_programa.examenes`, `ProgramaCurso::examenes`). Si no marca ninguno, cuenta toda la atención, como antes.
+  - La ficha y la entrevista son de toda atención y entran siempre.
+  - Las secciones del audiómetro (`AudiometriaTecnica::SECCIONES`) son el examen `audiometria`.
+  - Las recomendaciones fijas (todas del audiómetro) solo se atan a ítems que incluyan la audiometría.
+  - En el informe, el nombre del grupo dice los exámenes, por ejemplo "control de calidad (cVEMP y oVEMP)". Ítems con los mismos ámbitos en exámenes distintos no se juntan.
+  - Para la IA, `solo_en_los_examenes` va solo si el ítem se acota. Así el hash de la redacción de ETMP176 no cambia.
+  - La columna se crea al aplicar el schema (`Db::migrateProgramaExamenesIfNeeded`) y también desde `guardar()`. En prod se agregó a mano con la consola.
+- **ETMP196:** `scripts/programas/etmp196_2026.sql`, cargado en prod. Tiene
+  3 competencias específicas, 3 genéricas y 2 de sello, con los mismos
+  códigos de ETMP176 porque el texto es el mismo, y 5 resultados de
+  aprendizaje. El cruce propuesto:
+  - U1, PEATC: técnica y control de calidad, solo PEATC.
+  - U2, diagnóstico diferencial e identificar alteraciones: resultados y alteraciones. Se acotan a todos los potenciales y las EOA, porque el texto dice "mediante electrofisiología", no solo los de la unidad.
+  - U2, informar supervisado y oportuno: informe escrito y registro en la ficha (dejar el informe).
+  - U3, VEMP: técnica y control de calidad, solo cVEMP y oVEMP.
+  - Competencias: igual que ETMP176. Inglés, TIC, trabajo en equipo, calidad y autonomía de sello no se miden en LabSim.
+
+  El docente lo corrige en Avance.
+
 ## El informe de cierre se cruza con el programa de la asignatura (2026-11-29)
 
 El docente pidió cruzar el informe de cierre con los resultados de

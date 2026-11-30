@@ -332,6 +332,16 @@ final class Db
     }
 
     /**
+     * course_programa.examenes: un ítem del programa acotado a sus exámenes
+     * (ver ProgramaCurso). Lo llama también guardar(), por si nadie aplicó
+     * el schema todavía.
+     */
+    public static function migrateProgramaExamenesIfNeeded(): void
+    {
+        self::addColumnIfMissing(self::get(), 'course_programa', 'examenes', "TEXT NOT NULL DEFAULT '[]'");
+    }
+
+    /**
      * attendances.montaje_reinicio: el docente reinicia desde el panel el
      * montaje de electrodos de un alumno (dashboard.php, "Reiniciar
      * montaje"); la app lo lee con el sync (`SELECT *`) y empieza de cero.

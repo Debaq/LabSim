@@ -163,9 +163,14 @@ TXT;
                 $noMide[] = $nombre;
             } elseif ($it['cobertura'] !== null) {
                 $c = $it['cobertura'];
-                $medidos[] = ['item' => $nombre, 'lo_respalda' => array_map(static function ($k) { return ProgramaCurso::AMBITOS[$k][0]; }, $it['evidencia']),
+                $m = ['item' => $nombre, 'lo_respalda' => array_map(static function ($k) { return ProgramaCurso::AMBITOS[$k][0]; }, $it['evidencia']),
                     'logro_pct' => $c['pct'], 'atenciones' => $c['atenciones'],
                     'estudiante_mas_bajo_y_mas_alto_pct' => $c['estudiantes'][2] > 1 ? [$c['estudiantes'][0], $c['estudiantes'][1]] : null];
+                // solo si el ítem se acota: sin eso los hechos (y su hash) quedan como antes
+                if (!empty($it['examenes'])) {
+                    $m['solo_en_los_examenes'] = ProgramaCurso::nombreExamenes($it['examenes']);
+                }
+                $medidos[] = $m;
             }
         }
         return ['programa_de_la_asignatura' => ['medidos_en_labsim' => $medidos, 'no_se_miden_en_labsim' => $noMide]];

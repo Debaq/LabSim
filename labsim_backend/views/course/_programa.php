@@ -16,7 +16,15 @@ $checks = static function (array $marcados) use ($ambitos): void {
     }
     echo '</div>';
 };
-$campos = static function (array $it) use ($checks): void { ?>
+$checksExamenes = static function (array $marcados): void {
+    echo '<div class="checkbox-list">';
+    foreach (ProgramaCurso::examenes() as $k => $nombre) {
+        echo '<label><input type="checkbox" name="examenes[]" value="' . $k . '"'
+            . (in_array($k, $marcados, true) ? ' checked' : '') . '> ' . htmlspecialchars($nombre) . '</label>';
+    }
+    echo '</div>';
+};
+$campos = static function (array $it) use ($checks, $checksExamenes): void { ?>
     <div class="row">
         <label class="field-label">Tipo
             <select name="tipo" class="select input--auto">
@@ -32,7 +40,9 @@ $campos = static function (array $it) use ($checks): void { ?>
         <textarea name="texto" class="textarea" rows="2" required><?= htmlspecialchars((string) ($it['texto'] ?? '')) ?></textarea>
     </label>
     <div class="field-label">Lo respalda en LabSim <span class="help">(sin marcar: el informe dice que no se mide en LabSim)</span></div>
-    <?php $checks($it['evidencia'] ?? []);
+    <?php $checks($it['evidencia'] ?? []); ?>
+    <div class="field-label">Solo en estos exámenes <span class="help">(sin marcar: toda la atención; la entrevista y la ficha cuentan siempre)</span></div>
+    <?php $checksExamenes($it['examenes'] ?? []);
 };
 ?>
 <div class="card" id="programa">
@@ -57,7 +67,8 @@ $campos = static function (array $it) use ($checks): void { ?>
                     <?php if ($it['unidad'] !== ''): ?><div class="help help--xs"><?= htmlspecialchars($it['unidad']) ?></div><?php endif; ?>
                 </td>
                 <td><?= $it['evidencia'] ? htmlspecialchars(implode(', ', array_map(static function ($k) use ($ambitos) { return $ambitos[$k][0]; }, $it['evidencia'])))
-                    : '<span class="muted">No se mide en LabSim</span>' ?></td>
+                    : '<span class="muted">No se mide en LabSim</span>' ?>
+                    <?php if ($it['evidencia'] && $it['examenes']): ?><div class="help help--xs">Solo <?= htmlspecialchars(ProgramaCurso::nombreExamenes($it['examenes'])) ?></div><?php endif; ?></td>
                 <td>
                     <details class="row-menu objetivo-editar">
                         <summary class="btn btn--ghost btn--xs" title="Editar">✎</summary>

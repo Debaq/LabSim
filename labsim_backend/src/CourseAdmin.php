@@ -169,7 +169,8 @@ final class CourseAdmin
             case 'programa_guardar':
                 $id = (int) ($post['programa_id'] ?? 0);
                 $err = ProgramaCurso::guardar($courseId, $id, (string) ($post['tipo'] ?? ''), (string) ($post['codigo'] ?? ''),
-                    (string) ($post['unidad'] ?? ''), (string) ($post['texto'] ?? ''), array_map('strval', (array) ($post['evidencia'] ?? [])));
+                    (string) ($post['unidad'] ?? ''), (string) ($post['texto'] ?? ''), array_map('strval', (array) ($post['evidencia'] ?? [])),
+                    array_map('strval', (array) ($post['examenes'] ?? [])));
                 if ($err !== null) {
                     $res['error'] = $err;
                     break;

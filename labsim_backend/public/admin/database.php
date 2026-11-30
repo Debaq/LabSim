@@ -78,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'tokens de anamnesis' => static fn() => Db::migrateLlmAnamnesisTokensIfNeeded(),
                 'sala del caso' => static fn() => Db::migrateSalaIfNeeded(),
                 'reinicio del montaje de electrodos' => static fn() => Db::migrateMontajeReinicioIfNeeded(),
+                'exámenes de cada ítem del programa' => static fn() => Db::migrateProgramaExamenesIfNeeded(),
                 'consumo de la API del LLM' => static fn() => Db::migrateLlmUsageIfNeeded(),
                 'equipos del laboratorio' => static fn() => Db::migrateAppEquiposIfNeeded(),
                 'historia clínica del paciente' => static fn() => Db::migratePatientHistoriaClinicaIfNeeded(),

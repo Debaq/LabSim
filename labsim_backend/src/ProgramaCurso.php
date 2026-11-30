@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/Db.php';
+require_once __DIR__ . '/AtencionTecnica.php';
 
 /**
  * El programa de la asignatura de un curso (tabla course_programa): sus
@@ -18,6 +19,12 @@ require_once __DIR__ . '/Db.php';
  * cae en un solo ámbito (ambito()); la cobertura de un ítem es el logro
  * ponderado de los pasos de sus ámbitos, igual que el puntaje de la
  * técnica: un paso cuenta una vez aunque el ítem tenga varios ámbitos.
+ *
+ * Un ítem puede acotarse además a sus exámenes ('examenes'): el resultado
+ * de la unidad del PEATC se mide solo con los pasos del PEATC, aunque el
+ * curso también haya hecho audiometrías. Sin exámenes marcados cuenta toda
+ * la atención. La ficha y la entrevista son de toda atención y entran
+ * siempre.
  */
 final class ProgramaCurso
 {
@@ -83,6 +90,36 @@ final class ProgramaCurso
     /** Secciones enteras de un ámbito: elegir las pruebas es leer el cuadro. */
     private const POR_SECCION = ['ficha' => 'informacion', 'entrevista' => 'informacion', 'pertinencia' => 'identificacion'];
 
+    /** Exámenes a los que se acota un ítem: los de la atención menos la ficha y la entrevista. */
+    public static function examenes(): array
+    {
+        return array_diff_key(AtencionTecnica::CORTOS, ['ficha' => true, 'entrevista' => true]);
+    }
+
+    /**
+     * El examen de un paso ('sección|texto'): su sección, 'audiometria' para
+     * las del audiómetro, y '' para la ficha y la entrevista (de toda la atención).
+     */
+    public static function examen(string $clave): string
+    {
+        $p = strpos($clave, '|');
+        $sec = $p === false ? '' : substr($clave, 0, $p);
+        if (in_array($sec, AudiometriaTecnica::SECCIONES, true)) {
+            return 'audiometria';
+        }
+        return $sec === 'ficha' || $sec === 'entrevista' ? '' : $sec;
+    }
+
+    /** ¿El paso cuenta para un ítem acotado a $examenes (vacío: a todo)? */
+    private static function enExamenes(string $clave, array $examenes): bool
+    {
+        if ($examenes === []) {
+            return true;
+        }
+        $ex = self::examen($clave);
+        return $ex === '' || in_array($ex, $examenes, true);
+    }
+
     /** El ámbito de un paso ('sección|texto'). */
     public static function ambito(string $clave): string
     {
@@ -117,8 +154,11 @@ final class ProgramaCurso
         return $out;
     }
 
-    /** La cobertura de un conjunto de ámbitos (un ítem del programa), o null sin pasos medidos. */
-    public static function cobertura(array $registros, array $ambitos, int $minPaso = 10): ?array
+    /**
+     * La cobertura de un conjunto de ámbitos (un ítem del programa), acotada
+     * a sus exámenes si tiene, o null sin pasos medidos.
+     */
+    public static function cobertura(array $registros, array $ambitos, int $minPaso = 10, array $examenes = []): ?array
     {
         if ($ambitos === []) {
             return null;
@@ -129,7 +169,7 @@ final class ProgramaCurso
         foreach ($registros as $r) {
             $n = $d = 0.0;
             foreach ($r['reglas'] as $k => [$c, $l, $p]) {
-                if (!in_array(self::ambito((string) $k), $ambitos, true)) {
+                if (!in_array(self::ambito((string) $k), $ambitos, true) || !self::enExamenes((string) $k, $examenes)) {
                     continue;
                 }
                 $n += $p * $l;
@@ -188,10 +228,23 @@ final class ProgramaCurso
         return ($it['tipo'] === 'competencia' ? 'la competencia' : 'el resultado') . ' «' . $t . '»';
     }
 
-    /** "control de calidad y registro en la ficha". */
-    public static function nombreAmbitos(array $ambitos): string
+    /** "control de calidad y registro en la ficha", y " (cVEMP y oVEMP)" si se acota a exámenes. */
+    public static function nombreAmbitos(array $ambitos, array $examenes = []): string
     {
         $n = array_map(static function ($k) { return mb_strtolower(self::AMBITOS[$k][0]); }, $ambitos);
+        return self::enumerar($n) . ($examenes === [] ? '' : ' (' . self::nombreExamenes($examenes) . ')');
+    }
+
+    /** "PEATC, ECochG y ASSR". */
+    public static function nombreExamenes(array $examenes): string
+    {
+        $ex = self::examenes();
+        return self::enumerar(array_map(static function ($k) use ($ex) { return $ex[$k] ?? $k; }, $examenes));
+    }
+
+    private static function enumerar(array $n): string
+    {
+        $n = array_values($n);
         return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' y ' . end($n) : (string) ($n[0] ?? '');
     }
 
@@ -216,13 +269,14 @@ final class ProgramaCurso
             if ($it['cobertura'] === null) {
                 continue;
             }
-            $k = implode(',', $it['evidencia']);
-            $g[$k] = $g[$k] ?? ['ambitos' => $it['evidencia'], 'items' => [], 'cobertura' => $it['cobertura']];
+            $ex = $it['examenes'] ?? [];
+            $k = implode(',', $it['evidencia']) . '|' . implode(',', $ex);
+            $g[$k] = $g[$k] ?? ['ambitos' => $it['evidencia'], 'examenes' => $ex, 'items' => [], 'cobertura' => $it['cobertura']];
             $g[$k]['items'][] = $it;
         }
         if ($g === []) {
             foreach ($porAmbito as $amb => $c) {
-                $g[$amb] = ['ambitos' => [$amb], 'items' => [], 'cobertura' => $c];
+                $g[$amb] = ['ambitos' => [$amb], 'examenes' => [], 'items' => [], 'cobertura' => $c];
             }
         }
         $g = array_values($g);
@@ -260,8 +314,10 @@ final class ProgramaCurso
             if (($r['paso'] ?? '') !== '') {
                 $pasos[] = $r['paso'];
                 $amb = self::ambito($r['paso']);
+                // las fijas sin sección son del audiómetro (InformeCierre::PASO_RECOMENDACION)
+                $paso = strpos($r['paso'], '|') === 0 ? 'aereos' . $r['paso'] : $r['paso'];
                 foreach ($programa as $it) {
-                    if ($it['cobertura'] !== null && in_array($amb, $it['evidencia'], true)) {
+                    if ($it['cobertura'] !== null && in_array($amb, $it['evidencia'], true) && self::enExamenes($paso, $it['examenes'] ?? [])) {
                         $r['programa'][] = $it;
                     }
                 }
@@ -286,12 +342,13 @@ final class ProgramaCurso
             if ($libres === []) {
                 continue;
             }
-            $quien = $g['items'] ? 'En ' . self::listaItems($g['items']) . ', que LabSim respalda con ' . self::nombreAmbitos($g['ambitos']) . ','
-                : 'En ' . self::nombreAmbitos($g['ambitos']);
+            $nombre = self::nombreAmbitos($g['ambitos'], $g['examenes'] ?? []);
+            $quien = $g['items'] ? 'En ' . self::listaItems($g['items']) . ', que LabSim respalda con ' . $nombre . ','
+                : 'En ' . $nombre;
             $rango = $c['estudiantes'][2] > 1 ? sprintf(' (entre %d y %d %% por estudiante)', $c['estudiantes'][0], $c['estudiantes'][1]) : '';
             $lp = array_map(static function ($d) { return '«' . rtrim($d['paso'], '.') . '» (' . $d['pct'] . ' %)'; }, array_values($libres));
             $out[] = [
-                'titulo' => 'Reforzar ' . self::nombreAmbitos($g['ambitos']),
+                'titulo' => 'Reforzar ' . $nombre,
                 'evidencia' => sprintf('%s el curso logró %d %%%s. Lo más bajo: %s.', $quien, $c['pct'], $rango,
                     count($lp) > 1 ? $lp[0] . ' y ' . $lp[1] : $lp[0]),
                 'accion' => count($lp) > 1 ? 'Trabajar esos dos pasos en el práctico y pedirlos en la pauta de evaluación.'
@@ -323,7 +380,7 @@ final class ProgramaCurso
     public static function cruzar(array $items, array $registros, int $minPaso = 10): array
     {
         return array_map(static function (array $it) use ($registros, $minPaso): array {
-            $it['cobertura'] = self::cobertura($registros, $it['evidencia'], $minPaso);
+            $it['cobertura'] = self::cobertura($registros, $it['evidencia'], $minPaso, $it['examenes'] ?? []);
             return $it;
         }, $items);
     }
@@ -354,11 +411,13 @@ final class ProgramaCurso
     {
         $ev = json_decode((string) ($f['evidencia'] ?? '[]'), true);
         $f['evidencia'] = array_values(array_intersect(array_keys(self::AMBITOS), is_array($ev) ? $ev : []));
+        $ex = json_decode((string) ($f['examenes'] ?? '[]'), true);
+        $f['examenes'] = array_values(array_intersect(array_keys(self::examenes()), is_array($ex) ? $ex : []));
         return $f;
     }
 
     /** null si quedó guardado, o el error. $id 0 = nuevo. */
-    public static function guardar(int $courseId, int $id, string $tipo, string $codigo, string $unidad, string $texto, array $evidencia): ?string
+    public static function guardar(int $courseId, int $id, string $tipo, string $codigo, string $unidad, string $texto, array $evidencia, array $examenes = []): ?string
     {
         $texto = trim(preg_replace('/\s+/u', ' ', $texto));
         if ($texto === '') {
@@ -368,18 +427,20 @@ final class ProgramaCurso
             return 'Tipo desconocido.';
         }
         $ev = json_encode(array_values(array_intersect(array_keys(self::AMBITOS), $evidencia)));
+        $ex = json_encode(array_values(array_intersect(array_keys(self::examenes()), $examenes)));
         $pdo = Db::get();
+        Db::migrateProgramaExamenesIfNeeded();
         if ($id > 0) {
-            $pdo->prepare('UPDATE course_programa SET tipo = ?, codigo = ?, unidad = ?, texto = ?, evidencia = ? WHERE id = ? AND course_id = ?')
-                ->execute([$tipo, mb_substr(trim($codigo), 0, 20), mb_substr(trim($unidad), 0, 120), mb_substr($texto, 0, 1000), $ev, $id, $courseId]);
+            $pdo->prepare('UPDATE course_programa SET tipo = ?, codigo = ?, unidad = ?, texto = ?, evidencia = ?, examenes = ? WHERE id = ? AND course_id = ?')
+                ->execute([$tipo, mb_substr(trim($codigo), 0, 20), mb_substr(trim($unidad), 0, 120), mb_substr($texto, 0, 1000), $ev, $ex, $id, $courseId]);
             return null;
         }
         $stmt = $pdo->prepare('SELECT COALESCE(MAX(orden), 0) + 1 FROM course_programa WHERE course_id = ?');
         $stmt->execute([$courseId]);
         $orden = (int) $stmt->fetchColumn();
         $stmt->closeCursor();   // ver Db::get: lectura abierta + escritura = "database is locked"
-        $pdo->prepare('INSERT INTO course_programa (course_id, tipo, codigo, unidad, texto, evidencia, orden) VALUES (?, ?, ?, ?, ?, ?, ?)')
-            ->execute([$courseId, $tipo, mb_substr(trim($codigo), 0, 20), mb_substr(trim($unidad), 0, 120), mb_substr($texto, 0, 1000), $ev, $orden]);
+        $pdo->prepare('INSERT INTO course_programa (course_id, tipo, codigo, unidad, texto, evidencia, examenes, orden) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+            ->execute([$courseId, $tipo, mb_substr(trim($codigo), 0, 20), mb_substr(trim($unidad), 0, 120), mb_substr($texto, 0, 1000), $ev, $ex, $orden]);
         return null;
     }
 

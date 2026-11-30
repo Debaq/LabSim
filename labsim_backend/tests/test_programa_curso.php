@@ -112,3 +112,28 @@ t_eq(ProgramaCurso::recomendaciones([], [], ['informacion' => $cob(85, [$d('entr
 $ext = ProgramaCurso::extremos($prog);
 t_eq([$ext['bajo']['cobertura']['pct'], $ext['alto']['cobertura']['pct']], [29, 77], 'Programa: lo más bajo y lo más alto');
 t_eq(ProgramaCurso::extremos([]), null, 'Programa: sin programa no hay extremos');
+
+// ---- ítems acotados a sus exámenes (ETMP196: un resultado por unidad) -----
+t_eq([ProgramaCurso::examen('aereos|Se parte por el oído mejor.'), ProgramaCurso::examen('pertinencia|Toda audiometría lleva LDL.'),
+    ProgramaCurso::examen('cvemp|Marcaje: P13.'), ProgramaCurso::examen('entrevista|Vértigo o mareo.')],
+    ['audiometria', 'audiometria', 'cvemp', ''], 'Examen: el audiómetro, un equipo y la entrevista (de toda atención)');
+t_true(!isset(ProgramaCurso::examenes()['ficha']) && isset(ProgramaCurso::examenes()['peatc']), 'Examen: se acota a exámenes, no a la ficha');
+$pot = [
+    $reg(1, ['entrevista|Motivo de consulta: qué lo trae.' => [true, 1.0, 1], 'peatc|Replica la curva.' => [true, 1.0, 1],
+        'cvemp|Rechazo de artefacto activo.' => [false, 0.0, 1], 'aereos|Se verifica el umbral con 2 de 3.' => [false, 0.0, 1]]),
+];
+t_eq(ProgramaCurso::cobertura($pot, ['calidad'], 1)['pct'], 33, 'Exámenes: sin acotar entra todo el control de calidad');
+t_eq(ProgramaCurso::cobertura($pot, ['calidad'], 1, ['peatc'])['pct'], 100, 'Exámenes: el resultado del PEATC, solo con el PEATC');
+t_eq(ProgramaCurso::cobertura($pot, ['calidad'], 1, ['cvemp', 'ovemp'])['pct'], 0, 'Exámenes: el de los VEMP, solo con los VEMP');
+t_eq(ProgramaCurso::cobertura($pot, ['informacion', 'calidad'], 1, ['peatc'])['pct'], 100, 'Exámenes: la entrevista entra siempre');
+t_eq(ProgramaCurso::cobertura($pot, ['calidad'], 1, ['assr']), null, 'Exámenes: sin ese examen no hay datos');
+$porEx = [
+    $it('resultado', '', 'PEATC.', ['calidad'], $cob(80)) + ['examenes' => ['peatc']],
+    $it('resultado', '', 'VEMP.', ['calidad'], $cob(40)) + ['examenes' => ['cvemp', 'ovemp']],
+];
+$gs = ProgramaCurso::grupos($porEx);
+t_eq(array_map(static function ($g) { return [$g['cobertura']['pct'], $g['examenes']]; }, $gs), [[40, ['cvemp', 'ovemp']], [80, ['peatc']]],
+    'Exámenes: mismos ámbitos en distintos exámenes no se juntan');
+t_eq(ProgramaCurso::nombreAmbitos(['calidad'], ['cvemp', 'ovemp']), 'control de calidad (cVEMP y oVEMP)', 'Exámenes: el nombre los dice');
+$fija = [['titulo' => 'Verificar el umbral con 2 de 3', 'evidencia' => '', 'accion' => '', 'alumnos' => [], 'motivo' => '', 'paso' => '|Se verifica el umbral con 2 de 3']];
+t_eq(ProgramaCurso::recomendaciones($fija, $porEx, [])[0]['programa'], [], 'Exámenes: la recomendación del audiómetro no cae en los ítems de potenciales');
