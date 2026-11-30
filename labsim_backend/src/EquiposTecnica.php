@@ -61,7 +61,8 @@ final class EquiposTecnica
      * Evalúa los tres equipos sobre las filas de action_logs de UNA atención
      * (payload decodificado, en orden). $extra: 'informe_otoscopia' (data del
      * informe OTOSCOPIA o null) y 'tipos_otoscopia' (['od' => tipo de la
-     * biblioteca de otoscopías o null, 'oi' => ...]) y 'chat' (mensajes
+     * biblioteca de otoscopías o null, 'oi' => ...]), 'fecha_otoscopia'
+     * (Y-m-d en que se creó ese informe) y 'chat' (mensajes
      * del chat con el paciente, para la entrevista).
      *
      * @return array{entrevista:?array, otoscopia:?array, acumetria:?array, impedanciometria:?array}
@@ -76,7 +77,8 @@ final class EquiposTecnica
             'ficha' => $ficha,
             'entrevista' => EntrevistaTecnica::evaluar($extra['chat'] ?? [], $caso, (bool) ($extra['anamnesis_completa'] ?? true),
                 (bool) ($ficha['revisada'] ?? false)),
-            'otoscopia' => OtoscopiaTecnica::evaluar($logs, $caso, $extra['informe_otoscopia'] ?? null, $extra['tipos_otoscopia'] ?? [], $extra['chat'] ?? []),
+            'otoscopia' => OtoscopiaTecnica::evaluar($logs, $caso, $extra['informe_otoscopia'] ?? null, $extra['tipos_otoscopia'] ?? [], $extra['chat'] ?? [],
+                $extra['fecha_otoscopia'] ?? null),
             'acumetria' => AcumetriaTecnica::evaluar($logs, $caso, $extra['informe_otoscopia'] ?? null, $extra['chat'] ?? []),
             'impedanciometria' => ImpedanciometriaTecnica::evaluar($logs, $caso, $extra['chat'] ?? []),
         ];
@@ -134,8 +136,10 @@ final class EquiposTecnica
      * 11: polisomnografía con la noche de verdad (PsgTecnica) (2026-11-29).
      * 12: la conclusión de los potenciales (ConclusionTecnica) y el informe
      *     de otoscopía como paso (2026-11-29).
+     * 13: otoscopía de antes del otoscopio de la app (OTOSCOPIO_DESDE): se
+     *     evalúa solo con el informe del módulo anterior (2026-11-30).
      */
-    public const CACHE_VERSION = 12;
+    public const CACHE_VERSION = 13;
 
     /** Los equipos de una atención, leyendo de la base lo que hace falta. */
     public static function paraAtencion(int $appointmentId, int $studentId): array
@@ -272,6 +276,7 @@ final class EquiposTecnica
             }
             $res = self::evaluar($logs[$ap] ?? [], $caso, [
                 'informe_otoscopia' => $inf['OTOSCOPIA']['data'] ?? null, 'tipos_otoscopia' => $tiposPorCaso[$c['case_id']],
+                'fecha_otoscopia' => $inf['OTOSCOPIA']['creado'] ?? null,
                 'chat' => $chats[$ap] ?? [], 'anamnesis_completa' => $c['completa'], 'potenciales' => self::potenciales($inf),
                 'informes_equipos' => array_filter([
                     'EOA' => $inf['EOA']['data'] ?? null, 'AABR' => $inf['AABR']['data'] ?? null, 'ASSR' => $inf['ASSR']['data'] ?? null,
@@ -322,7 +327,7 @@ final class EquiposTecnica
         try {
  $ph = implode(',', array_fill(0, count($attendanceIds), '?'));
             $tipos = "'" . implode("', '", array_keys(PotencialesTecnica::EXAMEN_DE_INFORME)) . "'";
-            $sql = "SELECT r.attendance_id, r.tipo, r.data, r.updated_at%s FROM reports r%s
+            $sql = "SELECT r.attendance_id, r.tipo, r.data, r.created_at, r.updated_at%s FROM reports r%s
                      WHERE r.tipo IN ('OTOSCOPIA', 'EOA', 'AABR', 'ASSR', 'POLISOMNOGRAFIA', {$tipos}) AND r.attendance_id IN ({$ph})";
             try {
                 // Con la verdad del generador (report_verdad), si ya está la tabla.
@@ -339,6 +344,7 @@ final class EquiposTecnica
                 $v = isset($r['verdad']) ? json_decode((string) $r['verdad'], true) : null;
                 $out[(int) $r['attendance_id']][(string) $r['tipo']] = [
                     'data' => is_array($d) ? $d : null,
+                    'creado' => substr((string) $r['created_at'], 0, 10),
                     'updated_at' => (string) $r['updated_at'] . '|' . (string) ($r['verdad_at'] ?? ''),
                     'verdad' => is_array($v) ? ReportVerdad::utilizable($v, (string) $r['origen']) : null,
                 ];

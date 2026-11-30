@@ -103,11 +103,16 @@ final class OtoscopiaTecnica
     /** Lo que en el informe cuenta como "sin hallazgos". */
     private const SIN_HALLAZGO = ['cae_normal'];
 
-    public static function evaluar(array $logs, array $caso, ?array $informe = null, array $tipos = [], array $chat = []): ?array
+    public static function evaluar(array $logs, array $caso, ?array $informe = null, array $tipos = [], array $chat = [],
+        ?string $fechaInforme = null): ?array
     {
         $vistas = EquiposTecnica::filas($logs, ['ot_otoscopio', 'ot_especulo_grande']);
         if (!$vistas) {
-            return null;
+            // Antes del otoscopio de la app (EquiposTecnica::OTOSCOPIO_DESDE)
+            // la otoscopía era el módulo anterior: no registraba la técnica,
+            // pero el informe quedó guardado y se evalúa con eso.
+            return is_array($informe) && $fechaInforme !== null && $fechaInforme < EquiposTecnica::OTOSCOPIO_DESDE
+                ? self::soloInforme($caso, $informe, $tipos) : null;
         }
         $edad = (float) ($vistas[0]['payload']['edad'] ?? ($caso['edad'] ?? 30));
         $reglas = [];
@@ -201,25 +206,8 @@ final class OtoscopiaTecnica
             ];
             // Lo informado contra lo que muestra la foto: lo que cargó el
             // docente en la ficha; si no, el tipo de la foto de la base.
-            $lado = strtolower(self::OIDOS[$o]);
-            $verdad = CaseBuilder::otoscopiaHallazgos($caso['Otoscopia']['hallazgos'][$lado] ?? null);
-            $tipo = $tipos[$lado] ?? null;
-            if (is_array($informe) && $verdad['definida'] && ($verdad['normal'] || $verdad['cae'] || $verdad['cuadrantes'])) {
-                $r[] = self::compararHallazgos($verdad, $informe, $lado);
-            } elseif ($tipo !== null && isset(self::HALLAZGOS_TIPO[$tipo]) && is_array($informe)) {
-                $marcados = self::marcados($informe, $lado);
-                $esperados = self::HALLAZGOS_TIPO[$tipo];
-                $ok = $esperados === []
-                    ? array_diff($marcados, self::SIN_HALLAZGO) === []
-                    : array_intersect($esperados, $marcados) !== [];
-                $r[] = [
-                    'texto' => 'El informe dice lo que se ve en la membrana y el conducto.',
-                    'cumple' => $ok,
-                    'detalle' => $ok ? 'Lo informado calza con la imagen.' : 'Lo informado no calza con la imagen.',
-                    'detalle_docente' => 'Imagen: ' . str_replace('_', ' ', $tipo) . ' (de la base). Informó: '
-                        . ($marcados ? implode(', ', array_map([self::class, 'etiqueta'], $marcados)) : 'nada marcado') . '.',
-                    'peso' => 2,
-                ];
+            if (is_array($informe) && ($h = self::hallazgosOido($caso, $tipos, $informe, strtolower(self::OIDOS[$o]))) !== null) {
+                $r[] = $h;
             }
             $oidos[self::OIDOS[$o]] = $r;
         }
@@ -233,6 +221,79 @@ final class OtoscopiaTecnica
             'peso' => 1,
         ];
         return ['hecha' => true, 'reglas' => $reglas, 'oidos' => $oidos, 'observaciones' => $obs];
+    }
+
+    /**
+     * Otoscopía del módulo anterior al otoscopio de la app: no hay registro
+     * de cómo se examinó (explicación, tracción, espéculo, por qué oído se
+     * empezó), así que se evalúa lo que sí quedó: el informe, qué oídos
+     * describe y si lo descrito calza con la foto. Sin nada escrito en
+     * ningún oído no hay qué evaluar.
+     */
+    private static function soloInforme(array $caso, array $informe, array $tipos): ?array
+    {
+        $descritos = [];
+        foreach (self::OIDOS as $o => $nombre) {
+            $lado = strtolower($nombre);
+            if (self::marcados($informe, $lado) || trim((string) ($informe[$lado]['observaciones'] ?? '')) !== '') {
+                $descritos[] = $o;
+            }
+        }
+        if (!$descritos) {
+            return null;
+        }
+        $reglas = [[
+            'texto' => 'Se examinan los dos oídos.',
+            'cumple' => count($descritos) === 2,
+            'logro' => count($descritos) / 2,
+            'detalle' => count($descritos) === 2 ? 'El informe describe los dos.' : 'El informe describe solo ' . self::OIDOS[$descritos[0]] . '.',
+            'peso' => 2,
+        ]];
+        $oidos = [];
+        foreach ($descritos as $o) {
+            $h = self::hallazgosOido($caso, $tipos, $informe, strtolower(self::OIDOS[$o]));
+            $oidos[self::OIDOS[$o]] = $h !== null ? [$h] : [];
+        }
+        $reglas[] = [
+            'texto' => 'Se deja el informe de otoscopía.',
+            'cumple' => true,
+            'detalle' => 'Quedó registrado.',
+            'peso' => 1,
+        ];
+        return ['hecha' => true, 'solo_informe' => true, 'reglas' => $reglas, 'oidos' => $oidos, 'observaciones' => [
+            'Atención anterior al otoscopio de la app: la explicación al paciente, la tracción, el espéculo y el orden de los oídos '
+            . 'no quedaron registrados, así que se evalúa solo el informe.',
+        ]];
+    }
+
+    /**
+     * Lo informado de un oído contra lo que muestra la foto: lo que cargó el
+     * docente en la ficha; si no, el tipo de la foto de la base. null si no
+     * hay contra qué comparar.
+     */
+    private static function hallazgosOido(array $caso, array $tipos, array $informe, string $lado): ?array
+    {
+        $verdad = CaseBuilder::otoscopiaHallazgos($caso['Otoscopia']['hallazgos'][$lado] ?? null);
+        $tipo = $tipos[$lado] ?? null;
+        if ($verdad['definida'] && ($verdad['normal'] || $verdad['cae'] || $verdad['cuadrantes'])) {
+            return self::compararHallazgos($verdad, $informe, $lado);
+        }
+        if ($tipo === null || !isset(self::HALLAZGOS_TIPO[$tipo])) {
+            return null;
+        }
+        $marcados = self::marcados($informe, $lado);
+        $esperados = self::HALLAZGOS_TIPO[$tipo];
+        $ok = $esperados === []
+            ? array_diff($marcados, self::SIN_HALLAZGO) === []
+            : array_intersect($esperados, $marcados) !== [];
+        return [
+            'texto' => 'El informe dice lo que se ve en la membrana y el conducto.',
+            'cumple' => $ok,
+            'detalle' => $ok ? 'Lo informado calza con la imagen.' : 'Lo informado no calza con la imagen.',
+            'detalle_docente' => 'Imagen: ' . str_replace('_', ' ', $tipo) . ' (de la base). Informó: '
+                . ($marcados ? implode(', ', array_map([self::class, 'etiqueta'], $marcados)) : 'nada marcado') . '.',
+            'peso' => 2,
+        ];
     }
 
     /**

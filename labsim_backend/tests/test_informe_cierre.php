@@ -125,6 +125,12 @@ t_true(strpos($tx['hallazgos'][2]['texto'], 'bajó (67 % en los tres primeros, 6
 t_eq(InformeCierreTexto::titulo($inf), 'Cierre del segundo semestre 2026', 'Texto: título');
 t_eq(InformeCierreTexto::desdeCuando($inf), ['la otoscopía' => '2026-11-13', 'los diapasones' => '2026-11-13', 'la tinnitumetría' => '2026-11-13',
     'la duración de cada tono' => '2026-10-09'], 'Texto: desde cuándo se midió cada cosa, sacado de los datos');
+$conVieja = $inf;
+$conVieja['pacientes'][0]['examenes'][] = 'otoscopia';
+t_eq(array_slice(InformeCierreTexto::desdeCuando($conVieja), 0, 2), ['los diapasones' => '2026-11-13',
+    'la tinnitumetría' => '2026-11-13'], 'Texto: con otoscopías del módulo anterior, la otoscopía no "empieza" a mitad del periodo');
+t_eq(InformeCierreTexto::desdeCuando($conVieja)['la técnica del otoscopio (antes se evalúa por el informe)'] ?? null, EquiposTecnica::OTOSCOPIO_DESDE,
+    'Texto: se avisa desde cuándo se evalúa la técnica del otoscopio');
 // Si los estudiantes confirman el umbral, el hallazgo cambia.
 $otro = $inf;
 $otro['kpis']['verificacion'] = 85;

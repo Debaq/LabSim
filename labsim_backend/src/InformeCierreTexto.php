@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/InformeCierre.php';
 require_once __DIR__ . '/ProgramaCurso.php';
+require_once __DIR__ . '/EquiposTecnica.php';
 
 /**
  * El texto fijo del informe de cierre: el resumen y los hallazgos armados
@@ -205,7 +206,8 @@ final class InformeCierreTexto
     /**
      * Desde cuándo se midió cada cosa, sacado de los datos: la primera
      * atención con otoscopía, diapasones, tinnitumetría y duración del tono.
-     * Lo que se midió desde el inicio no aparece.
+     * Lo que se midió desde el inicio no aparece. Si hay otoscopías de antes
+     * del otoscopio de la app, se avisa desde cuándo se evalúa su técnica.
      *
      * @return array<string,string> [qué => Y-m-d]
      */
@@ -232,6 +234,14 @@ final class InformeCierreTexto
             if ($d !== null && $d !== $primero) {
                 $out[$que] = $d;
             }
+        }
+        // Otoscopías del módulo anterior al otoscopio de la app: se evalúan
+        // solo por el informe (OtoscopiaTecnica::soloInforme).
+        $antes = $buscar(static function ($p) {
+            return in_array('otoscopia', $p['examenes'], true) && $p['fecha'] < EquiposTecnica::OTOSCOPIO_DESDE;
+        });
+        if ($antes !== null && !isset($out['la otoscopía'])) {
+            $out['la técnica del otoscopio (antes se evalúa por el informe)'] = EquiposTecnica::OTOSCOPIO_DESDE;
         }
         return $out;
     }

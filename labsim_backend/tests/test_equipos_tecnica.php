@@ -263,6 +263,20 @@ t_eq($oi['cumple'], false, 'Otoscopía: marcó un hallazgo en un oído normal');
 $rr = eq_reglas($sec);
 t_eq(eq_busca($rr, 'menos probablemente'), false, 'Otoscopía: con la ficha cargada, OD es el alterado y empezó por OD');
 
+// ---- otoscopía del módulo anterior (antes del otoscopio de la app): solo el informe ----------
+$inf = ['od' => ['cuadrantes' => ['posterior_inferior' => ['perforation']], 'cae' => ['cae_otorrhea'], 'observaciones' => ''],
+    'oi' => ['cuadrantes' => [], 'cae' => [], 'observaciones' => '']];
+$sec = EquiposTecnica::evaluar([], $verdadCaso, ['informe_otoscopia' => $inf, 'fecha_otoscopia' => '2026-10-02'])['otoscopia'];
+t_eq([$sec['hecha'], $sec['solo_informe'], array_keys($sec['oidos'])], [true, true, ['OD']], 'Otoscopía antigua: se evalúa con el informe, el oído que describe');
+t_eq($sec['oidos']['OD'][0]['cumple'], true, 'Otoscopía antigua: lo informado contra la foto');
+$rr = eq_reglas($sec);
+t_eq([eq_busca($rr, 'dos oídos'), eq_busca($rr, 'Se deja el informe'), eq_busca($rr, 'Se le explica')], [false, true, 'no está'],
+    'Otoscopía antigua: un solo oído descrito, informe dejado, sin reglas de técnica');
+t_eq(EquiposTecnica::evaluar([], $verdadCaso, ['informe_otoscopia' => $inf, 'fecha_otoscopia' => EquiposTecnica::OTOSCOPIO_DESDE])['otoscopia'], null,
+    'Otoscopía: desde el otoscopio de la app, informe sin mirar no se evalúa como antigua');
+t_eq(EquiposTecnica::evaluar([], $verdadCaso, ['informe_otoscopia' => ['od' => ['observaciones' => ' '], 'oi' => []], 'fecha_otoscopia' => '2026-10-02'])['otoscopia'], null,
+    'Otoscopía antigua: informe vacío, nada que evaluar');
+
 // ---- entrevista: ¿preguntó por el acúfeno? -----------------------------------------------
 t_eq(EntrevistaTecnica::preguntaAcufeno('¿Ha sentido algún pitido o zumbido en los oídos?'), true, 'Entrevista: pregunta por pitido o zumbido');
 t_eq(EntrevistaTecnica::preguntaAcufeno('ese silbido, es en ambos oidos?'), true, 'Entrevista: pregunta por el silbido que contó');
