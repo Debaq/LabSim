@@ -370,7 +370,7 @@ if ($prog):
     <?php foreach ($inf['recomendaciones'] as $r): ?>
     <li><b><?= $h($r['titulo']) ?>.</b> <?= $h($r['evidencia']) ?>
         <div class="rec-a"><b>Qué hacer:</b> <?= $h($r['accion']) ?></div>
-        <?php if (!empty($r['programa'])): ?>
+        <?php if (!empty($r['programa']) && ($r['paso'] ?? '') !== ''): ?>
         <div class="rec-p"><b>Del programa:</b> <?= $h(ucfirst(ProgramaCurso::listaItems($r['programa']))) ?>.</div>
         <?php endif; ?>
         <?php if ($interno && $r['alumnos']): ?>
