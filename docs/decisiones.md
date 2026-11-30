@@ -108,6 +108,23 @@ ms en caliente; el tablero, 0,9-1,2 s.
     - **Medido en prod:** 7,9 s para 141 informes, y otra vez lento dos minutos después, porque el servidor no guarda en memoria lo leído.
     - **El arreglo:** se pide `INDEXED BY idx_reports_fechas`, y sin el índice, de la fila. Por el índice tarda 0 ms.
     - **La caché no se rehace:** la clave sale idéntica (mismas filas, columnas y orden), así que lo guardado sigue vigente.
+- **Prueba de carga con 200 alumnos (2026-11-30):** se simularon 200 alumnos con la cuenta `demo_curso_1`, cargando la base de prod.
+  - **Práctico normal, sin problemas:**
+    - 200 alumnos abriendo la app en 10 s: 100 % OK, mediana 0,17 s, peor 2,4 s.
+    - 3 minutos de práctico (sincronizar, subir logs y bandeja cada ~60 s): 100 % OK, mediana 0,46 s.
+    - El panel del docente durante el práctico: mediana 0,28 s.
+  - **Lo que se cayó:** "mis atenciones" leía todos los registros del alumno con su contenido en cada visita. El login desde Moodle (`lti/launch.php`) hacía lo mismo.
+    - Con los 87 mil registros de prueba en una cuenta, tardaba 34 s.
+    - El hosting atiende entre 10 y 25 peticiones a la vez. Con 25 alumnos simultáneos, hasta las sincronizaciones esperaron 26 s en cola, y con 50 vencieron.
+    - Un alumno real a fin de semestre tiene 18 a 21 mil registros (~4 MB): unos 7 a 8 s por login.
+  - **El arreglo: `SesionesAlumno`.**
+    - `alumno_sesiones` guarda por alumno el recorrido de `Metrics::buildSessions`: hasta qué registro llegó, cuántos contó, la sesión abierta y los totales de `summarizeSessions` por cita.
+    - Cada visita suma solo los registros nuevos. El índice nuevo `idx_logs_user_id (user_id, id)` los trae sin recorrer los demás, y también deja instantáneo el último registro de `Db::rastroAtencion`.
+    - Si se borraron registros ya contados (la cuenta no calza) o cambió `VERSION`, se rehace desde cero.
+    - Da lo mismo que Metrics: el resumen por cita, el resumen total, las atenciones distintas y la última atención.
+    - Verificado con tests (historiales al azar, de a trozos, con el estado pasando por JSON, borrados) y con los registros reales de 3 alumnos de prod (18 a 21 mil cada uno): resultado idéntico, estado de ~2 KB.
+  - **Lo que queda igual:** la ficha del alumno en el panel (`admin/student.php`) y `dashboard_report.php` siguen leyendo todo, porque necesitan cada acción para la línea de tiempo. Son del docente y de a uno.
+  - **La primera visita de cada alumno** recorre su historial una vez (lo mismo que antes en cada visita). Los alumnos nuevos de cada semestre parten sin registros.
 - **Aviso "Cargando datos…" (`public/js/cargando.js`):**
   - **Dónde:** en el panel y en el portal del alumno.
   - **Cuándo:** al seguir un enlace del sitio o enviar un formulario, si la página siguiente no llegó en 500 ms aparece un aviso encima. Las páginas se arman en el servidor y sin el aviso parecía que el clic no hacía nada.

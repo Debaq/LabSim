@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
-require_once __DIR__ . '/../../src/Metrics.php';
+require_once __DIR__ . '/../../src/SesionesAlumno.php';
 require_once __DIR__ . '/../../src/AudiometriaTecnica.php';
 require_once __DIR__ . '/../../src/AudiometriaTecnicaGrafico.php';
 
@@ -132,13 +132,12 @@ $misPacientesUrl = !$isPortalUser
 // Stats embebidas en la misma pantalla del código, solo para el alumno. El
 // docente no tiene resumen acá: para eso entra a la plataforma (el botón de
 // abajo). Antes se cargaba action_logs entero para armarle uno y, al pasar
-// las 180 mil filas, el hosting respondía 503 en el iframe de Moodle.
+// las 180 mil filas, el hosting respondía 503 en el iframe de Moodle. Y
+// después se releían todos los del alumno en cada login: 7 a 8 s a fin de
+// semestre; ahora salen al día de a poco (SesionesAlumno, 2026-11-30).
 if (!$isPortalUser) {
-    $stmt = Db::get()->prepare('SELECT * FROM action_logs WHERE user_id = ? ORDER BY id');
-    $stmt->execute([$userId]);
-    $myLogs = Metrics::decodeLogs($stmt->fetchAll());
-    $mySessions = Metrics::buildSessions($myLogs);
-    $mySummary = Metrics::summarizeSessions($mySessions);
+    $misSesiones = SesionesAlumno::deAlumno((int) $userId);
+    $mySummary = SesionesAlumno::resumen($misSesiones);
     // Los intentos de práctica libre se cuentan aparte, como en Mis
     // pacientes: si no, acá decía 5 atendidos y allá "3 + 2 de práctica".
     $citasPractica = [];
@@ -147,31 +146,15 @@ if (!$isPortalUser) {
         $stmt->execute([$userId]);
         $citasPractica = array_fill_keys(array_map('intval', array_column($stmt->fetchAll(), 'id')), true);
     }
-    $esPractica = static function (array $log) use ($citasPractica): bool {
-        return isset($citasPractica[(int) ($log['appointment_id'] ?? 0)]);
-    };
-    $myPracticas = Metrics::countAttentions(array_filter($myLogs, $esPractica));
+    [$myAttentions, $myPracticas] = SesionesAlumno::atenciones($misSesiones, $citasPractica);
     // Cuántos casos del libro lleva (lo mismo que ve arriba de las carpetas
     // en la práctica libre de la app).
     $avanceLibro = Practica::avance((int) $userId);
-    $myAttentions = Metrics::countAttentions(array_filter($myLogs, static function (array $l) use ($esPractica): bool {
-        return !$esPractica($l);
-    }));
 
     // Última atención: el logro de su técnica de audiometría en gráficos sin
     // palabras (ver AudiometriaTecnicaGrafico). Antes iba la franja de acciones del
     // dashboard docente, que al alumno no le decía nada.
-    $lastAttentionKey = null;
-    $lastAttentionEnd = null;
-    foreach ($mySessions as $s) {
-        if (!$s['con_paciente']) {
-            continue;
-        }
-        if ($lastAttentionEnd === null || $s['end'] > $lastAttentionEnd) {
-            $lastAttentionEnd = $s['end'];
-            $lastAttentionKey = ['appointment_id' => $s['appointment_id'], 'case_id' => $s['case_id']];
-        }
-    }
+    $lastAttentionKey = SesionesAlumno::ultimaAtencion($misSesiones);
     $lastAttentionAppt = null;
     $lastTecnica = null;
     if ($lastAttentionKey !== null) {
@@ -184,7 +167,7 @@ if (!$isPortalUser) {
             $stmt = Db::get()->prepare("SELECT 1 FROM attendances WHERE appointment_id = ? AND student_id = ? AND estado = 'atendido'");
             $stmt->execute([(int) $lastAttentionKey['appointment_id'], $userId]);
             if ($stmt->fetchColumn()) {
-                $lastTecnica = AudiometriaTecnica::paraAtencion((int) $lastAttentionKey['appointment_id'], (int) $userId, $myLogs);
+                $lastTecnica = AudiometriaTecnica::paraAtencion((int) $lastAttentionKey['appointment_id'], (int) $userId);
             }
         }
     }
@@ -196,7 +179,7 @@ if (!$isPortalUser) {
         $stmt = Db::get()->prepare("SELECT appointment_id FROM attendances WHERE student_id = ? AND estado = 'atendido' ORDER BY updated_at");
         $stmt->execute([$userId]);
         $citas = array_map('intval', array_column($stmt->fetchAll(), 'appointment_id'));
-        $tecnicas = AudiometriaTecnica::deAtenciones((int) $userId, $citas, $myLogs);
+        $tecnicas = AudiometriaTecnica::deAtenciones((int) $userId, $citas);
         foreach ($citas as $ap) {
             $pct = $tecnicas[$ap]['puntaje']['pct'] ?? null;
             if ($pct !== null) {

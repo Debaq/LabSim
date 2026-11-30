@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../bootstrap.php';
-require_once __DIR__ . '/../../src/Metrics.php';
+require_once __DIR__ . '/../../src/SesionesAlumno.php';
 
 /**
  * Historial de pacientes atendidos por el alumno logueado (vista propia,
@@ -57,18 +57,9 @@ if ($attendances) {
     }
 }
 
-$stmt = $pdo->prepare('SELECT user_id, client_ts, action, payload FROM action_logs WHERE user_id = ? ORDER BY id');
-$stmt->execute([$user['id']]);
-$allLogs = Metrics::decodeLogs($stmt->fetchAll());
-$sessions = Metrics::buildSessions($allLogs);
-
-$sessionsByAppt = [];
-foreach ($sessions as $s) {
-    if ($s['appointment_id'] === null) {
-        continue;
-    }
-    $sessionsByAppt[(int) $s['appointment_id']][] = $s;
-}
+// Las sesiones por cita, al día de a poco (ver SesionesAlumno): antes se
+// releía todo action_logs del alumno en cada visita.
+$sesionesPorCita = SesionesAlumno::porCita(SesionesAlumno::deAlumno((int) $user['id'], $pdo));
 
 $stmt = $pdo->prepare(
     'SELECT appointment_id, COUNT(*) AS n FROM llm_chat_logs WHERE student_id = ? GROUP BY appointment_id'
@@ -82,7 +73,6 @@ foreach ($stmt->fetchAll() as $row) {
 $items = [];
 foreach ($attendances as $a) {
     $apptId = (int) $a['appointment_id'];
-    $group = $sessionsByAppt[$apptId] ?? [];
     $items[] = [
         'appointment_id' => $apptId,
         'fecha' => $a['fecha'],
@@ -100,7 +90,7 @@ foreach ($attendances as $a) {
         'hora_real' => $a['hora_real'],
         'updated_at' => $a['updated_at'],
         'n_chat_messages' => $chatCounts[$apptId] ?? 0,
-        'stats' => Metrics::summarizeSessions($group),
+        'stats' => $sesionesPorCita[$apptId] ?? SesionesAlumno::resumir(null),
         'evolucion_comments' => $attendanceComments[(int) $a['id']]['evolucion'] ?? [],
         'procedimiento_comments' => $attendanceComments[(int) $a['id']]['procedimiento'] ?? [],
     ];

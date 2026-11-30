@@ -424,6 +424,9 @@ CREATE TABLE IF NOT EXISTS action_logs (
     received_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_logs_user_ts ON action_logs (user_id, client_ts);
+-- Los registros de un alumno desde uno dado (SesionesAlumno) y el último
+-- (Db::rastroAtencion) salen de acá sin recorrer los suyos uno por uno.
+CREATE INDEX IF NOT EXISTS idx_logs_user_id ON action_logs (user_id, id);
 
 -- Configuración compartida (equivalente a preferences.json / config_*.json,
 -- pero editable por el admin y sincronizada a todos). course_id NULL =
@@ -928,6 +931,17 @@ CREATE TABLE IF NOT EXISTS curso_avance_cache (
     clave TEXT NOT NULL,
     datos TEXT NOT NULL,              -- JSON de CourseAvanceCache::calcular()
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Las sesiones de cada alumno llevadas al día de a poco (SesionesAlumno):
+-- hasta qué registro se recorrió, la sesión abierta y los totales por cita.
+-- El login desde Moodle y "Mis pacientes" releían todo action_logs del
+-- alumno en cada visita (prueba de carga, 2026-11-30).
+CREATE TABLE IF NOT EXISTS alumno_sesiones (
+    user_id INTEGER PRIMARY KEY,
+    version INTEGER NOT NULL,
+    estado TEXT NOT NULL,             -- JSON de SesionesAlumno (ultimo_id, n_logs, actual, grupos, atenciones, ultima)
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- El resumen de la técnica de cada atención (AtencionTecnica::resumenes):
