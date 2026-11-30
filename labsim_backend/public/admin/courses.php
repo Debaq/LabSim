@@ -88,7 +88,7 @@ if ($detailId !== null) {
         'resumen' => ['label' => 'Resumen'],
         'avance' => ['label' => 'Avance'],
         'personas' => ['label' => 'Personas', 'count' => $counts['alumnos']],
-        'modulos' => ['label' => 'Módulos', 'count' => $counts['modulos']],
+        'parametros' => ['label' => 'Parámetros'],
         'agenda' => ['label' => 'Agenda'],
         'vinculos' => ['label' => 'Vínculos'],
         'pruebas' => ['label' => 'Pruebas'],
@@ -96,6 +96,9 @@ if ($detailId !== null) {
     // Después de un POST vuelve la pestaña de donde salió el formulario (la
     // sabe CourseAdmin por la acción), así el aviso se lee donde se trabajó.
     $activeTab = (string) ($postTab ?? $_GET['tab'] ?? 'resumen');
+    if ($activeTab === 'modulos') {
+        $activeTab = 'parametros';   // la pestaña de antes del 2026-11-30
+    }
     if (!isset($courseTabs[$activeTab])) {
         $activeTab = 'resumen';
     }
@@ -140,24 +143,11 @@ if ($detailId !== null) {
             $courseMembers = Courses::students($courseId);
             $students = array_values(array_filter($courseMembers, static fn(array $s): bool => !$s['is_demo']));
             $enrollable = Courses::enrollableStudents($courseId);
-            $groups = Courses::groupsForCourse($courseId);
-            $groupMap = Courses::studentGroupMap($courseId);
             $progress = Courses::rosterProgress($courseId);
             $teachers = Courses::teachers($courseId);
             $teacherOptions = $isFullAdmin
                 ? $pdo->query("SELECT username, display_name FROM users WHERE role = 'admin' AND active = 1 ORDER BY display_name")->fetchAll()
                 : [];
-
-            // Un alumno pertenece a un solo grupo por curso (ver
-            // Courses::moveStudentToGroup): el map se aplana a "en qué
-            // columna va".
-            $groupedIds = [];
-            foreach ($groupMap as $uid => $gs) {
-                if ($gs) {
-                    $groupedIds[(int) $uid] = (int) $gs[0]['id'];
-                }
-            }
-            $sinGrupo = array_values(array_filter($students, static fn(array $s): bool => !isset($groupedIds[(int) $s['id']])));
 
             // Chips "todos los que vinieron del curso Moodle X" del panel de
             // candidatos (ver user_lti_contexts).
@@ -169,11 +159,10 @@ if ($detailId !== null) {
                 }
             }
             ksort($origins);
-            admin_add_js('course/board.js');
+            admin_add_js('course/roster.js');
             break;
 
-        case 'modulos':
-            $enabledModules = Courses::enabledModules($courseId);
+        case 'parametros':
             break;
 
         case 'agenda':
@@ -206,7 +195,7 @@ if ($detailId !== null) {
     ?>
     <p class="help help--xs" style="margin-top:-0.6rem;">
         <?= $course['active'] ? 'Curso activo' : '<strong>Curso archivado</strong>' ?>
-        &nbsp;·&nbsp; <?= (int) $counts['alumnos'] ?> alumno(s) &middot; <?= (int) $counts['docentes'] ?> docente(s) &middot; <?= (int) $counts['grupos'] ?> grupo(s)
+        &nbsp;·&nbsp; <?= (int) $counts['alumnos'] ?> alumno(s) &middot; <?= (int) $counts['docentes'] ?> docente(s)
         &nbsp;·&nbsp; <a href="course_informe.php?id=<?= $courseId ?>" target="_blank" rel="noopener">Informe de cierre</a>
         <?php if ($isFullAdmin): ?>&nbsp;·&nbsp; <a href="courses.php">Todos los cursos</a><?php endif; ?>
     </p>

@@ -7,6 +7,7 @@ require_once __DIR__ . '/../../src/Backups.php';
 require_once __DIR__ . '/../../src/AdminAudit.php';
 require_once __DIR__ . '/../../src/AppReleases.php';
 require_once __DIR__ . '/../../src/Osce.php';
+require_once __DIR__ . '/../../src/SinGrupos.php';
 require_once __DIR__ . '/_layout.php';
 
 /**
@@ -45,6 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // mientras esto corre: 5 s (el default de Db::get) es poco para
             // una migración que reescribe tablas. Sube solo en este request.
             $pdo->exec('PRAGMA busy_timeout = 15000');
+            $sinGrupos = [];
             $pasos = [
                 'plataformas LTI' => static fn() => Db::migrateLtiPlatformsIfNeeded(),
                 'anti-replay LTI' => static fn() => Db::migrateLtiReplayColumnsIfNeeded(),
@@ -90,6 +92,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Después de cursos: patients ya existe (la creó schema.sql),
                 // recién ahí se puede backfillear patient_id.
                 'backfill de pacientes' => static fn() => Db::migratePatientsIfNeeded(),
+                // Las citas de grupo pasan a una por alumno (ver SinGrupos).
+                'fin de los grupos' => static function () use ($pdo, &$sinGrupos): void {
+                    $sinGrupos = SinGrupos::migrar($pdo);
+                },
             ];
             foreach ($pasos as $nombre => $paso) {
                 try {
@@ -105,6 +111,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Falló el paso "roster de docentes": ' . $e->getMessage(), 0, $e);
             }
             $success = 'Schema aplicado correctamente.';
+            if (!empty($sinGrupos['citas'])) {
+                $success .= " Citas de grupo repartidas por alumno: {$sinGrupos['citas']} (copias nuevas {$sinGrupos['nuevas']}, "
+                    . "borradas sin alumnos {$sinGrupos['borradas']}, registros movidos {$sinGrupos['logs']}).";
+            }
             if ($movedTeachers > 0) {
                 $success .= " Se movieron {$movedTeachers} matrícula(s) de docentes del roster de alumnos a docentes del curso.";
             }

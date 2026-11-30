@@ -30,13 +30,8 @@ final class CourseAdmin
         'bulk_enroll_selected' => 'personas',
         'add_teacher' => 'personas',
         'remove_teacher' => 'personas',
-        'create_group' => 'personas',
-        'rename_group' => 'personas',
-        'delete_group' => 'personas',
-        'split_groups' => 'personas',
-        'set_modules' => 'modulos',
-        'set_params' => 'modulos',
-        'reset_params' => 'modulos',
+        'set_params' => 'parametros',
+        'reset_params' => 'parametros',
         'generate_demo_code' => 'pruebas',
         'clean_demo' => 'pruebas',
         'link_lti_context' => 'vinculos',
@@ -114,13 +109,6 @@ final class CourseAdmin
                     $res['success'] = $course['active'] ? 'Curso archivado.' : 'Curso activado.';
                     AdminAudit::log($me, $course['active'] ? 'course_archive' : 'course_activate', ['course_id' => $courseId]);
                 }
-                break;
-
-            case 'set_modules':
-                $codes = array_map('strval', (array) ($post['modules'] ?? []));
-                Courses::setEnabledModules($courseId, $codes);
-                $res['success'] = 'Módulos actualizados.';
-                AdminAudit::log($me, 'course_set_modules', ['course_id' => $courseId, 'modules' => Courses::enabledModules($courseId)]);
                 break;
 
             // Un solo par de acciones para TODOS los parámetros configurables
@@ -281,54 +269,6 @@ final class CourseAdmin
                 AdminAudit::log($me, 'course_bulk_enroll', ['course_id' => $courseId, 'count' => $n]);
                 break;
 
-            case 'create_group':
-                $name = trim((string) ($post['name'] ?? ''));
-                if ($name === '') {
-                    $res['error'] = 'Falta el nombre del grupo.';
-                    break;
-                }
-                Courses::createGroup($courseId, $name);
-                $res['success'] = 'Grupo creado.';
-                AdminAudit::log($me, 'group_create', ['course_id' => $courseId, 'name' => $name]);
-                break;
-
-            // El group_id llega del navegador: tener acceso al curso no
-            // alcanza, hay que confirmar que el grupo sea de ESTE curso.
-            case 'rename_group':
-            case 'delete_group':
-                $groupId = (int) ($post['group_id'] ?? 0);
-                if (!Courses::groupBelongsTo($groupId, $courseId)) {
-                    $res['error'] = 'Ese grupo no pertenece a este curso.';
-                    break;
-                }
-                if ($action === 'delete_group') {
-                    Courses::deleteGroup($groupId);
-                    $res['success'] = 'Grupo eliminado.';
-                    AdminAudit::log($me, 'group_delete', ['course_id' => $courseId, 'group_id' => $groupId]);
-                    break;
-                }
-                $name = trim((string) ($post['name'] ?? ''));
-                if ($name === '') {
-                    $res['error'] = 'Falta el nombre del grupo.';
-                    break;
-                }
-                Courses::renameGroup($groupId, $name);
-                $res['success'] = 'Grupo renombrado.';
-                AdminAudit::log($me, 'group_rename', ['course_id' => $courseId, 'group_id' => $groupId, 'name' => $name]);
-                break;
-
-            case 'split_groups':
-                $n = (int) ($post['n_groups'] ?? 0);
-                if ($n < 2 || $n > 40) {
-                    $res['error'] = 'Elige entre 2 y 40 grupos.';
-                    break;
-                }
-                $repartidos = Courses::splitUngroupedIntoGroups($courseId, $n, trim((string) ($post['group_prefix'] ?? 'Grupo')));
-                $res['success'] = $repartidos > 0
-                    ? "{$repartidos} alumno(s) repartido(s) en {$n} grupo(s) nuevo(s)."
-                    : 'No había alumnos sin grupo -- no se creó nada.';
-                AdminAudit::log($me, 'course_split_groups', ['course_id' => $courseId, 'n' => $n, 'repartidos' => $repartidos]);
-                break;
 
             case 'link_lti_context':
                 $platformId = (int) ($post['lti_platform_id'] ?? 0);

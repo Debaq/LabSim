@@ -44,12 +44,11 @@ final class CourseOverview
         $hoy = $hoy ?: new DateTimeImmutable('today');
         $stmt = Db::get()->prepare(
             "SELECT a.id, a.fecha, a.hora, a.nombre, a.apellido, a.procedimiento, a.case_id,
-                    a.assigned_student_id, a.assigned_group_id,
-                    u.display_name AS alumno, g.name AS grupo,
+                    a.assigned_student_id,
+                    u.display_name AS alumno,
                     (SELECT COUNT(*) FROM attendances att WHERE att.appointment_id = a.id) AS atenciones
              FROM appointments a
              LEFT JOIN users u ON u.id = a.assigned_student_id
-             LEFT JOIN student_groups g ON g.id = a.assigned_group_id
              WHERE a.course_id = ? AND " . Practica::sinPractica('a')
         );
         $stmt->execute([$courseId]);
@@ -105,7 +104,7 @@ final class CourseOverview
     /**
      * Checklist de "curso listo". Cada ítem: si está cumplido, qué dice, a
      * qué pestaña lleva y si es imprescindible u opcional -- un curso sin
-     * grupos ni Moodle funciona perfectamente, uno sin módulos no.
+     * Moodle funciona perfectamente, uno sin docente o sin alumnos no.
      */
     public static function checklist(int $courseId): array
     {
@@ -114,8 +113,6 @@ final class CourseOverview
             static fn(array $s): bool => (int) $s['is_demo'] !== 1
         ));
         $docentes = Courses::teachers($courseId);
-        $grupos = Courses::groupsForCourse($courseId);
-        $modulos = Courses::enabledModules($courseId);
         $citas = self::conteoCitas($courseId);
         $vinculos = Lti::contextsForCourse($courseId);
 
@@ -137,15 +134,6 @@ final class CourseOverview
                 'opcional' => false,
             ],
             [
-                'ok' => count($modulos) > 0,
-                'label' => 'Módulos habilitados',
-                'detalle' => count($modulos) > 0
-                    ? count($modulos) . ' módulo(s)'
-                    : 'Sin módulos, el alumno entra a la app y no tiene ningún equipo.',
-                'tab' => 'modulos',
-                'opcional' => false,
-            ],
-            [
                 'ok' => $citas['futuras'] > 0,
                 'label' => 'Citas por delante',
                 'detalle' => $citas['futuras'] > 0
@@ -153,15 +141,6 @@ final class CourseOverview
                     : ($citas['total'] > 0 ? 'Las ' . $citas['total'] . ' citas del curso ya pasaron.' : 'La agenda del curso está vacía.'),
                 'tab' => 'agenda',
                 'opcional' => false,
-            ],
-            [
-                'ok' => count($grupos) > 0,
-                'label' => 'Grupos armados',
-                'detalle' => count($grupos) > 0
-                    ? count($grupos) . ' grupo(s)'
-                    : 'Sin grupos hay que citar alumno por alumno.',
-                'tab' => 'personas',
-                'opcional' => true,
             ],
             [
                 'ok' => count($vinculos) > 0,

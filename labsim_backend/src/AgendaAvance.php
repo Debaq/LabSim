@@ -95,7 +95,7 @@ final class AgendaAvance
         $conCont = Db::tieneColumna('appointments', 'continua_de');
         $sinCont = $conCont ? ' AND continua_de IS NULL' : '';
         $stmt = $pdo->prepare(
-            'SELECT id, fecha, hora, nombre, apellido, case_id, duracion_min, assigned_student_id, assigned_group_id
+            'SELECT id, fecha, hora, nombre, apellido, case_id, duracion_min, assigned_student_id
                FROM appointments WHERE course_id = ? AND duracion_min IS NOT NULL' . $sinCont . ' AND ' . Practica::sinPractica()
         );
         $stmt->execute([$courseId]);
@@ -135,19 +135,9 @@ final class AgendaAvance
             }
         }
 
-        // Quién ve cada cita relativa (todo el curso, su grupo o él).
-        $grupos = [];
-        foreach ($pdo->query('SELECT group_id, user_id FROM group_members') as $g) {
-            $grupos[(int) $g['group_id']][] = (int) $g['user_id'];
-        }
-        $leToca = static function (array $cita, int $uid) use ($grupos): bool {
-            if ($cita['assigned_student_id'] !== null) {
-                return (int) $cita['assigned_student_id'] === $uid;
-            }
-            if ($cita['assigned_group_id'] !== null) {
-                return in_array($uid, $grupos[(int) $cita['assigned_group_id']] ?? [], true);
-            }
-            return true;
+        // Quién ve cada cita relativa (todo el curso o él).
+        $leToca = static function (array $cita, int $uid): bool {
+            return $cita['assigned_student_id'] === null || (int) $cita['assigned_student_id'] === $uid;
         };
 
         // Turnos registrados por la app: el primero de cada alumno y día.

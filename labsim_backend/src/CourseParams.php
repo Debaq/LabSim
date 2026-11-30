@@ -20,8 +20,8 @@
  * ABRGenerator._rescale_ratio_block).
  *
  * Cada definición:
- *   module    código de Courses::MODULES -- el editor solo se muestra si el
- *             curso tiene ese módulo habilitado.
+ *   module    código del equipo de Layout::APPS al que pertenece (lo
+ *             agrupa en la pestaña Parámetros del curso).
  *   title     título de la card.
  *   help      qué hace el software con estos números (mecánica, no clínica:
  *             el docente es el experto en lo clínico).
@@ -366,18 +366,6 @@ final class CourseParams
     {
         $all = self::all();
         return isset($all[$key]) ? $all[$key] : null;
-    }
-
-    /** Las definiciones cuyo módulo está habilitado en el curso -- el resto ni se muestra. */
-    public static function forModules(array $enabledModules): array
-    {
-        $out = [];
-        foreach (self::all() as $key => $def) {
-            if (in_array($def['module'], $enabledModules, true)) {
-                $out[$key] = $def;
-            }
-        }
-        return $out;
     }
 
     /**

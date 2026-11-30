@@ -198,10 +198,8 @@ button.danger { background: var(--color-danger); }
   margin: 0;
 }
 
-/* Tablero de personas (courses.php): el roster del curso ES este tablero.
- * Columnas = grupos, tarjetas = alumnos (uno pertenece a un solo grupo, y
- * soltarlo en otra columna lo mueve). A la derecha, el panel de candidatos:
- * arrastrar desde ahí matricula. En pantalla angosta el panel baja abajo. */
+/* Personas (courses.php): el roster del curso en tarjetas y, a la derecha,
+ * el panel de candidatos para matricular. En pantalla angosta el panel baja. */
 .course-people {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 17rem;
@@ -209,29 +207,15 @@ button.danger { background: var(--color-danger); }
   margin-top: var(--space-3);
   align-items: start;
 }
-#course_board {
-  display: flex;
-  gap: 0.8rem;
-  overflow-x: auto;
-  padding-bottom: 0.4rem;
+.roster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.5rem;
+  align-content: start;
 }
-.group_column { min-width: 13rem; flex: 1 1 13rem; }
-.group_dropzone { min-height: 3rem; margin-top: 0.5rem; }
 .course-candidates { max-height: 40rem; overflow-y: auto; }
 .course-candidates .scrollbox { max-height: 22rem; }
-.group_card__head { display: flex; align-items: center; gap: 0.3rem; }
-.group_card__name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.group_card__pick { margin: 0; }
-.group_card__meta { margin-top: 0.15rem; }
-
-@media (max-width: 60rem) {
-  .course-people { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* Tablero de grupos (courses.php): columnas con alumnos arrastrables.
- * Un alumno pertenece a un solo grupo -- soltarlo en otra columna lo mueve. */
-.group_card {
-  cursor: grab;
+.alumno_card {
   padding: 0.4rem 0.6rem;
   margin-bottom: 0.4rem;
   background: var(--color-surface);
@@ -239,9 +223,15 @@ button.danger { background: var(--color-danger); }
   border-radius: var(--radius-md);
   font-size: 0.85rem;
 }
-.group_card:active { cursor: grabbing; }
-.group_dropzone { border-radius: var(--radius-md); transition: outline-color 0.1s ease; }
-.group_dropzone--over { outline: 2px dashed var(--color-primary); outline-offset: 2px; }
+.roster-grid .alumno_card { margin-bottom: 0; }
+.alumno_card__head { display: flex; align-items: center; gap: 0.3rem; }
+.alumno_card__name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.alumno_card__pick { margin: 0; }
+.alumno_card__pick input { width: auto; margin: 0; }
+
+@media (max-width: 60rem) {
+  .course-people { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* Breakpoint móvil: comprime header/nav/main, reduce tablas. Espejo del
  * breakpoint de student.css -- admin no lo tenía y quedaba sin adaptar. */

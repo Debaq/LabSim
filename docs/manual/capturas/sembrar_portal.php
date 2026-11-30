@@ -81,9 +81,6 @@ $alumna = ins($pdo, 'users', [
     'lti_platform_id' => $plataforma, 'lti_sub' => 'moodle-1042',
 ]);
 ins($pdo, 'course_students', ['course_id' => $curso, 'user_id' => $alumna]);
-foreach (['A', 'Z', 'ABR', 'EOA', 'OTO'] as $m) {
-    ins($pdo, 'course_modules', ['course_id' => $curso, 'module_code' => $m]);
-}
 
 // --- Pacientes y fichas (casos_demo.json) -----------------------------------
 $pacientes = [];

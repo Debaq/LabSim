@@ -13,7 +13,7 @@ require_once __DIR__ . '/../bootstrap.php';
  *
  * appointments y cases son compartidos por defecto (cola común, cita sin
  * curso = todos ven todo, ver comentario sobre `courses` en sql/schema.sql),
- * pero una cita puede quedar acotada a un curso/grupo/alumno puntual -- ahí
+ * pero una cita puede quedar acotada a un curso o a un alumno puntual -- ahí
  * un alumno solo la ve si le corresponde (ver WHERE de abajo).
  * attendances es el progreso propio de cada uno: el admin ve el de todos
  * (lo necesita para el historial por paciente), el alumno solo el suyo.
@@ -30,7 +30,7 @@ $pdo = Db::get();
 
 // Qué citas ve este usuario (con o sin `since`). El admin, todas menos los
 // intentos de práctica de los alumnos (ver Practica); el alumno, las sin
-// curso y las de su curso/grupo/propias.
+// curso y las de su curso/propias.
 if ($user['role'] === 'admin') {
     // Docente/admin en el cliente de escritorio necesita ver todo, sin
     // filtro por curso (mismo criterio que ya usan dashboard.php/agenda.php
@@ -41,8 +41,7 @@ if ($user['role'] === 'admin') {
     $visibles = '(
             course_id IS NULL
             OR assigned_student_id = :me
-            OR assigned_group_id IN (SELECT group_id FROM group_members WHERE user_id = :me)
-            OR (assigned_student_id IS NULL AND assigned_group_id IS NULL
+            OR (assigned_student_id IS NULL
                 AND course_id IN (SELECT course_id FROM course_students WHERE user_id = :me))
         )';
     $visiblesParams = [':me' => $user['id']];
@@ -93,7 +92,7 @@ foreach (AppConfig::changedKeysSince($since, $courseId) as $k) {
 }
 
 // Las citas que hoy le tocan, solo los id: el delta no avisa una cita
-// borrada ni una que se reasignó a otro grupo, y con esto la app las saca
+// borrada ni una que se reasignó a otro alumno, y con esto la app las saca
 // sin bajar todo de nuevo (ver core/helpers.py: aplicar_delta).
 $stmt = $pdo->prepare('SELECT id FROM appointments WHERE ' . $visibles);
 $stmt->execute($visiblesParams);

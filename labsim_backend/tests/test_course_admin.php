@@ -45,7 +45,7 @@ foreach (array_keys(CourseAdmin::TAB_BY_ACTION) as $accion) {
 foreach (array_unique(array_values(CourseAdmin::TAB_BY_ACTION)) as $tab) {
     t_true(is_file($raiz . "/views/course/_{$tab}.php"), "views/course/_{$tab}.php existe");
 }
-foreach (['resumen', 'personas', 'modulos', 'agenda', 'vinculos', 'pruebas', 'lista', 'tabs', 'params'] as $tab) {
+foreach (['resumen', 'personas', 'parametros', 'agenda', 'vinculos', 'pruebas', 'lista', 'tabs', 'params'] as $tab) {
     t_true(is_file($raiz . "/views/course/_{$tab}.php"), "views/course/_{$tab}.php existe");
 }
 

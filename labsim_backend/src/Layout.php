@@ -12,10 +12,9 @@
  * -- size="max" hace que la subventana abra ocupando todo el mdi (queda
  * maximizada y Qt la re-ajusta sola si el mdi cambia de tamaño).
  * state ∈ {"pre", "development"}. "pre" = listo para usar,
- * "development" = gris/deshabilitado en el cliente. El filtro por curso
- * (qué módulos ve cada alumno/docente) sigue aparte en course_modules
- * vía Auth::userProfile; Layout solo describe la estructura, no los
- * permisos.
+ * "development" = gris/deshabilitado en el cliente (el admin lo ve igual).
+ * Es lo único que esconde un equipo: el bloqueo de módulos por curso se
+ * quitó el 2026-11-30 (Auth::userProfile manda modules=null).
  */
 final class Layout
 {
@@ -31,10 +30,7 @@ final class Layout
         // a la izquierda (src/impedanciometria/ventana.py del cliente).
         'Z'          => [false, 'Impedanciómetro', 3, [false, true], 'max', 'pre'],
         'ABR'        => [false, 'Potencial evocado auditivo de tronco cerebral', 4, [false, true], 'max', 'pre'],
-        // Tamizaje automatizado: mismo equipo por dentro, otra prueba. No
-        // tiene módulo propio en Courses::MODULES a propósito -- se habilita
-        // con ABR (ver SubWindow::_module_visible en el cliente), porque
-        // ofrecer el tamizaje sin el diagnóstico no tiene sentido.
+        // Tamizaje automatizado: mismo equipo por dentro, otra prueba.
         'AABR'       => [false, 'Tamizaje auditivo automatizado (AABR)', 21, [false, true], 'max', 'pre'],
         'VEMP'       => [false, 'Potenciales evocados vestibulares miogénicos', 5, [false, true], 'max', 'pre'],
         'EOAS'       => [false, 'Emisor Otoacústico', 6, [false, true], 'max', 'pre'],
@@ -56,10 +52,9 @@ final class Layout
         // ficha, no tiene botón ni switch por curso.
         'PREVIO'     => [false, 'Examen que trae el paciente', 22, [false, true], [760, 450], 'pre'],
         // Nariz y sueño (H25-H32 del libro): demo interna, solo la ve el admin
-        // (docs/roadmap_nasal.md). 'development' + boxes inactivos y fuera de
-        // Courses::MODULES, para que ningún curso los pueda prender todavía.
+        // (docs/roadmap_nasal.md): 'development' y boxes inactivos.
         // PSG se soltó el 2026-11-16 para el práctico de polisomnografía:
-        // 'pre', Box_5 activo y en Courses::MODULES (el docente lo prende).
+        // 'pre' y Box_5 activo.
         'RS'         => [false, 'Rinoscopía', 23, [false, true], 'max', 'development'],
         'RM'         => [false, 'Rinomanometría anterior', 24, [false, true], 'max', 'development'],
         'RA'         => [false, 'Rinometría acústica', 25, [false, true], 'max', 'development'],

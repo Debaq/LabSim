@@ -54,7 +54,6 @@ $pendientes = array_values(array_filter($checklist, static fn(array $i): bool =>
             <td><?= htmlspecialchars((string) $c['procedimiento']) ?></td>
             <td>
                 <?php if ($c['alumno']): ?><?= htmlspecialchars($c['alumno']) ?>
-                <?php elseif ($c['grupo']): ?><span class="tag tag--muted"><?= htmlspecialchars($c['grupo']) ?></span>
                 <?php else: ?><span class="help help--xs">todo el curso</span><?php endif; ?>
             </td>
             <td><?= (int) $c['atenciones'] ?></td>

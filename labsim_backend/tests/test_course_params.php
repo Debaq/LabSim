@@ -37,7 +37,7 @@ $defs = CourseParams::all();
 // los deriva del click de cada población. Si alguien lo vuelve a agregar,
 // que sea a propósito y no por inercia.
 t_eq(CourseParams::find('normative_data.abr'), null, 'ABR: no hay editor de ratios por curso');
-t_eq(array_keys(CourseParams::forModules(['ABR'])), [], 'ABR: un curso con ABR no ve editores de normativa');
+t_eq(array_values(array_filter($defs, static function ($d) { return $d['module'] === 'ABR'; })), [], 'ABR: ningún editor de normativa ABR');
 
 // --- VEMP: baselines absolutos por subtipo/pico (adult_female, 500Hz) -----
 $vemp = cp_json($raizCliente . '/resources/vemp/normative_data.json');
@@ -160,7 +160,6 @@ t_eq(
     'displayValue() texto: una frase por línea en el textarea'
 );
 t_eq(CourseParams::displayValue($secDef, null, 'avisos', 'aviso_1', 'min'), '20', 'displayValue(): minutos default');
-t_eq(array_keys(CourseParams::forModules(['AGENDA'])), ['secretaria.avisos', 'secretaria.agenda', 'secretaria.agenda_minutos', 'entrevista.anamnesis'], 'forModules(): curso con Agenda ve los avisos de la secretaria (los tres) y la entrevista');
 
 // --- parse(): lo que queda igual al default NO se guarda -------------------
 $vempDef = $defs['normative_data.vemp'];
@@ -205,15 +204,9 @@ t_eq(
 t_eq(CourseParams::parse('key.que.no.existe', ['a' => ['b' => ['c' => '1']]]), [], 'parse(): key desconocida devuelve vacío');
 t_eq(CourseParams::find('key.que.no.existe'), null, 'find(): key desconocida es null');
 
-// --- forModules(): el editor solo aparece con el módulo habilitado ---------
-t_eq(array_keys(CourseParams::forModules(['VEMP'])), ['normative_data.vemp'], 'forModules(): curso con VEMP ve el editor de VEMP');
-t_eq(array_keys(CourseParams::forModules([])), [], 'forModules(): curso sin módulos no ve editores');
-t_eq(
-    count(CourseParams::forModules(['ABR', 'VEMP', 'Z'])),
-    1,
-    'forModules(): un módulo sin parámetros registrados no agrega editores'
-);
-t_eq(array_keys(CourseParams::forModules(['A'])), ['audiometria.tecnica'], 'forModules(): curso con audiómetro ve la técnica de umbrales');
+// --- La pestaña Parámetros muestra todo el registro, sin filtrar por módulo ---
+t_eq(array_keys($defs), ['normative_data.vemp', 'secretaria.avisos', 'secretaria.agenda', 'secretaria.agenda_minutos',
+    'entrevista.anamnesis', 'audiometria.tecnica'], 'Parámetros: los seis editores del registro');
 
 // --- displayValue(): muestra el override del curso, si no el default -------
 $override = ['CVEMP' => ['p13' => ['amp' => 150.0]]];
@@ -221,10 +214,8 @@ t_eq(CourseParams::displayValue($vempDef, $override, 'CVEMP', 'p13', 'amp'), '15
 t_eq(CourseParams::displayValue($vempDef, $override, 'CVEMP', 'p13', 'lat'), '12.8', 'displayValue(): sin override, el default de la app');
 t_eq(CourseParams::displayValue($vempDef, null, 'CVEMP', 'n23', 'lat'), '22.5', 'displayValue(): curso sin override ninguno');
 
-// Cada módulo referenciado tiene que existir en Courses::MODULES, o el
-// editor nunca se mostraría (forModules compara contra los códigos de ahí).
+// Cada módulo referenciado es un equipo de la app (Layout::APPS).
 require_once dirname(__DIR__) . '/src/Layout.php';
-require_once dirname(__DIR__) . '/src/Courses.php';
 foreach ($defs as $key => $def) {
-    t_true(isset(Courses::MODULES[$def['module']]), "CourseParams[{$key}]: su módulo existe en Courses::MODULES");
+    t_true(isset(Layout::APPS[$def['module']]), "CourseParams[{$key}]: su módulo existe en Layout::APPS");
 }

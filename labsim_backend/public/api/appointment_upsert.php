@@ -33,20 +33,19 @@ $fields = [
 $pdo = Db::get();
 
 // El choque es por audiencia, no por fecha/hora global: el mismo paciente puede
-// repetirse el mismo día a otra hora, y dos grupos distintos pueden atender a la
-// misma hora. Ver Appointments. La asignación (curso/grupo/alumno) no viaja en
+// repetirse el mismo día a otra hora, y dos alumnos distintos pueden atender a la
+// misma hora. Ver Appointments. La asignación (curso/alumno) no viaja en
 // este endpoint -- se conserva la de la cita, y una cita creada desde el cliente
 // nace sin curso (cola global legado).
-$asignacion = ['course_id' => null, 'assigned_group_id' => null, 'assigned_student_id' => null];
+$asignacion = ['course_id' => null, 'assigned_student_id' => null];
 if ($id > 0) {
-    $stmt = $pdo->prepare('SELECT course_id, assigned_group_id, assigned_student_id FROM appointments WHERE id = ?');
+    $stmt = $pdo->prepare('SELECT course_id, assigned_student_id FROM appointments WHERE id = ?');
     $stmt->execute([$id]);
     $guardada = $stmt->fetch();
     $stmt->closeCursor();   // ver Db::get: una lectura abierta hace fallar la escritura que sigue
     if ($guardada !== false) {
         $asignacion = [
             'course_id' => $guardada['course_id'],
-            'assigned_group_id' => $guardada['assigned_group_id'],
             'assigned_student_id' => $guardada['assigned_student_id'],
         ];
     }

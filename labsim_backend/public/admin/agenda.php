@@ -12,7 +12,7 @@ require_once __DIR__ . '/../../src/CaseCompleteness.php';
 require_once __DIR__ . '/../../src/Appointments.php';
 
 /**
- * Configuración de agendas por curso/grupo/alumno: agendar, reagendar,
+ * Configuración de agendas por curso/alumno: agendar, reagendar,
  * cancelar/restaurar o eliminar citas, y el calendario mensual de ocupación.
  * La base de datos de fichas clínicas (todos los pacientes/casos, agendados
  * o no) vive aparte en patients.php.
@@ -31,13 +31,8 @@ $availableCourses = $isFullAdmin
         static fn(int $cid): ?array => ($c = Courses::find($cid)) && $c['active'] ? $c : null,
         $myCourseIds ?? []
     )));
-$groupsByCourse = [];
 $studentsByCourse = [];
 foreach ($availableCourses as $ac) {
-    $groupsByCourse[(int) $ac['id']] = array_map(
-        static fn(array $g): array => ['id' => (int) $g['id'], 'name' => $g['name']],
-        Courses::groupsForCourse((int) $ac['id'])
-    );
     $studentsByCourse[(int) $ac['id']] = array_map(
         static fn(array $s): array => ['id' => (int) $s['id'], 'name' => $s['display_name']],
         Courses::students((int) $ac['id'])
@@ -108,7 +103,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $courseId = (int) ($_POST['course_id'] ?? 0) ?: null;
         $assignMode = (string) ($_POST['assign_mode'] ?? 'course');
         $assignedStudentId = $assignMode === 'student' ? ((int) ($_POST['assigned_student_id'] ?? 0) ?: null) : null;
-        $assignedGroupId = $assignMode === 'group' ? ((int) ($_POST['assigned_group_id'] ?? 0) ?: null) : null;
 
         if ($caseId === '') {
             $error = 'Falta el caso.';
@@ -142,8 +136,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($error === null && $courseId !== null && !Courses::canAdminister($courseId, $me)) {
             $error = 'No tienes acceso a ese curso.';
         }
-        if ($error === null && $courseId === null && ($assignedStudentId !== null || $assignedGroupId !== null)) {
-            $error = 'No se puede asignar a un grupo o alumno sin seleccionar antes un curso.';
+        if ($error === null && $courseId === null && $assignedStudentId !== null) {
+            $error = 'No se puede asignar a un alumno sin seleccionar antes un curso.';
         }
         if ($error === null && $courseId !== null) {
             if ($assignedStudentId !== null) {
@@ -151,12 +145,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->execute([$courseId, $assignedStudentId]);
                 if (!$stmt->fetch()) {
                     $error = 'El alumno elegido no está matriculado en el curso seleccionado.';
-                }
-            } elseif ($assignedGroupId !== null) {
-                $stmt = $pdo->prepare('SELECT 1 FROM student_groups WHERE id = ? AND course_id = ?');
-                $stmt->execute([$assignedGroupId, $courseId]);
-                if (!$stmt->fetch()) {
-                    $error = 'El grupo elegido no pertenece al curso seleccionado.';
                 }
             }
         }
@@ -175,7 +163,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'fecha' => $fecha,
                 'hora' => $hora,
                 'course_id' => $courseIdEfectivo,
-                'assigned_group_id' => $assignedGroupId,
                 'assigned_student_id' => $assignedStudentId,
                 'duracion_min' => $duracionMin,
             ], $appointmentId);
@@ -211,10 +198,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $pdo->prepare(
                     'UPDATE appointments SET fecha = ?, hora = ?, rut = ?, nombre = ?, apellido = ?, fecha_nac = ?,
                             procedimiento = ?, nota_admin = ?, patient_id = ?,
-                            course_id = COALESCE(?, course_id), assigned_student_id = ?, assigned_group_id = ?,
+                            course_id = COALESCE(?, course_id), assigned_student_id = ?, assigned_group_id = NULL,
                             updated_at = CURRENT_TIMESTAMP
                      WHERE id = ?'
-                )->execute([$fecha, $hora, $rut, $nombre, $apellido, $fechaNac, $procedimiento, $notaAdmin, $patientId, $courseId, $assignedStudentId, $assignedGroupId, $appointmentId]);
+                )->execute([$fecha, $hora, $rut, $nombre, $apellido, $fechaNac, $procedimiento, $notaAdmin, $patientId, $courseId, $assignedStudentId, $appointmentId]);
                 if ($conDuracion) {
                     $pdo->prepare('UPDATE appointments SET duracion_min = ? WHERE id = ?')->execute([$duracionMin, $appointmentId]);
                 }
@@ -222,9 +209,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 AdminAudit::log($me, 'appointment_update', ['appointment_id' => $appointmentId, 'case_id' => $caseId]);
             } else {
                 $pdo->prepare(
-                    'INSERT INTO appointments (fecha, hora, rut, nombre, apellido, fecha_nac, procedimiento, case_id, nota_admin, course_id, assigned_student_id, assigned_group_id, patient_id)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-                )->execute([$fecha, $hora, $rut, $nombre, $apellido, $fechaNac, $procedimiento, $caseId, $notaAdmin, $courseId, $assignedStudentId, $assignedGroupId, $patientId]);
+                    'INSERT INTO appointments (fecha, hora, rut, nombre, apellido, fecha_nac, procedimiento, case_id, nota_admin, course_id, assigned_student_id, patient_id)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                )->execute([$fecha, $hora, $rut, $nombre, $apellido, $fechaNac, $procedimiento, $caseId, $notaAdmin, $courseId, $assignedStudentId, $patientId]);
                 if ($conDuracion && $duracionMin !== null) {
                     $pdo->prepare('UPDATE appointments SET duracion_min = ? WHERE id = ?')->execute([$duracionMin, (int) $pdo->lastInsertId()]);
                 }
@@ -272,7 +259,7 @@ function legacy_to_iso(string $legacy): string
     return $d !== false ? $d->format('Y-m-d') : '';
 }
 
-/** Arma un link a agenda.php conservando los GET actuales (mes, filtro de curso/grupo/alumno, etc.). */
+/** Arma un link a agenda.php conservando los GET actuales (mes, filtro de curso/alumno, etc.). */
 function agenda_url(array $overrides = []): string
 {
     $params = array_merge($_GET, $overrides);
@@ -282,7 +269,7 @@ function agenda_url(array $overrides = []): string
 
 // Docente: solo ve citas de su(s) curso(s) + citas legado sin curso
 // (course_id NULL) -- nunca citas de un curso ajeno. Admin completo sin
-// filtro. Filtro de navegación (curso -> grupo/alumno) vía querystring,
+// filtro. Filtro de navegación (curso -> alumno) vía querystring,
 // separado del permiso de arriba: el permiso dice qué puede ver un docente,
 // el filtro dice qué recorte de eso quiere ver ahora mismo.
 $availableCourseIds = array_map(static fn(array $c): int => (int) $c['id'], $availableCourses);
@@ -296,13 +283,8 @@ if ($filterCourseId !== null && !in_array($filterCourseId, $availableCourseIds, 
     $filterCourseId = null; // curso archivado o ajeno -- se ignora, es solo navegación
 }
 
-$filterGroupId = null;
 $filterStudentId = null;
 if ($filterCourseId !== null) {
-    $filterGroupId = isset($_GET['filter_group']) && $_GET['filter_group'] !== '' ? (int) $_GET['filter_group'] : null;
-    if ($filterGroupId !== null && !in_array($filterGroupId, array_column($groupsByCourse[$filterCourseId] ?? [], 'id'), true)) {
-        $filterGroupId = null;
-    }
     $filterStudentId = isset($_GET['filter_student']) && $_GET['filter_student'] !== '' ? (int) $_GET['filter_student'] : null;
     if ($filterStudentId !== null && !in_array($filterStudentId, array_column($studentsByCourse[$filterCourseId] ?? [], 'id'), true)) {
         $filterStudentId = null;
@@ -326,10 +308,6 @@ $courseNameById = [];
 foreach ($pdo->query('SELECT id, name FROM courses')->fetchAll() as $cn) {
     $courseNameById[(int) $cn['id']] = $cn['name'];
 }
-$groupNameById = [];
-foreach ($pdo->query('SELECT id, name FROM student_groups')->fetchAll() as $gn) {
-    $groupNameById[(int) $gn['id']] = $gn['name'];
-}
 $userNameById = [];
 foreach ($pdo->query('SELECT id, display_name FROM users')->fetchAll() as $un) {
     $userNameById[(int) $un['id']] = $un['display_name'];
@@ -349,14 +327,14 @@ if ($historyCaseId !== null) {
 
 // El caso a agendar/reagendar se busca directo por id (no depende de la
 // lista filtrada de abajo) -- así el link "Agendar" desde patients.php
-// funciona sin importar el filtro curso/grupo/alumno activo acá.
+// funciona sin importar el filtro curso/alumno activo acá.
 $scheduleCaseId = $_GET['schedule'] ?? null;
 $scheduleRow = null;
 if ($scheduleCaseId !== null) {
     $stmt = $pdo->prepare(
         "SELECT c.id, c.data, c.updated_at,
                 a.id AS appointment_id, a.fecha, a.hora, a.rut, a.nombre, a.apellido, a.fecha_nac,
-                a.procedimiento, a.nota_admin, a.course_id, a.assigned_student_id, a.assigned_group_id"
+                a.procedimiento, a.nota_admin, a.course_id, a.assigned_student_id"
                 . (Db::tieneColumna('appointments', 'duracion_min') ? ', a.duracion_min' : '') . "
          FROM cases c
          LEFT JOIN appointments a ON a.id = (
@@ -431,48 +409,28 @@ $yearRangeMin = min($curYearNum, (int) date('Y') - 5);
 $yearRangeMax = max($curYearNum, (int) date('Y') + 5);
 
 // El calendario y la lista de citas de abajo SÍ se acotan al filtro
-// curso/grupo/alumno -- acá sirve como vista de ocupación/agenda de ese
-// scope. El alumno filtrado puede pertenecer a varios grupos, por eso se
-// resuelven acá.
-$filterStudentGroupIds = [];
-if ($filterStudentId !== null) {
-    $stmt = $pdo->prepare('SELECT group_id FROM group_members WHERE user_id = ?');
-    $stmt->execute([$filterStudentId]);
-    $filterStudentGroupIds = array_map('intval', array_column($stmt->fetchAll(), 'group_id'));
-}
+// curso/alumno -- acá sirve como vista de ocupación/agenda de ese scope.
 
-/** Filtro curso/grupo/alumno compartido por el calendario y la lista de citas. */
-function appt_in_filter_scope(
-    ?int $cCourseId,
-    ?int $cGroupId,
-    ?int $cStudentId,
-    ?int $filterCourseId,
-    ?int $filterGroupId,
-    ?int $filterStudentId,
-    array $filterStudentGroupIds
-): bool {
+/** Filtro curso/alumno compartido por el calendario y la lista de citas. */
+function appt_in_filter_scope(?int $cCourseId, ?int $cStudentId, ?int $filterCourseId, ?int $filterStudentId): bool
+{
     if ($filterCourseId === null) {
         return true;
     }
     if ($filterStudentId !== null) {
-        // filter_student solo se puede setear junto a un filter_course donde
-        // ya está matriculado (validado más arriba), por eso "todo el curso"
-        // (sin assigned_*) le aplica directo si el curso coincide.
+        // filter_student solo se puede setear junto a un curso donde ya está
+        // matriculado (validado más arriba), por eso "todo el curso" (sin
+        // alumno) le aplica directo si el curso coincide.
         return $cCourseId === null
             || $cStudentId === $filterStudentId
-            || ($cGroupId !== null && in_array($cGroupId, $filterStudentGroupIds, true))
-            || ($cStudentId === null && $cGroupId === null && $cCourseId === $filterCourseId);
-    }
-    if ($filterGroupId !== null) {
-        return $cGroupId === $filterGroupId
-            || ($cStudentId === null && $cGroupId === null && $cCourseId === $filterCourseId);
+            || ($cStudentId === null && $cCourseId === $filterCourseId);
     }
     return $cCourseId === $filterCourseId;
 }
 
 $calStmt = $pdo->prepare(
     "SELECT a.id AS appointment_id, a.case_id, a.fecha, a.hora, a.nombre, a.apellido,
-            a.course_id, a.assigned_student_id, a.assigned_group_id"
+            a.course_id, a.assigned_student_id"
             . (Db::tieneColumna('appointments', 'duracion_min') ? ', a.duracion_min' : '') . "
      FROM appointments a WHERE " . Practica::sinPractica('a') . ($permissionSql !== '1=1' ? " AND ({$permissionSql})" : '')
 );
@@ -490,12 +448,9 @@ foreach ($calendarAppointments as $c) {
     }
     $inScope = appt_in_filter_scope(
         $c['course_id'] !== null ? (int) $c['course_id'] : null,
-        $c['assigned_group_id'] !== null ? (int) $c['assigned_group_id'] : null,
         $c['assigned_student_id'] !== null ? (int) $c['assigned_student_id'] : null,
         $filterCourseId,
-        $filterGroupId,
-        $filterStudentId,
-        $filterStudentGroupIds
+        $filterStudentId
     );
     if (!$inScope) {
         continue;
@@ -597,7 +552,7 @@ admin_header('Agendas', $me);
     </p>
     <?php if ($scheduleIsNewRound): ?>
     <p class="text-warn">
-        <strong>Cita nueva</strong> para el mismo paciente -- se crea una fila aparte (fecha/hora, curso y grupo
+        <strong>Cita nueva</strong> para el mismo paciente -- se crea una fila aparte (fecha/hora, curso y alumno
         propios) sin tocar las que ya tenía agendadas, y con su propio historial de atenciones. El historial
         completo del caso se ve desde <a href="patients.php">Fichas Clínicas</a>.
         <?php if ($scheduleAppointmentsCount > 0): ?>
@@ -673,16 +628,14 @@ admin_header('Agendas', $me);
         $requiresCourse = !$scheduleRow['appointment_id'] || $scheduleIsNewRound;
         $isBrandNew = !$scheduleRow['appointment_id'];
         $curCourseId = (int) ($scheduleRow['course_id'] ?? 0);
-        $curGroupId = (int) ($scheduleRow['assigned_group_id'] ?? 0);
         $curStudentId = (int) ($scheduleRow['assigned_student_id'] ?? 0);
-        // Caso sin cita aún + hay un filtro de curso/grupo/alumno activo en la
+        // Caso sin cita aún + hay un filtro de curso/alumno activo en la
         // pantalla: precarga el form con ese scope en vez de dejarlo en blanco.
         if ($isBrandNew && $curCourseId === 0 && $filterCourseId !== null) {
             $curCourseId = $filterCourseId;
-            $curGroupId = $filterGroupId ?? 0;
             $curStudentId = $filterStudentId ?? 0;
         }
-        $curAssignMode = $curStudentId ? 'student' : ($curGroupId ? 'group' : 'course');
+        $curAssignMode = $curStudentId ? 'student' : 'course';
         ?>
         <label>Curso<?= $requiresCourse ? ' *' : ' (solo aplica a citas/rondas nuevas)' ?>
             <select name="course_id" id="sched-course" <?= $requiresCourse ? 'required' : '' ?> onchange="onCourseChange()">
@@ -695,15 +648,9 @@ admin_header('Agendas', $me);
         <label>Asignar a<?= $requiresCourse ? ' *' : '' ?>
             <select name="assign_mode" id="sched-assign-mode" onchange="onAssignModeChange()">
                 <option value="course" <?= $curAssignMode === 'course' ? 'selected' : '' ?>>Todo el curso</option>
-                <option value="group" <?= $curAssignMode === 'group' ? 'selected' : '' ?>>Grupo</option>
                 <option value="student" <?= $curAssignMode === 'student' ? 'selected' : '' ?>>Alumno</option>
             </select>
         </label>
-        <div id="sched-group-wrap">
-            <label>Grupo
-                <select name="assigned_group_id" id="sched-group" data-selected="<?= $curGroupId ?>"></select>
-            </label>
-        </div>
         <div id="sched-student-wrap">
             <label>Alumno
                 <select name="assigned_student_id" id="sched-student" data-selected="<?= $curStudentId ?>"></select>
@@ -718,7 +665,7 @@ admin_header('Agendas', $me);
     <hr style="margin:1rem 0; border:none; border-top:1px solid var(--color-border);">
     <p style="font-size:0.85rem; margin:0 0 0.6rem;">
         Guardar acá <strong>edita esta misma cita</strong>. Para citar otra vez al mismo paciente (otro día, otra
-        hora, o el mismo día para otro grupo) sin alterar esta:
+        hora, o el mismo día para otro alumno) sin alterar esta:
         <a href="<?= agenda_url(['schedule' => $scheduleRow['id'], 'appointment' => $scheduleRow['appointment_id'], 'force_round' => 1, 'fecha' => null]) ?>">agendar una cita nueva &rarr;</a>
     </p>
     <form method="post" style="display:inline;" onsubmit="return confirm(<?= htmlspecialchars(json_encode(
@@ -735,21 +682,11 @@ admin_header('Agendas', $me);
 </div>
 </div>
 <script>
-    var COURSE_GROUPS = <?= json_encode($groupsByCourse) ?>;
     var COURSE_STUDENTS = <?= json_encode($studentsByCourse) ?>;
 
     function onCourseChange() {
         var courseId = document.getElementById('sched-course').value;
-        var groups = COURSE_GROUPS[courseId] || [];
-        fillSelect('sched-group', groups);
         fillSelect('sched-student', COURSE_STUDENTS[courseId] || []);
-        syncCourseOption(courseId, groups.length > 0);
-    }
-
-    // Sin grupos, "Grupo" no tiene nada que elegir: se pasa a "Todo el curso".
-    function syncCourseOption(courseId, hasGroups) {
-        var mode = document.getElementById('sched-assign-mode');
-        if (courseId !== '' && !hasGroups && mode.value === 'group') { mode.value = 'course'; }
         onAssignModeChange();
     }
 
@@ -769,9 +706,7 @@ admin_header('Agendas', $me);
 
     function onAssignModeChange() {
         var mode = document.getElementById('sched-assign-mode').value;
-        document.getElementById('sched-group-wrap').style.display = mode === 'group' ? 'block' : 'none';
         document.getElementById('sched-student-wrap').style.display = mode === 'student' ? 'block' : 'none';
-        document.getElementById('sched-group').required = (mode === 'group');
         document.getElementById('sched-student').required = (mode === 'student');
     }
 
@@ -867,18 +802,10 @@ admin_header('Agendas', $me);
         <input type="hidden" name="month" value="<?= htmlspecialchars($month) ?>">
         <?php if ($scheduleCaseId !== null): ?><input type="hidden" name="schedule" value="<?= htmlspecialchars($scheduleCaseId) ?>"><?php endif; ?>
         <?php if ($filterCourseId === null): ?>
-        <p class="help" style="margin:0;">Mostrando <?= $isFullAdmin ? 'todos los cursos' : 'todos mis cursos' ?>. Para filtrar por grupo o alumno, elegí un curso arriba, en el selector del header.</p>
+        <p class="help" style="margin:0;">Mostrando <?= $isFullAdmin ? 'todos los cursos' : 'todos mis cursos' ?>. Para filtrar por alumno, elegí un curso arriba, en el selector del header.</p>
         <?php else: ?>
-        <label style="margin:0;">Grupo
-            <select name="filter_group" onchange="document.querySelector('[name=filter_student]').value='';this.form.submit()">
-                <option value="">-- todos --</option>
-                <?php foreach ($groupsByCourse[$filterCourseId] as $g): ?>
-                <option value="<?= $g['id'] ?>" <?= $filterGroupId === $g['id'] ? 'selected' : '' ?>><?= htmlspecialchars($g['name']) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </label>
         <label style="margin:0;">Alumno
-            <select name="filter_student" onchange="document.querySelector('[name=filter_group]').value='';this.form.submit()">
+            <select name="filter_student" onchange="this.form.submit()">
                 <option value="">-- todos --</option>
                 <?php foreach ($studentsByCourse[$filterCourseId] as $s): ?>
                 <option value="<?= $s['id'] ?>" <?= $filterStudentId === $s['id'] ? 'selected' : '' ?>><?= htmlspecialchars($s['name']) ?></option>
@@ -891,10 +818,9 @@ admin_header('Agendas', $me);
     <?php if ($filterCourseId !== null): ?>
     <p style="font-size:0.8rem; color:var(--color-muted); margin-top:0.5rem;">
         Acotado a <strong><?= htmlspecialchars($courseNameById[$filterCourseId] ?? '') ?></strong>
-        <?php if ($filterGroupId !== null): ?>· grupo <strong><?= htmlspecialchars($groupNameById[$filterGroupId] ?? '') ?></strong> (incluye también las citas de "todo el curso")<?php endif; ?>
-        <?php if ($filterStudentId !== null): ?>· alumno <strong><?= htmlspecialchars($userNameById[$filterStudentId] ?? '') ?></strong> (incluye citas de su grupo, todo el curso o cola global que también le apliquen)<?php endif; ?>
-        <?php if ($filterGroupId !== null || $filterStudentId !== null): ?>
-        &nbsp;·&nbsp; <a href="<?= agenda_url(['filter_group' => null, 'filter_student' => null]) ?>">Ver el curso completo</a>
+        <?php if ($filterStudentId !== null): ?>· alumno <strong><?= htmlspecialchars($userNameById[$filterStudentId] ?? '') ?></strong> (incluye las citas de todo el curso o cola global que también le apliquen)<?php endif; ?>
+        <?php if ($filterStudentId !== null): ?>
+        &nbsp;·&nbsp; <a href="<?= agenda_url(['filter_student' => null]) ?>">Ver el curso completo</a>
         <?php endif; ?>
     </p>
     <?php endif; ?>

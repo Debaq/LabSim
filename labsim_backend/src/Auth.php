@@ -491,19 +491,9 @@ final class Auth
         } catch (Throwable $e) {
             error_log('[login] no se pudieron cerrar intentos sin salida: ' . $e->getMessage());
         }
-        $courseId = $ltiPlatformId !== null
-            ? Lti::courseForLaunch($ltiPlatformId, $contextId)
-            : null;
-        // Sin contexto LTI (login local, código del estudiante demo): si la
-        // cuenta está matriculada en un único curso, se asume ese -- sin
-        // esto un alumno que nunca entró por LTI quedaría bloqueado
-        // (modules=[]) aunque su curso ya tenga módulos habilitados.
-        if ($courseId === null) {
-            $courseId = Courses::singleCourseFor($userId);
-        }
         return [
             'token' => $token,
-            'user' => self::userProfile($userId, $courseId),
+            'user' => self::userProfile($userId),
         ];
     }
 
@@ -599,14 +589,7 @@ final class Auth
         return [$user, $platformId, $contextId];
     }
 
-    /**
-     * $courseId: curso resuelto de la sesión de origen (ver
-     * issueTokenFor()) -- de ahí sale 'modules', NUNCA de la cuenta en sí
-     * (ver comentario de course_modules en sql/schema.sql: la visibilidad de
-     * módulos es por curso, un mismo alumno puede estar en varios cursos con
-     * reglas distintas).
-     */
-    private static function userProfile(int $userId, ?int $courseId = null): array
+    private static function userProfile(int $userId): array
     {
         $stmt = Db::get()->prepare('SELECT id, role, username, display_name, permission FROM users WHERE id = ?');
         $stmt->execute([$userId]);
@@ -616,7 +599,10 @@ final class Auth
         // número, no un string. La app compara `permission == 777` (int)
         // para decidir la vista de agenda admin vs alumno.
         $user['permission'] = (int) $user['permission'];
-        $user['modules'] = self::resolveModules($userId, $user, $courseId);
+        // Sin bloqueo de módulos por curso (TODO 77, 2026-11-30): null es
+        // "sin restricción" en todas las versiones de la app; lo que está en
+        // beta lo esconde el estado 'development' de Layout::APPS.
+        $user['modules'] = null;
         // Las preferencias viajan en el login: la app las aplica al entrar,
         // en cualquier equipo (ver UserPrefs.php).
         try {
@@ -625,33 +611,5 @@ final class Auth
             $user['prefs'] = UserPrefs::vacias();
         }
         return $user;
-    }
-
-    /**
-     * Módulos visibles en la app de escritorio para esta cuenta en este
-     * curso. Admin completo (777): null -- sin restricción, ve todo.
-     * Cualquier otro caso (docente 555, alumno 444): [] si no hay curso
-     * resuelto para la sesión, o si la cuenta no está asignada a ese curso
-     * (course_teachers/course_students) -- no ve nada hasta ser asignada.
-     * Si está asignada, la lista es exactamente lo que el docente habilitó
-     * para ese curso (puede ser [] también si todavía no configuró nada).
-     */
-    private static function resolveModules(int $userId, array $user, ?int $courseId): ?array
-    {
-        if ((int) $user['permission'] === self::PERMISSION_ADMIN) {
-            return null;
-        }
-        if ($courseId === null) {
-            return [];
-        }
-        // El docente cuenta como asignado por cualquiera de las dos vías:
-        // course_teachers, o course_students si su cuenta fue creada por
-        // LTI como alumno (así la crea siempre el launch) y recién después
-        // un admin la ascendió a role='admin' -- en ese caso la matrícula
-        // vieja es la única constancia de a qué curso pertenece.
-        $assigned = $user['role'] === 'admin'
-            ? (Courses::isTeacherOf($userId, $courseId) || Courses::isStudentOf($userId, $courseId))
-            : Courses::isStudentOf($userId, $courseId);
-        return $assigned ? Courses::enabledModules($courseId) : [];
     }
 }

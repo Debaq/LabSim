@@ -16,7 +16,7 @@ require_once __DIR__ . '/../../src/Oirs.php';
  * Mismo scoping que courses.php: el admin completo ve/manda a cualquier
  * curso, un docente solo a los suyos.
  *
- * Destinatario puede ser un alumno del curso (individual/grupo/todos) o
+ * Destinatario puede ser un alumno del curso (individual/todos) o
  * otro docente adscrito al MISMO curso (individual/todos) -- la columna
  * inbox_messages.student_id acepta cualquier user_id, así que el mismo
  * buzón sirve para ambos casos (lo lee cualquier rol vía requireUser()).
@@ -68,10 +68,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $destinatario = (string) ($_POST['destinatario'] ?? 'alumno');
     $modo = (string) ($_POST['modo'] ?? 'individual');
 
-    // Nunca confiar en los ids/grupo tal cual vienen del form -- solo
+    // Nunca confiar en los ids tal cual vienen del form -- solo
     // alumnos/docentes que de verdad pertenecen a ESTE curso (mismo courseId
-    // ya validado arriba), para que nadie mande un mensaje a un user_id o
-    // grupo ajeno editando el POST.
+    // ya validado arriba), para que nadie mande un mensaje a un user_id
+    // ajeno editando el POST.
     if ($destinatario === 'docente') {
         $teachers = array_filter(Courses::teachers($courseId), fn (array $t) => (int) $t['id'] !== (int) $me['id']);
         $teacherIds = array_column($teachers, 'id');
@@ -86,12 +86,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $rosterIds = array_column($roster, 'id');
         if ($modo === 'todos') {
             $targetIds = $rosterIds;
-        } elseif ($modo === 'grupo') {
-            $grupoId = (int) ($_POST['grupo_id'] ?? 0);
-            $stmt = $pdo->prepare('SELECT 1 FROM student_groups WHERE id = ? AND course_id = ?');
-            $stmt->execute([$grupoId, $courseId]);
-            $grupoIds = $stmt->fetch() ? array_column(Courses::membersOfGroup($grupoId), 'id') : [];
-            $targetIds = array_values(array_intersect($rosterIds, $grupoIds));
         } else {
             $selectedIds = array_map('intval', (array) ($_POST['student_ids'] ?? []));
             $targetIds = array_values(array_intersect($rosterIds, $selectedIds));
@@ -103,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!$targetIds) {
         $error = $destinatario === 'docente'
             ? 'Selecciona al menos un docente (o "Todos los docentes").'
-            : 'Selecciona al menos un alumno (o "Todo el curso", o un grupo).';
+            : 'Selecciona al menos un alumno (o "Todo el curso").';
     } else {
         $remitente = ($me['permission'] === Auth::PERMISSION_ADMIN ? 'Admin ' : 'Docente ') . $me['display_name'];
         $stmt = $pdo->prepare(
@@ -142,7 +136,6 @@ if ($selectedCourseId > 0) {
     Courses::assertAdministers($selectedCourseId, $me);
 }
 $roster = $selectedCourseId > 0 ? Courses::students($selectedCourseId) : [];
-$grupos = $selectedCourseId > 0 ? Courses::groupsForCourse($selectedCourseId) : [];
 $teachers = $selectedCourseId > 0
     ? array_values(array_filter(Courses::teachers($selectedCourseId), fn (array $t) => (int) $t['id'] !== (int) $me['id']))
     : [];
@@ -553,16 +546,6 @@ admin_header('Bandeja de entrada', $me);
                 Alumnos individuales
             </label>
             <label style="display:flex; align-items:center; gap:0.5rem; font-weight:600;">
-                <input type="radio" name="modo" value="grupo" id="modo-grupo" class="input--auto" <?= !$grupos ? 'disabled' : '' ?>>
-                Grupo
-                <select name="grupo_id" id="sel-grupo" <?= !$grupos ? 'disabled' : '' ?>>
-                    <?php foreach ($grupos as $g): ?>
-                    <option value="<?= (int) $g['id'] ?>"><?= htmlspecialchars($g['name']) ?> (<?= (int) $g['member_count'] ?>)</option>
-                    <?php endforeach; ?>
-                </select>
-                <?php if (!$grupos): ?><span class="help">Este curso no tiene grupos todavía.</span><?php endif; ?>
-            </label>
-            <label style="display:flex; align-items:center; gap:0.5rem; font-weight:600;">
                 <input type="radio" name="modo" value="todos" id="modo-todos" class="input--auto">
                 Todo el curso (<?= count($roster) ?> alumno<?= count($roster) === 1 ? '' : 's' ?>)
             </label>
@@ -613,7 +596,6 @@ admin_header('Bandeja de entrada', $me);
         (function () {
             var radios = document.querySelectorAll('input[name="modo"]');
             var box = document.getElementById('roster-box');
-            var selGrupo = document.getElementById('sel-grupo');
             if (radios.length && box) {
                 function modoActivo() {
                     var checked = document.querySelector('input[name="modo"]:checked');
@@ -626,13 +608,8 @@ admin_header('Bandeja de entrada', $me);
                         el.disabled = !esIndividual;
                     });
                     box.style.opacity = esIndividual ? '1' : '0.5';
-                    if (selGrupo) selGrupo.disabled = modo !== 'grupo' || selGrupo.options.length === 0;
                 }
                 radios.forEach(function (r) { r.addEventListener('change', syncAlumnos); });
-                if (selGrupo) selGrupo.addEventListener('focus', function () {
-                    document.getElementById('modo-grupo').checked = true;
-                    syncAlumnos();
-                });
                 syncAlumnos();
             }
 

@@ -9,58 +9,53 @@ require_once __DIR__ . '/../src/Appointments.php';
  * parte pura -- buscarChoque() necesita base y acá no hay pdo_sqlite.
  */
 
-$grupos = [
-    10 => [1, 2, 3],   // grupo A del curso 1
-    11 => [4, 5],      // grupo B del curso 1
-    20 => [6, 7],      // grupo del curso 2
-];
 $cursos = [
     1 => [1, 2, 3, 4, 5],
     2 => [6, 7],
 ];
 
-$grupoA = ['course_id' => 1, 'assigned_group_id' => 10, 'assigned_student_id' => null];
-$grupoB = ['course_id' => 1, 'assigned_group_id' => 11, 'assigned_student_id' => null];
-$otroCurso = ['course_id' => 2, 'assigned_group_id' => 20, 'assigned_student_id' => null];
-$alumno1 = ['course_id' => 1, 'assigned_group_id' => null, 'assigned_student_id' => 1];
-$alumno4 = ['course_id' => 1, 'assigned_group_id' => null, 'assigned_student_id' => 4];
-$todoElCurso = ['course_id' => 1, 'assigned_group_id' => null, 'assigned_student_id' => null];
-$legado = ['course_id' => null, 'assigned_group_id' => null, 'assigned_student_id' => null];
+$alumno1 = ['course_id' => 1, 'assigned_student_id' => 1];
+$alumno4 = ['course_id' => 1, 'assigned_student_id' => 4];
+$alumno6 = ['course_id' => 2, 'assigned_student_id' => 6];
+$todoElCurso = ['course_id' => 1, 'assigned_student_id' => null];
+$otroCurso = ['course_id' => 2, 'assigned_student_id' => null];
+$legado = ['course_id' => null, 'assigned_student_id' => null];
 
 t_true(
-    Appointments::audienciasSePisan($grupoA, $grupoA, $grupos, $cursos),
-    'el mismo grupo a la misma hora choca'
+    Appointments::audienciasSePisan($alumno1, $alumno1, $cursos),
+    'dos citas del mismo alumno a la misma hora chocan'
 );
 t_true(
-    !Appointments::audienciasSePisan($grupoA, $grupoB, $grupos, $cursos),
-    'dos grupos distintos del mismo curso pueden atender a la misma hora'
+    !Appointments::audienciasSePisan($alumno1, $alumno4, $cursos),
+    'dos alumnos distintos del mismo curso pueden atender a la misma hora'
 );
 t_true(
-    !Appointments::audienciasSePisan($grupoA, $otroCurso, $grupos, $cursos),
+    !Appointments::audienciasSePisan($todoElCurso, $otroCurso, $cursos),
     'cursos distintos no se pisan'
 );
 t_true(
-    Appointments::audienciasSePisan($alumno1, $grupoA, $grupos, $cursos),
-    'un alumno choca con una cita de su propio grupo'
+    Appointments::audienciasSePisan($alumno1, $todoElCurso, $cursos),
+    'un alumno choca con una cita "todo el curso" de su curso'
 );
 t_true(
-    !Appointments::audienciasSePisan($alumno4, $grupoA, $grupos, $cursos),
-    'un alumno de otro grupo no choca'
+    !Appointments::audienciasSePisan($alumno6, $todoElCurso, $cursos),
+    'un alumno de otro curso no choca'
 );
 t_true(
-    Appointments::audienciasSePisan($todoElCurso, $grupoB, $grupos, $cursos),
-    'una cita legado "todo el curso" choca con cualquier grupo de ese curso'
-);
-t_true(
-    !Appointments::audienciasSePisan($legado, $grupoA, $grupos, $cursos),
+    !Appointments::audienciasSePisan($legado, $todoElCurso, $cursos),
     'una fila legado sin curso no bloquea el horario de un curso'
 );
 t_true(
-    Appointments::audienciasSePisan($legado, $legado, $grupos, $cursos),
+    Appointments::audienciasSePisan($legado, $legado, $cursos),
     'dos filas legado sin curso sí chocan entre sí'
 );
 t_eq(
-    Appointments::audiencia($grupoA, $grupos, $cursos),
-    [1, 2, 3],
-    'la audiencia de una cita de grupo son sus miembros'
+    Appointments::audiencia($todoElCurso, $cursos),
+    [1, 2, 3, 4, 5],
+    'la audiencia de una cita "todo el curso" son sus matriculados'
+);
+t_eq(
+    Appointments::audiencia($alumno4, $cursos),
+    [4],
+    'la audiencia de una cita de alumno es él'
 );

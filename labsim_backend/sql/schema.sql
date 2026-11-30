@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS users (
     lti_platform_id INTEGER REFERENCES lti_platforms(id),
     lti_sub TEXT,                             -- id del usuario en Moodle
     permission INTEGER NOT NULL DEFAULT 444,
-    modules TEXT,                             -- OBSOLETA: reemplazada por course_modules, ya no se lee ni se escribe
+    modules TEXT,                             -- OBSOLETA: ya no se lee ni se escribe
     active INTEGER NOT NULL DEFAULT 1,
     -- Estudiante demo de un curso (ver courses.demo_user_id más abajo):
     -- role='student' normal, cuenta como matrícula real, pero se excluye de
@@ -264,7 +264,7 @@ CREATE TABLE IF NOT EXISTS appointments (
     -- de entrada sin depender de esa migración.
     course_id INTEGER REFERENCES courses(id),
     assigned_student_id INTEGER REFERENCES users(id),
-    assigned_group_id INTEGER REFERENCES student_groups(id),
+    assigned_group_id INTEGER REFERENCES student_groups(id),   -- sin uso desde 2026-11-30, siempre NULL (ver SinGrupos)
     patient_id INTEGER REFERENCES patients(id),
     -- Intento de práctica deliberada (ver practice_cases): NULL = cita de
     -- práctico, la de siempre. Cada vez que el alumno abre un paciente de la
@@ -434,8 +434,8 @@ CREATE INDEX IF NOT EXISTS idx_logs_user_id ON action_logs (user_id, id);
 -- solo para ese curso (ej. tabla normativa de un examen -- ABR primero,
 -- P300/electrococleografía después -- que un docente puede querer distinta
 -- a la que trae la app por defecto, sin recompilar). El curso se resuelve
--- en vivo desde el contexto LTI de la sesión (ver Lti::findCourseForContext,
--- mismo criterio que course_modules), nunca se cachea acá.
+-- en vivo desde el contexto LTI de la sesión (ver Lti::findCourseForContext),
+-- nunca se cachea acá.
 CREATE TABLE IF NOT EXISTS app_config (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     k TEXT NOT NULL,
@@ -685,19 +685,9 @@ CREATE TABLE IF NOT EXISTS course_students (
 );
 CREATE INDEX IF NOT EXISTS idx_course_students_user ON course_students(user_id);
 
--- Módulos de la app de escritorio habilitados para un curso (código = clave
--- de resources/json/apps.json en el cliente, ej. "A", "Z", "ABR"). La
--- presencia de una fila es lo que habilita ese módulo -- un curso sin filas
--- acá no tiene ningún módulo habilitado todavía (el docente debe
--- configurarlo explícitamente, ver Courses::setEnabledModules()). Reemplaza
--- a users.modules (columna vieja, ya no se lee ni se escribe: la
--- visibilidad de módulos es por curso, no por usuario -- un alumno puede
--- estar en varios cursos con reglas distintas).
-CREATE TABLE IF NOT EXISTS course_modules (
-    course_id INTEGER NOT NULL REFERENCES courses(id),
-    module_code TEXT NOT NULL,
-    PRIMARY KEY (course_id, module_code)
-);
+-- Sin bloqueo de módulos por curso desde el 2026-11-30: todos ven todos los
+-- equipos y lo que está en beta lo esconde Layout::APPS ('development').
+DROP TABLE IF EXISTS course_modules;
 
 -- Vincula el "context" de un curso de Moodle (su course_id de Moodle, no el
 -- nuestro) a un curso de LabSim -- una vez vinculado, cada alumno que entra
@@ -733,9 +723,11 @@ CREATE TABLE IF NOT EXISTS user_lti_contexts (
 );
 CREATE INDEX IF NOT EXISTS idx_user_lti_contexts_ctx ON user_lti_contexts (lti_platform_id, context_id);
 
--- Grupos dentro de un curso (p. ej. "5 alumnos citados el mismo día") --
--- para asignar un mismo paciente/cita a varios alumnos a la vez sin
--- asignarlos uno por uno.
+-- Grupos de alumnos: SIN USO desde el 2026-11-30 (las citas van a todo el
+-- curso o a un alumno y la app arma el horario desde que entra; ver
+-- SinGrupos). Las tablas quedan vacías y no se borran porque
+-- appointments.assigned_group_id las referencia: con foreign_keys=ON SQLite
+-- rechaza todo INSERT de citas si la tabla padre no existe.
 CREATE TABLE IF NOT EXISTS student_groups (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     course_id INTEGER NOT NULL REFERENCES courses(id),
@@ -793,12 +785,6 @@ CREATE TABLE IF NOT EXISTS pair_exchange_attempts (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_pair_exchange_attempts_ip ON pair_exchange_attempts(ip, created_at);
-
--- Limpieza de módulos eliminados de Layout::MODULES. Idempotente: si la fila
--- ya no existe (caso normal en una instalación fresca), no afecta nada.
--- Correr manualmente después de deploy si la tabla course_modules tenía
--- asignaciones previas para módulos que ya no existen.
-DELETE FROM course_modules WHERE module_code = 'CVC';
 
 -- Equipos donde se usa la app y su versión (ver Equipos.php y
 -- admin/versiones.php). Se llena al iniciar sesión en la app.

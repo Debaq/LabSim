@@ -10980,3 +10980,50 @@ instrucciones, así eliminas lo repetido".
 - Fuera lo repetido: los botones de posición de la sala y el "Apagar la
   luz" suelto (están en el intercomunicador). Con la luz encendida, "Apagar
   la luz" va resaltada; la posición en que ya está, apagada.
+
+## Sin grupos de alumnos ni módulos por curso (2026-11-30)
+
+**Problema.** Los grupos se armaban antes del práctico y casi nunca calzaban:
+los alumnos se cambiaban, los docentes los movían, y agendar por grupo era
+ruidoso y difícil de organizar. La agenda relativa (citas del día a todo el
+curso, horario calculado desde que entra cada alumno) ya los reemplazó,
+pero el área Personas seguía siendo un tablero de grupos, la agenda ofrecía
+"Grupo" y la bandeja mandaba a un grupo. Además la pestaña Módulos prendía
+y apagaba 16 equipos por curso con una lista desactualizada (sin AABR,
+ASSR, ECochG ni los potenciales tardíos) y los parámetros del curso solo
+aparecían con su módulo encendido.
+
+**Decisión.**
+- Una cita va a todo el curso o a un alumno (continuación, rezagado).
+  Fuera "Grupo" de agenda.php, appointment_upsert, sync.php,
+  Appointments (choque por audiencia), AgendaAvance, CourseOverview,
+  inbox_send y el área Personas.
+- Personas: el roster en tarjetas y el panel de candidatos (marcar y
+  matricular). Fuera el arrastre, group_move.php y board.js.
+- Las citas de grupo que había pasan a una cita por alumno
+  (`SinGrupos::migrar`, paso "fin de los grupos" de Aplicar schema). Le
+  tocaba a quien la atendió (atenciones, chat, OIRS, bandeja) y a quien
+  seguía en el grupo: los grupos 1-3 de ETMP176 ya estaban sin miembros y
+  solo las atenciones decían quién estuvo. El primero se queda con la cita
+  original; los demás reciben una copia y se les mueve su atención, chat,
+  OIRS, mensajes, continuaciones y el appointment_id del payload de sus
+  registros (mismo tipo, número o texto). Una cita sin nadie se borra. Se
+  vacían las cachés que dependen de las citas.
+- student_groups y group_members quedan vacías, no se borran: con
+  foreign_keys=ON, SQLite rechaza todo INSERT de citas si la tabla padre de
+  appointments.assigned_group_id no existe, y la columna no se puede soltar
+  por el mismo FK. assigned_group_id queda siempre NULL.
+- Módulos: Auth manda `modules: null` a todos (en la app ya significaba
+  "sin restricción"); lo que está en beta lo esconde 'development' de
+  Layout::APPS. `DROP TABLE course_modules` en schema.sql. La pestaña pasa
+  a llamarse Parámetros y muestra todo el registro de CourseParams
+  (`?tab=modulos` lleva ahí).
+
+**Descartado.** Dejar las citas de grupo congeladas leyendo la membresía
+vieja (los grupos vacíos las dejaban sin dueño). Borrar las tablas de grupos
+(rompe el alta de citas por el FK).
+
+**Probado.** tests/test_sin_grupos.php sobre el schema real y, en el panel
+local, "Aplicar schema.sql" con citas de grupo sembradas: 2 citas → 4
+copias, registros movidos, sync del alumno con su cita y la del curso;
+Personas, Parámetros, Agenda y la lista de cursos renderizados.
