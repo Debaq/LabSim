@@ -14,6 +14,9 @@ require_once __DIR__ . '/../../src/TecnicaComparada.php';
 require_once __DIR__ . '/../../src/AudiometriaTecnicaVista.php';
 require_once __DIR__ . '/../../src/CourseAvance.php';
 require_once __DIR__ . '/../../src/DashboardDatos.php';
+require_once __DIR__ . '/../../src/Tiempos.php';
+Tiempos::marca('carga');
+register_shutdown_function(static function (): void { Tiempos::registrarSiLento('dashboard'); });
 
 /**
  * Dashboard: la página donde aterriza el docente (ver sso.php). Dos vistas:
@@ -30,6 +33,7 @@ require_once __DIR__ . '/../../src/DashboardDatos.php';
 
 $me = Auth::requireAdminSession();
 $pdo = Db::get();
+Tiempos::marca('sesion');
 $isFullAdmin = (int) $me['permission'] === Auth::PERMISSION_ADMIN;
 
 // Foco de curso del header (ver admin_course_context()): acota al roster de
@@ -344,6 +348,7 @@ if ($appointmentId !== null) {
 $todas = DashboardDatos::atenciones($permitidos);
 $preguntas = DashboardDatos::preguntas(array_column($todas, 'appointment_id'));
 $informes = DashboardDatos::informes(array_column($todas, 'attendance_id'));
+Tiempos::marca('consultas');
 // Técnica de la atención (todos los exámenes): guardada para las cerradas
 // (ver AtencionTecnica::deAtenciones).
 $citasPorAlumno = [];
@@ -367,6 +372,7 @@ foreach ($citasPorAlumno as $uid => $citas) {
     }
     $suyasPorAlumno[$uid] = $suyas;
 }
+Tiempos::marca('tecnica');
 // Un examen que baja frente al curso en los mismos pacientes (ver
 // AlumnoIndicadores::avisos y TecnicaComparada). Los pasos que se repiten
 // van en la ficha: casi todos los alumnos repiten alguno.
@@ -374,6 +380,7 @@ $frenteAlumno = TecnicaComparada::porAlumno($citasPorAlumno);
 foreach ($suyasPorAlumno as $uid => $suyas) {
     $avisosAlumno[$uid] = AlumnoIndicadores::avisos($suyas, AtencionTecnica::CORTOS, false, $frenteAlumno[$uid]['series']['examenes'] ?? []);
 }
+Tiempos::marca('comparada');
 $tecDe = static fn(array $a): ?int => $tecnica[(int) $a['appointment_id']][(int) $a['student_id']] ?? null;
 
 $semana = gmdate('Y-m-d H:i:s', $ahora - 7 * 86400);
