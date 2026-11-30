@@ -65,9 +65,10 @@ Reglas:
   los estudiantes, ni causas que los datos no muestran. Nada "por
   completar".
 - No nombres a ningún estudiante (no te paso ninguno).
-- Si vienen los resultados de aprendizaje del programa, el resumen puede
-  decir en cuáles el curso logró más y menos, con su logro; de los que
-  "no_se_miden_en_labsim" no afirmes nada.
+- Si vienen los resultados de aprendizaje del programa, el resumen y un
+  hallazgo dicen en qué parte del programa el curso logró más y en cuál
+  menos, con su logro y los ítems (como en el texto base): no los quites.
+  De los que "no_se_miden_en_labsim" no afirmes nada.
 - El resumen: un párrafo de 2 a 4 frases. Cada hallazgo: un título corto
   que sea la conclusión, y un texto de 1 a 3 frases con sus cifras.
 
@@ -171,12 +172,14 @@ TXT;
     }
 
     /**
-     * Si cambian los hechos, la redacción guardada quedó vieja. Un cambio del
-     * prompt no la invalida: para eso está "Volver a redactar".
+     * Si cambian los hechos o el texto base, la redacción guardada quedó
+     * vieja (el base cambia cuando se agrega un hallazgo, como el del
+     * programa). Un cambio del prompt no la invalida: para eso está "Volver
+     * a redactar".
      */
-    public static function hash(array $hechos): string
+    public static function hash(array $hechos, array $base = []): string
     {
-        return hash('sha256', (string) json_encode($hechos, JSON_UNESCAPED_UNICODE));
+        return hash('sha256', (string) json_encode([$hechos, $base], JSON_UNESCAPED_UNICODE));
     }
 
     /** El mensaje: los hechos y el texto base, sin instrucciones. */
@@ -320,7 +323,7 @@ TXT;
             return ['texto' => $base, 'origen' => 'fijo', 'aviso' => null];
         }
         $hechos = self::hechos($inf, $curso);
-        $hash = self::hash($hechos);
+        $hash = self::hash($hechos, $base);
         try {
             $g = self::leer($courseId, $desde, $hasta);
         } catch (Throwable $e) {
@@ -372,7 +375,7 @@ TXT;
     /** El docente corrige el texto: queda como suyo hasta que pida otra redacción. */
     public static function editar(int $courseId, string $desde, string $hasta, array $inf, string $curso, array $texto, int $usuarioId): void
     {
-        self::guardar($courseId, $desde, $hasta, self::hash(self::hechos($inf, $curso)), $texto, 'docente', null, $usuarioId);
+        self::guardar($courseId, $desde, $hasta, self::hash(self::hechos($inf, $curso), InformeCierreTexto::fijo($inf, $curso)), $texto, 'docente', null, $usuarioId);
     }
 
     /** @throws PDOException sin la tabla */

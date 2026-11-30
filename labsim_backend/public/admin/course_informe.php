@@ -119,7 +119,7 @@ header('Content-Type: text/html; charset=utf-8');
     .ley { display: flex; flex-wrap: wrap; gap: 4pt 12pt; font-size: 8pt; color: #444; margin: 4pt 0 2pt; }
     .ley i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
     ol.rec { padding-left: 15pt; } ol.rec li { margin: 0 0 7pt; break-inside: avoid; }
-    .rec-a, .rec-q { margin-top: 1.5pt; } .rec-q { color: #444; font-size: 8.6pt; }
+    .rec-a, .rec-p, .rec-q { margin-top: 1.5pt; } .rec-q, .rec-p { color: #444; font-size: 8.6pt; }
     dl.glosario dt { font-weight: 600; float: left; clear: left; width: 105pt; } dl.glosario dd { margin: 0 0 3pt 110pt; }
     .acciones { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; padding: 0.6rem 0.8rem; margin: 0 0 1rem;
         background: #f5f5f7; border: 1px solid #ddd; border-radius: 6px; font-size: 10pt; }
@@ -338,7 +338,7 @@ if ($prog):
         <td><?= $h(implode(', ', array_map(static function ($k) { return ProgramaCurso::AMBITOS[$k][0]; }, $it['evidencia']))) ?></td>
         <td class="n"><?= (int) $c['pct'] ?> %<div class="nota"><?= (int) $c['atenciones'] ?> atenciones, <?= (int) $c['pasos'] ?> pasos</div></td>
         <td class="n"><?= $c['estudiantes'][2] > 1 ? (int) $c['estudiantes'][0] . '–' . (int) $c['estudiantes'][1] . ' %' : '—' ?></td>
-        <td><?= $c['debiles'] ? $h(implode(' · ', array_map(static function ($d) { return $d['paso'] . ' (' . $d['pct'] . ' %)'; }, $c['debiles']))) : '—' ?></td>
+        <td><?= $c['debiles'] ? $h(implode(' · ', array_map(static function ($d) { return $d['paso'] . ' (' . $d['pct'] . ' %)'; }, array_slice($c['debiles'], 0, 2)))) : '—' ?></td>
     </tr>
     <?php endforeach; ?>
 </table>
@@ -365,11 +365,14 @@ if ($prog):
 
 <?php if ($inf['recomendaciones']): ?>
 <h2 class="pb"><?= $nSec++ ?>. Qué se cambia el próximo periodo</h2>
-<p>Cada recomendación sale de una cifra del curso que quedó bajo lo esperado.</p>
+<p>Cada recomendación sale de una cifra del curso que quedó bajo lo esperado<?= $prog ? ' y dice qué del programa de la asignatura refuerza' : '' ?>.</p>
 <ol class="rec">
     <?php foreach ($inf['recomendaciones'] as $r): ?>
     <li><b><?= $h($r['titulo']) ?>.</b> <?= $h($r['evidencia']) ?>
         <div class="rec-a"><b>Qué hacer:</b> <?= $h($r['accion']) ?></div>
+        <?php if (!empty($r['programa'])): ?>
+        <div class="rec-p"><b>Del programa:</b> <?= $h(ucfirst(ProgramaCurso::listaItems($r['programa']))) ?>.</div>
+        <?php endif; ?>
         <?php if ($interno && $r['alumnos']): ?>
         <div class="rec-q">Mirar en particular<?= $r['motivo'] !== '' ? ' (' . $h($r['motivo']) . ')' : '' ?>: <?= $h(implode('; ', $r['alumnos'])) ?>.</div>
         <?php endif; ?>

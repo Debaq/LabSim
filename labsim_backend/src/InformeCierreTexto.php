@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/InformeCierre.php';
+require_once __DIR__ . '/ProgramaCurso.php';
 
 /**
  * El texto fijo del informe de cierre: el resumen y los hallazgos armados
@@ -43,9 +44,16 @@ final class InformeCierreTexto
                 $resumen .= sprintf(' Los casos pidieron un número parecido de pasos durante todo el periodo (%d al inicio, %d al final).', $ev['pasos'][0], $ev['pasos'][1]);
             }
         }
+        $ext = ProgramaCurso::extremos($inf['programa'] ?? []);
+        if ($ext !== null && $ext['alto'] !== null) {
+            $resumen .= sprintf(' De lo que pide el programa de la asignatura y LabSim mide, el logro fue de %d %% en %s a %d %% en %s.',
+                $ext['bajo']['cobertura']['pct'], ProgramaCurso::nombreAmbitos($ext['bajo']['ambitos']),
+                $ext['alto']['cobertura']['pct'], ProgramaCurso::nombreAmbitos($ext['alto']['ambitos']));
+        }
         $h = array_values(array_filter([
             self::procedimiento($inf['kpis']),
             self::examenes($inf),
+            self::programa($ext),
             self::mejoraron($inf),
             self::lugar($inf),
         ]));
@@ -123,6 +131,33 @@ final class InformeCierreTexto
             return ['titulo' => 'Todos los exámenes quedan sobre 80 %.', 'texto' => ucfirst($fmt(array_keys($ex))) . '.'];
         }
         return ['titulo' => 'Ningún examen llega a 80 %.', 'texto' => ucfirst($fmt(array_keys($ex))) . '. ' . $peorTxt];
+    }
+
+    /**
+     * El programa de la asignatura: lo más bajo y lo más alto de lo que
+     * LabSim mide, con los ítems que respaldan (ProgramaCurso::extremos).
+     */
+    private static function programa(?array $ext): ?array
+    {
+        if ($ext === null) {
+            return null;
+        }
+        $parte = static function (array $g): string {
+            $c = $g['cobertura'];
+            return sprintf('%s (%s, %d %%', ProgramaCurso::listaItems($g['items']), ProgramaCurso::nombreAmbitos($g['ambitos']), $c['pct'])
+                . ($c['estudiantes'][2] > 1 ? sprintf('; entre %d y %d %% por estudiante)', $c['estudiantes'][0], $c['estudiantes'][1]) : ')');
+        };
+        [$bajo, $alto] = [$ext['bajo'], $ext['alto']];
+        if ($alto === null) {
+            return ['titulo' => 'Del programa, LabSim respalda una sola parte.',
+                'texto' => 'Lo que LabSim mide del programa de la asignatura es ' . $parte($bajo) . '. Lo demás del programa no se mide en LabSim.'];
+        }
+        $titulo = $alto['cobertura']['pct'] - $bajo['cobertura']['pct'] >= 15
+            ? 'Del programa, lo que más cuesta es ' . ProgramaCurso::nombreAmbitos($bajo['ambitos']) . '.'
+            : 'Los resultados del programa quedan parejos.';
+        return ['titulo' => $titulo,
+            'texto' => 'De lo que el programa de la asignatura pide y LabSim mide, lo más bajo fue ' . $parte($bajo) . ' y lo más alto, ' . $parte($alto) . '. '
+                . 'Lo que el programa pide y LabSim no mide queda fuera de estas cifras.'];
     }
 
     /** ¿Mejoraron? Pasos comunes, confirmar el umbral y la duración del tono. */

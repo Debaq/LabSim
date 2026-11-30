@@ -75,6 +75,8 @@ final class InformeCierreDatos
         $items = ProgramaCurso::itemsSiHay($courseId);
         $inf['programa'] = $items ? ProgramaCurso::cruzar($items, $registros, InformeCierre::MIN_PASO) : [];
         $inf['ambitos'] = ProgramaCurso::porAmbito($registros, InformeCierre::MIN_PASO);
+        // cada recomendación dice qué del programa refuerza, y lo bajo del programa suma las suyas
+        $inf['recomendaciones'] = ProgramaCurso::recomendaciones($inf['recomendaciones'], $inf['programa'], $inf['ambitos']);
         $inf['sin_puntaje'] = self::sinPuntaje(array_map('intval', array_column($filas, 'attendance_id')));
         return $inf;
     }

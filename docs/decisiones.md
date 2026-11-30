@@ -44,6 +44,13 @@ el cruce funcione "porque los datos los tenemos, solo que no los usamos".
 - **ETMP176:** `scripts/programas/etmp176_2026.sql` carga el programa 2026
   (4 competencias específicas, 4 genéricas, 6 de sello y 8 resultados de
   aprendizaje) con el cruce propuesto; el docente lo corrige en Avance.
+- **Recomendaciones y texto atados al programa, para cualquier curso:**
+  - Cada recomendación fija declara el paso que la respalda (`InformeCierre::PASO_RECOMENDACION`). De ese paso sale su ámbito, y con el ámbito, los ítems que ese curso marcó en Avance.
+  - Nada está escrito para ETMP176: otro curso con otro programa recibe sus propios ítems.
+  - Cada grupo de ítems con los mismos ámbitos bajo 70 % (`ProgramaCurso::LOGRO_BAJO`) suma una recomendación propia, como mucho 3. Lleva sus pasos más bajos, sin repetir los que ya tienen recomendación. Si todos la tienen, no suma ninguna.
+  - Un curso sin programa cargado recomienda desde sus ámbitos medidos. Así un curso sin audiometría, donde las recomendaciones fijas no aplican, igual recibe las suyas.
+  - El texto base (`InformeCierreTexto`) dice en el resumen y en un hallazgo lo más bajo y lo más alto del programa. La IA no puede quitarlo; antes solo "podía" mencionarlo y no lo hacía.
+  - El hash de la redacción incluye el texto base: si cambia el base, se redacta de nuevo.
 
 ## El panel ya no lee los informes completos para usar la caché (2026-11-29)
 

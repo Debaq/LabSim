@@ -63,6 +63,21 @@ final class InformeCierre
     /** Un paso entra en "pasos con menor logro" si se evaluó en tantas atenciones. */
     public const MIN_PASO = 10;
 
+    /**
+     * El paso que respalda cada recomendación, 'sección|fragmento del texto'
+     * (fragmento vacío: toda la sección). De ahí sale su ámbito y, con él,
+     * qué ítems del programa del curso refuerza (ProgramaCurso::recomendaciones).
+     */
+    public const PASO_RECOMENDACION = [
+        'Verificar el umbral con 2 de 3' => '|Se verifica el umbral con 2 de 3',
+        'Tomar los umbrales óseos' => '|Se toman los umbrales óseos',
+        'Enmascarar donde el tono cruza' => '|se enmascara donde el tono cruza',
+        'Buscar adaptación en la sensorioneural asimétrica' => 'pertinencia|se busca adaptación',
+        'Sostener el estímulo 1 a 2 segundos' => '|Cada estímulo dura entre',
+        'Orden de las pruebas' => 'orden|',
+        'Tinnitumetría' => 'tinnitus|',
+    ];
+
     /** Cambio frente al curso que todavía cuenta como estable (puntos). */
     public const ESTABLE = 5;
 
@@ -643,7 +658,7 @@ final class InformeCierre
                     . ($obs ? '; lo más frecuente: ' . lcfirst(rtrim($obs[0], '.')) . '.' : '.');
             }
             $out[] = ['titulo' => $r['titulo'], 'evidencia' => $ev, 'accion' => $accion,
-                'alumnos' => $r['alumnos'], 'motivo' => $r['alumnos_motivo']];
+                'alumnos' => $r['alumnos'], 'motivo' => $r['alumnos_motivo'], 'paso' => self::PASO_RECOMENDACION[$r['titulo']] ?? ''];
         }
         return $out;
     }

@@ -161,8 +161,159 @@ final class ProgramaCurso
             'atenciones' => $atenciones,
             'pasos' => count($porPaso),
             'estudiantes' => [(int) round(100 * min($medias)), (int) round(100 * max($medias)), count($medias)],
-            'debiles' => array_slice($debiles, 0, 2),
+            // el informe muestra 2; las recomendaciones saltan los que ya tienen la suya
+            'debiles' => array_slice($debiles, 0, 6),
         ];
+    }
+
+    // ---- Lo que el informe dice del programa (sin base) -----------------------
+
+    /** Bajo este logro, lo que respalda un ítem del programa pide su propia recomendación. */
+    public const LOGRO_BAJO = 70;
+    /** Cuántas recomendaciones del programa, como mucho (las de logro más bajo). */
+    public const MAX_RECOMENDACIONES = 3;
+
+    /** "C5", o "el resultado «Ejecutar de forma guiada acciones…»" si no tiene código. */
+    public static function etiqueta(array $it, int $largo = 60): string
+    {
+        if ($it['codigo'] !== '') {
+            return $it['codigo'];
+        }
+        $t = $it['texto'];
+        if (mb_strlen($t) > $largo) {
+            $corte = mb_substr($t, 0, $largo);
+            $esp = mb_strrpos($corte, ' ');
+            $t = rtrim(mb_substr($corte, 0, $esp ?: $largo), ' ,;:') . '…';
+        }
+        return ($it['tipo'] === 'competencia' ? 'la competencia' : 'el resultado') . ' «' . $t . '»';
+    }
+
+    /** "control de calidad y registro en la ficha". */
+    public static function nombreAmbitos(array $ambitos): string
+    {
+        $n = array_map(static function ($k) { return mb_strtolower(self::AMBITOS[$k][0]); }, $ambitos);
+        return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' y ' . end($n) : (string) ($n[0] ?? '');
+    }
+
+    /** "C5 y el resultado «…»". */
+    public static function listaItems(array $items): string
+    {
+        $e = array_map([self::class, 'etiqueta'], $items);
+        return count($e) > 1 ? implode(', ', array_slice($e, 0, -1)) . ' y ' . end($e) : (string) ($e[0] ?? '');
+    }
+
+    /**
+     * Los ítems medidos del programa (cruzar) agrupados por los mismos
+     * ámbitos, que dan las mismas cifras: [['ambitos', 'items', 'cobertura']],
+     * del logro más bajo al más alto. Sin programa cargado (o sin nada
+     * medido), cada ámbito medido es un grupo sin ítems: así cualquier curso
+     * tiene de dónde sacar lo más alto y lo más bajo.
+     */
+    public static function grupos(array $programa, array $porAmbito = []): array
+    {
+        $g = [];
+        foreach ($programa as $it) {
+            if ($it['cobertura'] === null) {
+                continue;
+            }
+            $k = implode(',', $it['evidencia']);
+            $g[$k] = $g[$k] ?? ['ambitos' => $it['evidencia'], 'items' => [], 'cobertura' => $it['cobertura']];
+            $g[$k]['items'][] = $it;
+        }
+        if ($g === []) {
+            foreach ($porAmbito as $amb => $c) {
+                $g[$amb] = ['ambitos' => [$amb], 'items' => [], 'cobertura' => $c];
+            }
+        }
+        $g = array_values($g);
+        usort($g, static function ($a, $b) { return [$a['cobertura']['pct'], -$a['cobertura']['atenciones']] <=> [$b['cobertura']['pct'], -$b['cobertura']['atenciones']]; });
+        return $g;
+    }
+
+    /** ¿El paso (de 'debiles') es el de una recomendación? $paso = 'sección|fragmento' (fragmento vacío: toda la sección). */
+    private static function cubre(string $paso, array $debil): bool
+    {
+        [$sec, $frag] = array_pad(explode('|', $paso, 2), 2, '');
+        if ($frag === '') {
+            return $sec !== '' && $debil['seccion'] === $sec;
+        }
+        return strpos($debil['paso'], $frag) !== false && ($sec === '' || $debil['seccion'] === $sec);
+    }
+
+    /**
+     * Las recomendaciones del informe atadas al programa del curso:
+     * - a cada recomendación con 'paso' (InformeCierre::recomendaciones) le
+     *   pone 'programa': los ítems que su paso respalda, según lo que el
+     *   docente marcó en ese curso;
+     * - suma una por cada grupo de ítems (grupos()) bajo LOGRO_BAJO, con sus
+     *   pasos más bajos que no tengan ya su recomendación. Si todos la
+     *   tienen, no se repite.
+     * Sin programa cargado los grupos son los ámbitos: el informe de un curso
+     * sin audiometría también recomienda desde sus propios pasos.
+     */
+    public static function recomendaciones(array $fijas, array $programa, array $porAmbito): array
+    {
+        $out = [];
+        $pasos = [];
+        foreach ($fijas as $r) {
+            $r['programa'] = [];
+            if (($r['paso'] ?? '') !== '') {
+                $pasos[] = $r['paso'];
+                $amb = self::ambito($r['paso']);
+                foreach ($programa as $it) {
+                    if ($it['cobertura'] !== null && in_array($amb, $it['evidencia'], true)) {
+                        $r['programa'][] = $it;
+                    }
+                }
+            }
+            $out[] = $r;
+        }
+        $n = 0;
+        foreach (self::grupos($programa, $porAmbito) as $g) {
+            $c = $g['cobertura'];
+            if ($n >= self::MAX_RECOMENDACIONES || $c['pct'] >= self::LOGRO_BAJO) {
+                break;
+            }
+            $libres = array_values(array_filter($c['debiles'], static function ($d) use ($pasos) {
+                foreach ($pasos as $p) {
+                    if (self::cubre($p, $d)) {
+                        return false;
+                    }
+                }
+                return true;
+            }));
+            $libres = array_slice(array_filter($libres, static function ($d) { return $d['pct'] < self::LOGRO_BAJO; }), 0, 2);
+            if ($libres === []) {
+                continue;
+            }
+            $quien = $g['items'] ? 'En ' . self::listaItems($g['items']) . ', que LabSim respalda con ' . self::nombreAmbitos($g['ambitos']) . ','
+                : 'En ' . self::nombreAmbitos($g['ambitos']);
+            $rango = $c['estudiantes'][2] > 1 ? sprintf(' (entre %d y %d %% por estudiante)', $c['estudiantes'][0], $c['estudiantes'][1]) : '';
+            $lp = array_map(static function ($d) { return '«' . rtrim($d['paso'], '.') . '» (' . $d['pct'] . ' %)'; }, array_values($libres));
+            $out[] = [
+                'titulo' => 'Reforzar ' . self::nombreAmbitos($g['ambitos']),
+                'evidencia' => sprintf('%s el curso logró %d %%%s. Lo más bajo: %s.', $quien, $c['pct'], $rango,
+                    count($lp) > 1 ? $lp[0] . ' y ' . $lp[1] : $lp[0]),
+                'accion' => count($lp) > 1 ? 'Trabajar esos dos pasos en el práctico y pedirlos en la pauta de evaluación.'
+                    : 'Trabajar ese paso en el práctico y pedirlo en la pauta de evaluación.',
+                'alumnos' => [], 'motivo' => '', 'paso' => '', 'programa' => $g['items'],
+            ];
+            $n++;
+        }
+        return $out;
+    }
+
+    /**
+     * Lo más alto y lo más bajo del programa, para el texto del informe:
+     * ['bajo' => grupo, 'alto' => grupo|null] o null sin nada medido.
+     */
+    public static function extremos(array $programa): ?array
+    {
+        $g = self::grupos($programa);
+        if ($g === [] || $g[0]['items'] === []) {
+            return null;
+        }
+        return ['bajo' => $g[0], 'alto' => count($g) > 1 ? $g[count($g) - 1] : null];
     }
 
     /**

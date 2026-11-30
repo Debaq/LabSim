@@ -77,3 +77,38 @@ t_eq([$x[0]['cobertura']['pct'], $x[1]['cobertura']], [75, null], 'Cruce: cada �
 // pegar del programa
 t_eq(ProgramaCurso::lineas("C4: Realizar procedimientos.\n\n- Informar de forma guiada.\n2) Identificar alteraciones"),
     [['C4', 'Realizar procedimientos.'], ['', 'Informar de forma guiada.'], ['', 'Identificar alteraciones']], 'Pegar: código y viñetas');
+
+// ---- recomendaciones y texto atados al programa ---------------------------
+$cob = static function (int $pct, array $debiles = [], array $est = [40, 80, 5]): array {
+    return ['pct' => $pct, 'atenciones' => 20, 'pasos' => 3, 'estudiantes' => $est, 'debiles' => $debiles];
+};
+$d = static function (string $sec, string $paso, int $pct): array { return ['seccion' => $sec, 'paso' => $paso, 'pct' => $pct, 'n' => 20]; };
+$it = static function (string $tipo, string $codigo, string $texto, array $ev, ?array $c): array {
+    return ['tipo' => $tipo, 'codigo' => $codigo, 'texto' => $texto, 'evidencia' => $ev, 'cobertura' => $c];
+};
+$calidad = $cob(29, [$d('aereos', 'Se verifica el umbral con 2 de 3 o 3 de 5 respuestas subiendo antes de cambiar de frecuencia.', 33),
+    $d('aereos', 'Se repite 1 kHz al final.', 2), $d('ldl', 'Antes de anotar el LDL se confirma que molesta.', 4)]);
+$prog = [
+    $it('competencia', 'C5', 'Asegurar la calidad.', ['calidad', 'registro'], $calidad),
+    $it('resultado', '', 'Ejecutar de forma guiada acciones de control de calidad en el área de la audiología, interpretando y registrando', ['calidad', 'registro'], $calidad),
+    $it('competencia', 'C4', 'Realizar procedimientos.', ['procedimiento'], $cob(67, [$d('oseos', 'Se toman los umbrales óseos en los oídos con la vía aérea alterada.', 0)])),
+    $it('resultado', '', 'Registrar las atenciones.', ['registro'], $cob(77)),
+    $it('competencia', 'C1 sello', 'Compromiso.', [], null),
+];
+t_eq(ProgramaCurso::etiqueta($prog[1]), 'el resultado «Ejecutar de forma guiada acciones de control de calidad en…»', 'Programa: etiqueta corta al espacio');
+t_eq(array_map(static function ($g) { return $g['cobertura']['pct']; }, ProgramaCurso::grupos($prog)), [29, 67, 77], 'Programa: ítems con los mismos ámbitos van juntos');
+$fijas = [['titulo' => 'Verificar el umbral con 2 de 3', 'evidencia' => '', 'accion' => '', 'alumnos' => [], 'motivo' => '', 'paso' => '|Se verifica el umbral con 2 de 3'],
+    ['titulo' => 'Tomar los umbrales óseos', 'evidencia' => '', 'accion' => '', 'alumnos' => [], 'motivo' => '', 'paso' => '|Se toman los umbrales óseos']];
+$rs = ProgramaCurso::recomendaciones($fijas, $prog, []);
+t_eq(array_map(static function ($r) { return array_column($r['programa'], 'codigo'); }, $rs), [['C5', ''], ['C4'], ['C5', '']],
+    'Recomendaciones: cada una con los ítems que su paso respalda en este curso');
+t_eq($rs[2]['titulo'], 'Reforzar control de calidad y registro en la ficha', 'Recomendaciones: la del programa bajo');
+t_true(strpos($rs[2]['evidencia'], '«Se repite 1 kHz al final» (2 %) y «Antes de anotar el LDL se confirma que molesta» (4 %)') !== false
+    && strpos($rs[2]['evidencia'], 'Se verifica') === false, 'Recomendaciones: sin repetir el paso que ya tiene la suya');
+t_eq(count($rs), 3, 'Recomendaciones: C4 (67 %) no suma otra, su paso bajo ya tiene la suya');
+$sinProg = ProgramaCurso::recomendaciones([], [], ['informacion' => $cob(50, [$d('entrevista', 'Vértigo o mareo.', 22)])]);
+t_eq([$sinProg[0]['titulo'], $sinProg[0]['programa']], ['Reforzar entrevista y ficha', []], 'Recomendaciones: sin programa, desde los ámbitos del curso');
+t_eq(ProgramaCurso::recomendaciones([], [], ['informacion' => $cob(85, [$d('entrevista', 'Vértigo o mareo.', 22)])]), [], 'Recomendaciones: sobre el corte no hay');
+$ext = ProgramaCurso::extremos($prog);
+t_eq([$ext['bajo']['cobertura']['pct'], $ext['alto']['cobertura']['pct']], [29, 77], 'Programa: lo más bajo y lo más alto');
+t_eq(ProgramaCurso::extremos([]), null, 'Programa: sin programa no hay extremos');
