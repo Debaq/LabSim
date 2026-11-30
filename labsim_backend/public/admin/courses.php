@@ -14,6 +14,9 @@ require_once __DIR__ . '/../../src/AgendaAvance.php';
 require_once __DIR__ . '/../../src/AudiometriaTecnicaVista.php';
 require_once __DIR__ . '/../../src/AdminAudit.php';
 require_once __DIR__ . '/_layout.php';
+require_once __DIR__ . '/../../src/Tiempos.php';
+Tiempos::marca('carga');
+register_shutdown_function(static function (): void { Tiempos::registrarSiLento('courses ' . ($_GET['tab'] ?? '') . ' ' . ($_GET['id'] ?? '')); });
 
 /**
  * Página de curso: controlador. Resuelve permisos, manda el POST a
@@ -78,7 +81,9 @@ if ($detailId !== null) {
     // quedan acotadas a él hasta que se cambie en el header.
     admin_set_course_context($courseId);
 
+    Tiempos::marca('curso');
     $counts = Courses::counts($courseId);
+    Tiempos::marca('conteos');
     $courseTabs = [
         'resumen' => ['label' => 'Resumen'],
         'avance' => ['label' => 'Avance'],
@@ -115,7 +120,9 @@ if ($detailId !== null) {
                 $objetivos = [];
                 $faltaSchema = true;
             }
+            Tiempos::marca('objetivos');
             $programa = ProgramaCurso::itemsSiHay($courseId);
+            Tiempos::marca('programa');
             // lo pesado (la técnica completa de cada atención) sale guardado: ver CourseAvanceCache
             $calculo = CourseAvanceCache::calculo($courseId);
             $avanceAlumnos = $calculo['alumnos'];
@@ -124,7 +131,9 @@ if ($detailId !== null) {
             $pasosCurso = $calculo['pasos'];
             $necesitan = $calculo['necesitan'];
             $estadisticas = $calculo['estadisticas'];
+            Tiempos::marca('avance_resumen');
             $agendaAvance = AgendaAvance::porCurso($courseId, array_map(static fn(array $a): string => $a['nombre'], $avanceAlumnos));
+            Tiempos::marca('agenda');
             break;
 
         case 'personas':

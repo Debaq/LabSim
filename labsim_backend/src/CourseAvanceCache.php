@@ -32,13 +32,23 @@ final class CourseAvanceCache
     public static function calculo(int $courseId): array
     {
         $clave = self::clave($courseId);
+        self::marca('avance_clave');
         $guardado = self::leer($courseId);
+        self::marca('avance_leer');
         if ($guardado !== null && $guardado['clave'] === $clave) {
             return $guardado['datos'];
         }
         $datos = self::calcular($courseId);
         self::guardar($courseId, $clave, $datos);
         return $datos;
+    }
+
+    /** Una marca de Tiempos si la página la usa (courses.php). */
+    private static function marca(string $etapa): void
+    {
+        if (class_exists('Tiempos', false)) {
+            Tiempos::marca($etapa);
+        }
     }
 
     public static function calcular(int $courseId): array
