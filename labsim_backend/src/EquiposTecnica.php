@@ -169,16 +169,21 @@ final class EquiposTecnica
         $pdo = Db::get();
         $ph = implode(',', array_fill(0, count($ids), '?'));
         $stmt = $pdo->prepare(
-            "SELECT a.id, a.case_id, a.course_id, c.data, c.updated_at AS caso_at,
+            "SELECT a.id, a.case_id, a.course_id,
                     att.id AS attendance_id, att.estado, att.updated_at AS att_at
                FROM appointments a
-               LEFT JOIN cases c ON c.id = a.case_id
                LEFT JOIN attendances att ON att.appointment_id = a.id AND att.student_id = ?
               WHERE a.id IN ({$ph})"
         );
         $stmt->execute(array_merge([$studentId], $ids));
         $filas = $stmt->fetchAll();
         $stmt->closeCursor();
+        $fechasCaso = Db::fechasCasos(array_column($filas, 'case_id'));
+        foreach ($filas as &$f) {
+            $f['hay_caso'] = $f['case_id'] !== null && isset($fechasCaso[(string) $f['case_id']]) ? true : null;
+            $f['caso_at'] = $f['hay_caso'] ? $fechasCaso[(string) $f['case_id']] : null;
+        }
+        unset($f);
 
         // La clave de la caché sale de las FECHAS de los informes: leer y
         // decodificar su contenido (un ABR pesa ~350 KB de JSON) solo hace
@@ -197,7 +202,7 @@ final class EquiposTecnica
             $inf = $f['attendance_id'] !== null ? ($fechas[(int) $f['attendance_id']] ?? []) : [];
             ksort($inf);
             $citas[(int) $f['id']] = [
-                'data' => $f['data'],
+                'hay_caso' => $f['hay_caso'] !== null,
                 'case_id' => (string) $f['case_id'],
                 'attendance_id' => $f['attendance_id'] !== null ? (int) $f['attendance_id'] : null,
                 'completa' => $completa[(string) $curso],
@@ -212,7 +217,7 @@ final class EquiposTecnica
         $guardadas = self::leerCache($studentId, array_keys($citas));
         $faltan = [];
         foreach ($citas as $ap => $c) {
-            if (!$c['data']) {
+            if (!$c['hay_caso']) {
                 $out[$ap] = self::vacio();
             } elseif (isset($guardadas[$ap]) && $guardadas[$ap]['clave'] === $c['clave']) {
                 $out[$ap] = $guardadas[$ap]['resultado'];
@@ -228,11 +233,13 @@ final class EquiposTecnica
             return $citas[$ap]['attendance_id'];
         }, $faltan))));
         $logs = self::logsPorCita($studentId, $faltan);
+        // el caso entero solo para las que se recalculan (ver Db::datosCasos)
+        $datosCaso = Db::datosCasos(array_map(static function ($ap) use ($citas) { return $citas[$ap]['case_id']; }, $faltan));
         $chats = self::chats($studentId, $faltan);
         $tiposPorCaso = [];
         foreach ($faltan as $ap) {
             $c = $citas[$ap];
-            $caso = json_decode((string) $c['data'], true);
+            $caso = json_decode($datosCaso[(string) $c['case_id']] ?? '', true);
             if (!is_array($caso)) {
                 $out[$ap] = self::vacio();
                 continue;
@@ -332,10 +339,19 @@ final class EquiposTecnica
         $sql = "SELECT r.attendance_id, r.tipo, r.updated_at%s FROM reports r%s
                  WHERE r.tipo IN ('OTOSCOPIA', 'EOA', 'AABR', 'ASSR', 'POLISOMNOGRAFIA', {$tipos}) AND r.attendance_id IN ({$ph})";
         try {
-            try {
-                $stmt = Db::get()->prepare(sprintf($sql, ', v.updated_at AS verdad_at', ' LEFT JOIN report_verdad v ON v.report_id = r.id'));
-                $stmt->execute($attendanceIds);
-            } catch (PDOException $e) {
+            // la fecha de la verdad sale de su índice, sin leer la verdad (ver
+            // Db::fechasCasos); sin el índice, de la fila; sin la tabla, sin ella
+            $stmt = null;
+            foreach ([' INDEXED BY idx_report_verdad_fecha', ''] as $indice) {
+                try {
+                    $stmt = Db::get()->prepare(sprintf($sql, ', v.updated_at AS verdad_at', " LEFT JOIN report_verdad v{$indice} ON v.report_id = r.id"));
+                    $stmt->execute($attendanceIds);
+                    break;
+                } catch (PDOException $e) {
+                    $stmt = null;
+                }
+            }
+            if ($stmt === null) {
                 $stmt = Db::get()->prepare(sprintf($sql, '', ''));
                 $stmt->execute($attendanceIds);
             }

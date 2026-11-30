@@ -72,7 +72,7 @@ t_true(strpos($rv, 'REFERENCES reports(id)') !== false, 'report_versions sigue a
 t_eq(count($otra->query('PRAGMA foreign_key_check')->fetchAll()), 0, 'Sin claves foráneas rotas');
 t_eq((int) $otra->query("SELECT count(*) FROM sqlite_master WHERE name LIKE 'reports_migracion%'")->fetchColumn(),
      0, 'No queda la tabla temporal');
-t_eq((int) $otra->query("SELECT count(*) FROM sqlite_master WHERE name = 'idx_reports_attendance'")->fetchColumn(),
+t_eq((int) $otra->query("SELECT count(*) FROM sqlite_master WHERE name = 'idx_reports_fechas'")->fetchColumn(),
      1, 'Recrea el índice');
 t_eq((int) $otra->query("SELECT count(*) FROM sqlite_master WHERE name = 'reports_old'")->fetchColumn(),
      1, 'No toca reports_old');

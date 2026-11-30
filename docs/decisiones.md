@@ -85,6 +85,13 @@ ms en caliente; el tablero, 0,9-1,2 s.
   - **La causa:** la atención abierta de un alumno con 17.839 logs se recalculaba en cada visita, leyendo todo su historial. Con la base fría, recorrer action_logs completo tarda 6 s.
   - **El arreglo:** las atenciones abiertas se guardan con una clave extra, `Db::rastroAtencion`: el último id de log del alumno y su último mensaje del chat en esa cita. Las dos consultas usan solo índices. Mientras el alumno no registre nada nuevo, no se relee su historial.
   - Las atenciones cerradas conservan la clave de siempre, así que no se recalculan.
+- **Las fechas salen de índices (2026-11-30):**
+  - **Dónde se iba el tiempo:** con eso, Avance bajó a 0,55 s en frío, pero el dashboard seguía en 10 s. El registro de tiempos (`Tiempos`, `data/tiempos_lentos.log`) lo partió así: cargar PHP 0,015 s, consultas 5,8 s, técnica 4,2 s.
+  - **La causa:** la clave de la caché pide fechas (`updated_at`) de los informes, de su verdad y de los casos. En esas filas la fecha va después del contenido JSON, así que leerla obliga a recorrer el informe entero: 26 MB de disco frío.
+  - **Los índices:** `idx_reports_fechas` (attendance_id, tipo, updated_at), `idx_report_verdad_fecha` e `idx_cases_fecha` traen la fecha sin tocar la fila.
+  - **`INDEXED BY`:** en los casos y la verdad hay que pedir el índice explícitamente, porque SQLite prefiere la búsqueda exacta por clave única. Si el índice todavía no existe, se usa la consulta de siempre.
+  - **El caso completo** (`Db::datosCasos`) se lee solo para las atenciones que se recalculan.
+  - **Verificado:** con los datos reales de un alumno, el código viejo y el nuevo dan la misma técnica, con y sin los índices, y el nuevo reutiliza la caché del viejo.
 
 ## Logoaudiometría y Stenger se puntúan (2026-11-29)
 

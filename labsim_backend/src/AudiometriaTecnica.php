@@ -174,16 +174,19 @@ final class AudiometriaTecnica
         $pdo = Db::get();
         $ph = implode(',', array_fill(0, count($ids), '?'));
         $stmt = $pdo->prepare(
-            "SELECT a.id, a.course_id, c.data, c.updated_at AS caso_at, att.estado, att.updated_at AS att_at
+            "SELECT a.id, a.course_id, a.case_id, att.estado, att.updated_at AS att_at
                FROM appointments a
-               LEFT JOIN cases c ON c.id = a.case_id
                LEFT JOIN attendances att ON att.appointment_id = a.id AND att.student_id = ?
               WHERE a.id IN ({$ph})"
         );
         $stmt->execute(array_merge([$studentId], $ids));
+        $filas = $stmt->fetchAll();
+        $fechasCaso = Db::fechasCasos(array_column($filas, 'case_id'));
         $citas = [];
         $paramsCurso = [];
-        foreach ($stmt->fetchAll() as $f) {
+        foreach ($filas as $f) {
+            $f['hay_caso'] = $f['case_id'] !== null && isset($fechasCaso[(string) $f['case_id']]) ? true : null;
+            $f['caso_at'] = $f['hay_caso'] ? $fechasCaso[(string) $f['case_id']] : null;
             $courseId = $f['course_id'] !== null ? (int) $f['course_id'] : null;
             $k = (string) $courseId;
             if (!isset($paramsCurso[$k])) {
@@ -191,7 +194,7 @@ final class AudiometriaTecnica
             }
             // el caso se decodifica solo si hay que recalcular (abajo)
             $citas[(int) $f['id']] = [
-                'data' => $f['data'],
+                'case_id' => $f['hay_caso'] !== null ? (string) $f['case_id'] : null,
                 'params' => $paramsCurso[$k],
                 'cerrada' => $f['estado'] === 'atendido',
                 // abierta: además, lo último que registró (sin eso no se guardaba y se releía todo su historial en cada visita)
@@ -204,7 +207,7 @@ final class AudiometriaTecnica
         $guardadas = self::leerCache($studentId, array_keys($citas));
         $faltan = [];
         foreach ($citas as $ap => $c) {
-            if (!$c['data']) {
+            if ($c['case_id'] === null) {
                 $out[$ap] = null;
             } elseif (isset($guardadas[$ap]) && $guardadas[$ap]['clave'] === $c['clave']) {
                 $out[$ap] = $guardadas[$ap]['resultado'];
@@ -236,9 +239,11 @@ final class AudiometriaTecnica
         } else {
             $porCita = self::logsPorCita($logs, $faltan);
         }
+        // el caso entero solo para las que se recalculan (ver Db::datosCasos)
+        $datosCaso = Db::datosCasos(array_map(static function ($ap) use ($citas) { return $citas[$ap]['case_id']; }, $faltan));
         foreach ($faltan as $ap) {
             $c = $citas[$ap];
-            $c['caso'] = json_decode((string) $c['data'], true);
+            $c['caso'] = json_decode($datosCaso[$c['case_id']] ?? '', true);
             if (!is_array($c['caso'])) {
                 $out[$ap] = null;
                 continue;

@@ -846,7 +846,7 @@ final class Db
             );
             $pdo->exec('DROP TABLE reports');
             $pdo->exec("ALTER TABLE {$nueva} RENAME TO reports");
-            $pdo->exec('CREATE INDEX IF NOT EXISTS idx_reports_attendance ON reports (attendance_id)');
+            $pdo->exec('CREATE INDEX IF NOT EXISTS idx_reports_fechas ON reports (attendance_id, tipo, updated_at)');
             // Con las claves apagadas nadie las revisó: se revisan antes del
             // commit, y si algo quedó colgando no se confirma nada.
             // Solo las dos tablas tocadas: la base entera tarda segundos con
@@ -1272,6 +1272,61 @@ final class Db
             // sin la tabla del chat: basta con los logs
         }
         return [self::$ultimoLog[$studentId], $chat];
+    }
+
+    /**
+     * La fecha de cada caso pedido, [case_id => updated_at], sin leer el
+     * caso: en la fila, updated_at va después de data (8 KB de JSON en
+     * promedio) y leerla de ahí obliga a recorrerlo, lento con la base fría
+     * (2026-11-30). SQLite prefiere la clave primaria aunque idx_cases_fecha
+     * traiga la fecha, así que se le pide el índice; sin él (falta "Aplicar
+     * schema.sql"), de la fila.
+     */
+    public static function fechasCasos(array $caseIds): array
+    {
+        $ids = array_values(array_unique(array_map('strval', array_filter($caseIds, static function ($v) { return $v !== null && $v !== ''; }))));
+        if (!$ids) {
+            return [];
+        }
+        $ph = implode(',', array_fill(0, count($ids), '?'));
+        foreach ([' INDEXED BY idx_cases_fecha', ''] as $indice) {
+            try {
+                $stmt = self::get()->prepare("SELECT id, updated_at FROM cases{$indice} WHERE id IN ({$ph})");
+                $stmt->execute($ids);
+                $out = [];
+                foreach ($stmt->fetchAll() as $f) {
+                    $out[(string) $f['id']] = $f['updated_at'];
+                }
+                $stmt->closeCursor();
+                return $out;
+            } catch (PDOException $e) {
+                if ($indice === '') {
+                    throw $e;
+                }
+            }
+        }
+        return [];
+    }
+
+    /**
+     * El JSON de cada caso pedido: [case_id => data]. Se lee aparte y solo
+     * para las atenciones que hay que recalcular; la clave de la caché usa
+     * la fecha del caso, que sale de idx_cases_fecha sin leer el caso.
+     */
+    public static function datosCasos(array $caseIds): array
+    {
+        $ids = array_values(array_unique(array_map('strval', array_filter($caseIds, static function ($v) { return $v !== null && $v !== ''; }))));
+        if (!$ids) {
+            return [];
+        }
+        $stmt = self::get()->prepare('SELECT id, data FROM cases WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')');
+        $stmt->execute($ids);
+        $out = [];
+        foreach ($stmt->fetchAll() as $f) {
+            $out[(string) $f['id']] = (string) $f['data'];
+        }
+        $stmt->closeCursor();
+        return $out;
     }
 
     /** Olvida lo leído en esta petición (tests). */

@@ -220,6 +220,8 @@ CREATE TABLE IF NOT EXISTS cases (
 );
 CREATE INDEX IF NOT EXISTS idx_cases_patient_id ON cases(patient_id);
 CREATE INDEX IF NOT EXISTS idx_cases_folder_id ON cases(folder_id);
+-- la fecha del caso sin leer el caso (ver idx_reports_fechas): la clave de la caché de la técnica
+CREATE INDEX IF NOT EXISTS idx_cases_fecha ON cases(id, updated_at);
 
 -- Carpetas de la biblioteca de fichas clínicas (admin/patients.php). Son
 -- planas a propósito: sin carpetas dentro de carpetas, que en una biblioteca
@@ -391,7 +393,10 @@ CREATE TABLE IF NOT EXISTS reports (
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (attendance_id, tipo)
 );
-CREATE INDEX IF NOT EXISTS idx_reports_attendance ON reports (attendance_id);
+-- Con updated_at: la fecha de un informe sale del índice. En la fila va
+-- después de data, y leerla obliga a recorrer el informe entero (los 26 MB
+-- de informes, con la base fría, hacían tardar 10 s al dashboard, 2026-11-30).
+CREATE INDEX IF NOT EXISTS idx_reports_fechas ON reports (attendance_id, tipo, updated_at);
 
 -- Informes pisados por una subida que no partía de ellos (ver
 -- reports.version y report_upload.php): el alumno siguió en otro equipo,
@@ -960,6 +965,8 @@ CREATE TABLE IF NOT EXISTS report_verdad (
     origen TEXT NOT NULL CHECK (origen IN ('app', 'recalculada')),
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+-- la fecha sin leer la verdad (ver idx_reports_fechas)
+CREATE INDEX IF NOT EXISTS idx_report_verdad_fecha ON report_verdad (report_id, updated_at);
 
 CREATE TABLE IF NOT EXISTS equipos_tecnica_cache (
     appointment_id INTEGER NOT NULL,
