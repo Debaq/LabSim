@@ -734,7 +734,6 @@ class MainWindow(QMainWindow, Ui_MainWindow, ToolBar):
                     login_subw.obj._enable_widgets()
                 return
             self.btns_actions()
-            self._warn_if_no_modules()
             self._start_log_uploader()
             self._start_sync_thread()
             self._subir_pendientes_en_fondo()
@@ -906,27 +905,6 @@ class MainWindow(QMainWindow, Ui_MainWindow, ToolBar):
             self.statusbar.showMessage(
                 f"Retomaste la atención de {nombre or 'tu paciente'}: quedó abierta al cerrar LabSim.")
 
-    def _warn_if_no_modules(self):
-        """Aviso explícito cuando el backend devuelve modules=[]: la sesión
-        entra bien y las secciones (boxes) se dibujan igual, pero ningún
-        equipo queda visible (ver SubWindow._module_visible) y la ventana
-        parece cargada a medias sin decir por qué. Pasa cuando la cuenta no
-        quedó asignada a ningún curso, o cuando ese curso todavía no tiene
-        módulos habilitados en el panel admin."""
-        if not self.data_login:
-            return
-        modules = self.data_login.get("modules")
-        if modules is None or modules:
-            return
-        QMessageBox.warning(
-            self,
-            "Sin módulos habilitados",
-            "Iniciaste sesión, pero tu cuenta no tiene ningún módulo "
-            "habilitado: se ven las secciones, pero no los equipos.\n\n"
-            "Revisa en el panel admin (Cursos) que tu usuario esté asignado "
-            "al curso y que ese curso tenga módulos habilitados.",
-        )
-
     def _apply_admin_overrides_if_any(self):
         """Admin (permission 777) ve toda la estructura sin filtrar:
         todos los boxes activos, todos los módulos como "pre" (no gris).
@@ -938,7 +916,8 @@ class MainWindow(QMainWindow, Ui_MainWindow, ToolBar):
         ToolBar tiene referenciados (Python pasa dict por referencia), y
         btns_seccion/chargeBtnsArea corren DESPUÉS de este método, así que
         ven la versión overridden. No-admin: no-op (el filtro por curso
-        sigue pasando por GATED_MODULE_CODES / data_login["modules"])."""
+        ve lo 'development' en gris; el invitado y el OSCE, solo su lista de
+        equipos: ver ui_helpers.GATED_MODULE_CODES)."""
         if not self.data_login:
             return
         if self.data_login.get("permission") != 777:
@@ -1711,6 +1690,12 @@ class MainWindow(QMainWindow, Ui_MainWindow, ToolBar):
         "PSG": "Polisomnografía y poligrafía", "CPAP": "CPAP y avance mandibular",
     }
 
+    def _se_puede_abrir(self, codigo):
+        """Lo que no está en 'development' (el admin lo ve todo como 'pre',
+        ver _apply_admin_overrides_if_any)."""
+        app = (self.apps or {}).get(codigo)
+        return app is not None and (len(app) < 6 or app[5] != "development")
+
     @tiempos.medir("cargar subventanas")
     def load_sub_windows(self):
         """Carga las subventanas"""
@@ -1734,9 +1719,7 @@ class MainWindow(QMainWindow, Ui_MainWindow, ToolBar):
         # como antes para cargar el caso y subir los informes (.obj).
         otoscopia = Otoscopia.Otoscopia(self.data_current)
         acumetria = Acumetria.Acumetria(self.data_current)
-        ventana_ot_ac = FrameSubMdi(OtoscopiaAcumetriaWindow(
-            otoscopia, acumetria, con_otoscopia=self._module_visible("OT"),
-            con_acumetria=self._module_visible("AC")), expand=True)
+        ventana_ot_ac = FrameSubMdi(OtoscopiaAcumetriaWindow(otoscopia, acumetria), expand=True)
         self.subw_ot = _Parte(otoscopia, ventana_ot_ac)
         self.subw_ac = _Parte(acumetria, ventana_ot_ac)
         # Los pesados se arman después, con la agenda a la vista (ver
@@ -1744,12 +1727,9 @@ class MainWindow(QMainWindow, Ui_MainWindow, ToolBar):
         # marco reparte el alto sobrante con un espaciador y el ABR se queda
         # en su alto natural (las fichas apretadas arriba).
         # Comandos de voz y listas de palabras van dentro del audiómetro
-        # (ver audiometria/ventana.py); sus códigos solo dicen si el curso
-        # los tiene.
+        # (ver audiometria/ventana.py).
         self._modulo_diferido("A", "subw_a", lambda: FrameSubMdi(
-            AudiometriaWindow(self.data_current,
-                              comandos=self._module_visible("CVOICE"),
-                              listas=self._module_visible("W")), expand=True))
+            AudiometriaWindow(self.data_current), expand=True))
         # Las instrucciones al paciente van dentro del impedanciómetro.
         self._modulo_diferido("Z", "subw_z", lambda: FrameSubMdi(
             ImpedanciometriaWindow(), expand=True))
@@ -1761,31 +1741,17 @@ class MainWindow(QMainWindow, Ui_MainWindow, ToolBar):
             OaeMainWindow(data_login=self.data_login), expand=True))
         self._modulo_diferido("VEMP", "subw_vemp", lambda: FrameSubMdi(
             VempMainWindow(data_login=self.data_login), expand=True))
-        # Nariz: demo interna, solo se arma para quien la puede abrir (admin).
-        if self._module_visible("RM"):
-            self._modulo_diferido("RM", "subw_rm", lambda: FrameSubMdi(
-                RinomanometriaWindow(data_login=self.data_login), expand=True))
-        if self._module_visible("RA"):
-            self._modulo_diferido("RA", "subw_ra", lambda: FrameSubMdi(
-                RinometriaWindow(data_login=self.data_login), expand=True))
-        if self._module_visible("RS"):
-            self._modulo_diferido("RS", "subw_rs", lambda: FrameSubMdi(
-                RinoscopiaWindow(data_login=self.data_login), expand=True))
-        if self._module_visible("ESP"):
-            self._modulo_diferido("ESP", "subw_esp", lambda: FrameSubMdi(
-                EspirometriaWindow(data_login=self.data_login), expand=True))
-        if self._module_visible("OLF"):
-            self._modulo_diferido("OLF", "subw_olf", lambda: FrameSubMdi(
-                OlfatometriaWindow(data_login=self.data_login), expand=True))
-        if self._module_visible("PRICK"):
-            self._modulo_diferido("PRICK", "subw_prick", lambda: FrameSubMdi(
-                PrickWindow(data_login=self.data_login), expand=True))
-        if self._module_visible("PSG"):
-            self._modulo_diferido("PSG", "subw_psg", lambda: FrameSubMdi(
-                PolisomnografiaWindow(data_login=self.data_login), expand=True))
-        if self._module_visible("CPAP"):
-            self._modulo_diferido("CPAP", "subw_cpap", lambda: FrameSubMdi(
-                CpapWindow(data_login=self.data_login), expand=True))
+        # Nariz y sueño: se arman solo los que se pueden abrir; los que siguen
+        # en 'development' (gris para el alumno) o fuera de la sesión sin
+        # cuenta quedan con su cartel.
+        for codigo, attr, clase in (
+                ("RM", "subw_rm", RinomanometriaWindow), ("RA", "subw_ra", RinometriaWindow),
+                ("RS", "subw_rs", RinoscopiaWindow), ("ESP", "subw_esp", EspirometriaWindow),
+                ("OLF", "subw_olf", OlfatometriaWindow), ("PRICK", "subw_prick", PrickWindow),
+                ("PSG", "subw_psg", PolisomnografiaWindow), ("CPAP", "subw_cpap", CpapWindow)):
+            if self._module_visible(codigo) and self._se_puede_abrir(codigo):
+                self._modulo_diferido(codigo, attr, lambda clase=clase: FrameSubMdi(
+                    clase(data_login=self.data_login), expand=True))
 
         self.subw.update({
             "AC": ventana_ot_ac,
@@ -1807,7 +1773,8 @@ class MainWindow(QMainWindow, Ui_MainWindow, ToolBar):
         self.subw["CHAT"].obj.entrego.connect(self._al_entregar_informes)
         self.subw["CHAT"].obj.durmio.connect(self._al_dormir_paciente)
         # Con chat, los informes que trae el paciente se piden (ver
-        # core.ficha.entrega_por_chat); sin el módulo, salen en la ficha.
+        # core.ficha.entrega_por_chat); sin él (invitado, OSCE), salen en la
+        # ficha.
         ficha_clinica.entrega_por_chat = self._module_visible("CHAT")
         # Ídem para dormir al paciente antes de los potenciales: sin chat no
         # hay a quién pedírselo y llega dormido (ver abr/vigilia.py).
@@ -2117,9 +2084,8 @@ class MainWindow(QMainWindow, Ui_MainWindow, ToolBar):
         """"Mis pacientes" -> Ver en el ABR: abre el ABR de una atención ya
         cerrada, solo para mirarlo (ver AbrMainWindow.open_past)."""
         self._modulos_listos()
-        if not self._module_visible("ABR") or getattr(self, "subw_abr", None) is None:
-            QMessageBox.information(self, "Ver en el ABR",
-                                    "El módulo ABR no está habilitado en tu curso.")
+        if getattr(self, "subw_abr", None) is None:
+            QMessageBox.information(self, "Ver en el ABR", "El ABR todavía no está listo.")
             return
         if self.data_current_key is not None or not self.subw_abr.obj.open_past(data, aviso):
             QMessageBox.information(

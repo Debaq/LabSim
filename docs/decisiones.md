@@ -11018,6 +11018,14 @@ aparecían con su módulo encendido.
   Layout::APPS. `DROP TABLE course_modules` en schema.sql. La pestaña pasa
   a llamarse Parámetros y muestra todo el registro de CourseParams
   (`?tab=modulos` lleva ahí).
+- En la app (TODO 77): el login con cuenta ya no trae `modules`. Se fueron
+  `VENTANA_DE`, los `con_otoscopia/con_acumetria` de la ventana OT/AC
+  (otoscopía y diapasones siempre juntos) y los interruptores de comandos y
+  listas del audiómetro, y el aviso "sin módulos habilitados".
+  `_module_visible` y `GATED_MODULE_CODES` se quedan solo para las sesiones
+  sin cuenta con su propia lista: el invitado (sin chat, bandeja ni "Mis
+  pacientes") y la estación OSCE (solo su ABR o VEMP). Los equipos nasales
+  se arman solo si no están en 'development'.
 
 **Descartado.** Dejar las citas de grupo congeladas leyendo la membresía
 vieja (los grupos vacíos las dejaban sin dueño). Borrar las tablas de grupos

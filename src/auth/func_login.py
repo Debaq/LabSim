@@ -57,10 +57,9 @@ class LoginConnect():
             'user': user["username"],
             'name': user["display_name"],
             'permission': user["permission"],
-            # None = sin restricción (admin completo, ver Auth::userProfile
-            # en el backend) -- "or []" acá convertiría ese None en [] y
-            # bloquearía al admin, por eso se preserva tal cual.
-            'modules': user.get("modules"),
+            # Sin 'modules': con cuenta se ve todo (ya no hay módulos por
+            # curso, 2026-11-30); la lista es solo del invitado y del OSCE
+            # (ver ui_helpers.GATED_MODULE_CODES).
             # Atajos propios y mouse para zurdos: viajan con la cuenta (ver
             # core/preferencias.py).
             'prefs': user.get("prefs") or {},

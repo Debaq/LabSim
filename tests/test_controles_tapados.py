@@ -52,7 +52,7 @@ def fabricas():
     from nasal.PrickWindow import PrickWindow
     from nasal.RinoscopiaWindow import RinoscopiaWindow
     return {
-        "Audiometría": lambda: AudiometriaWindow(None, comandos=True, listas=True),
+        "Audiometría": lambda: AudiometriaWindow(None),
         "Acumetría": lambda: Acumetria(None),
         "Otoscopía y diapasones": lambda: OtoscopiaAcumetriaWindow(Otoscopia(None), Acumetria(None)),
         "Otoscopía": lambda: Otoscopia(None),

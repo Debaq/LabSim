@@ -1947,9 +1947,9 @@ class Agenda(QWidget, Ui_Form):
         cuando = (f"{row.fecha} {agenda_relativa.hora_vista(row)}".strip()
                   if row.fecha and row.hora else None)
         case_id = row.case_id
-        # Sin chat (el invitado, o un curso sin el módulo) la ficha no ofrece
+        # Sin chat (el invitado y la estación OSCE) la ficha no ofrece
         # "Hablar con el paciente"
-        con_chat = not invitado.activo and getattr(self.main_window, "_module_visible", lambda _m: True)("CHAT")
+        con_chat = not invitado.activo
         args = (html, (lambda: self._abrir_chat_paciente(row, case_id, appointment_key)) if con_chat else None,
                 (f"{row.nombre} {row.apellido}".strip(), self._datos_paciente(row.rut, row.procedimiento, cuando)))
         # Qué ficha está a la vista, para el registro (main._ids_ficha). Va

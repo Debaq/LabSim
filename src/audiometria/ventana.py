@@ -26,15 +26,13 @@ LOGO = test_list[1]
 
 class AudiometriaWindow(QWidget):
 
-    def __init__(self, data, comandos=True, listas=True):
+    def __init__(self, data):
         super().__init__()
         tema.aplicar_estilo(self)
         self.audiometro = Audiometer(data)
         self.comandos = ComandosVoz()
         self.listas = ListWords(data)
         self.aviso_listas = _aviso_listas()
-        self._con_comandos = comandos
-        self._con_listas = listas
         self._logo = self.audiometro.lbl_prueba.text() == LOGO
         # Con un bebé, en lugar del equipo va el aviso (ver no_realizable)
         self.aviso_bebe = no_realizable.AvisoNoRealizable("Audiometría no realizable")
@@ -106,9 +104,8 @@ class AudiometriaWindow(QWidget):
         self._visibles()
 
     def _visibles(self):
-        self.comandos.setVisible(self._con_comandos)
-        self.listas.setVisible(self._con_listas and self._logo)
-        self.aviso_listas.setVisible(self._con_listas and not self._logo)
+        self.listas.setVisible(self._logo)
+        self.aviso_listas.setVisible(not self._logo)
 
 
 def _aviso_listas():

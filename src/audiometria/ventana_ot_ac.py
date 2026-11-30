@@ -15,10 +15,8 @@ La pestaña Informe tiene dos secciones: la otoscopía por cuadrantes
 (AcumetriaInforme.py). Se suben juntas en el informe OTOSCOPIA
 (Otoscopia.informe_dict).
 
-Cada examen aparece si el curso tiene su módulo (OT, AC); la ventana se abre
-con cualquiera (ui_helpers.VENTANA_DE). Un solo botón en el box ("OT/AC");
-el layout del servidor no cambia, así las versiones anteriores de la app
-siguen con sus dos botones. Otoscopia y Acumetria siguen siendo los módulos
+Un solo botón en el box ("OT/AC"); el layout del servidor no cambia, así
+las versiones anteriores de la app siguen con sus dos botones. Otoscopia y Acumetria siguen siendo los módulos
 que main.py carga con el caso y que suben el informe.
 """
 from PySide6.QtCore import Qt
@@ -68,12 +66,11 @@ RESPUESTA_OT = {"explicar_otoscopia": "Bueno, ya.", "quedese_quieto": "Ya.",
                 "incline_cabeza": "¿Así?", "avise_si_molesta": "Ya, bueno."}
 
 
-def _grupos(con_ot, con_ac):
+def _grupos():
     """Las frases de los dos exámenes, por sección (preparar, instrucciones,
     preguntas), con las del otoscopio rotuladas."""
-    fuentes = ([ot_mod.GRUPOS] if con_ot else []) + ([ac_mod.GRUPOS] if con_ac else [])
     juntas = {}
-    for grupos in fuentes:
+    for grupos in (ot_mod.GRUPOS, ac_mod.GRUPOS):
         for titulo, frases in grupos:
             juntas.setdefault(titulo, []).extend(frases)
     return tuple((t, tuple(juntas[t])) for t in ("PREPARAR", "INSTRUCCIONES", "PREGUNTAS") if t in juntas)
@@ -85,14 +82,11 @@ def _claves(grupos):
 
 class OtoscopiaAcumetriaWindow(QWidget):
 
-    def __init__(self, otoscopia, acumetria, con_otoscopia=True, con_acumetria=True):
+    def __init__(self, otoscopia, acumetria):
         super().__init__()
         tema.aplicar_estilo(self, EXTRA_QSS)
         self.otoscopia = otoscopia
         self.acumetria = acumetria
-        if not (con_otoscopia or con_acumetria):   # no debería pasar: el botón no se muestra
-            con_otoscopia = True
-        self.con_ot, self.con_ac = con_otoscopia, con_acumetria
         self._claves_ot = _claves(ot_mod.GRUPOS)
 
         self.cabeza = CabezaOtoscopia()
@@ -119,11 +113,9 @@ class OtoscopiaAcumetriaWindow(QWidget):
         fila.setContentsMargins(0, 10, 0, 0)
         fila.setSpacing(10)
 
-        grupos = _grupos(self.con_ot, self.con_ac)
-        prueba = dict(ac_mod.PRUEBA) if self.con_ac else {}
-        if self.con_ot and self.con_ac:
-            prueba.update({clave: "Otoscopía" for clave in self._claves_ot if clave != "explicar_otoscopia"})
-        self.frases = FrasesHabladas(grupos, prueba, ("comandos_ot", "comandos_ac"))
+        prueba = dict(ac_mod.PRUEBA)
+        prueba.update({clave: "Otoscopía" for clave in self._claves_ot if clave != "explicar_otoscopia"})
+        self.frases = FrasesHabladas(_grupos(), prueba, ("comandos_ot", "comandos_ac"))
         self.frases.setFixedWidth(250)
         self.frases.btn_checked.connect(self._frase)
         fila.addWidget(self.frases)
@@ -137,9 +129,7 @@ class OtoscopiaAcumetriaWindow(QWidget):
         herramientas.setSpacing(4)
         grupo = QButtonGroup(self)
         self.botones_herramienta = {}
-        for clave, nombre, modulo in HERRAMIENTAS:
-            if (modulo == "OT" and not self.con_ot) or (modulo == "AC" and not self.con_ac):
-                continue
+        for clave, nombre, _modulo in HERRAMIENTAS:
             b = QPushButton(nombre)
             b.setCheckable(True)
             b.setProperty("herramienta", "true")
@@ -168,18 +158,9 @@ class OtoscopiaAcumetriaWindow(QWidget):
         pcol = QVBoxLayout(panel)
         pcol.setContentsMargins(12, 10, 12, 12)
         pcol.setSpacing(8)
-        if self.con_ot:
-            pcol.addWidget(self.otoscopia)
-        else:
-            self.otoscopia.setParent(self)
-            self.otoscopia.hide()
-        if self.con_ac:
-            pcol.addWidget(self.acumetria)
-            pcol.addWidget(self.acumetria.conversacion, 1)
-        else:
-            self.acumetria.setParent(self)
-            self.acumetria.hide()
-            pcol.addStretch(1)
+        pcol.addWidget(self.otoscopia)
+        pcol.addWidget(self.acumetria)
+        pcol.addWidget(self.acumetria.conversacion, 1)
         # Dentro del panel van sobre la tarjeta: sin el fondo del lienzo que
         # les pone tema.aplicar_estilo
         for pieza in (self.otoscopia, self.acumetria, self.acumetria.conversacion):
@@ -204,11 +185,10 @@ class OtoscopiaAcumetriaWindow(QWidget):
             return
         if clave in self._claves_ot:
             self.otoscopia._frase(clave)
-            if self.con_ac:
-                texto = next((t for _g, frases in ot_mod.GRUPOS for t, c in frases if c == clave), clave)
-                self.acumetria._decir(f"Tú: «{texto}»")
-                if self.otoscopia.data:
-                    self.acumetria._decir(f"Paciente: {RESPUESTA_OT.get(clave, 'Ya.')}")
+            texto = next((t for _g, frases in ot_mod.GRUPOS for t, c in frases if c == clave), clave)
+            self.acumetria._decir(f"Tú: «{texto}»")
+            if self.otoscopia.data:
+                self.acumetria._decir(f"Paciente: {RESPUESTA_OT.get(clave, 'Ya.')}")
             return
         self.acumetria._frase(clave)
 
@@ -219,18 +199,10 @@ class OtoscopiaAcumetriaWindow(QWidget):
         col = QVBoxLayout(contenido)
         col.setContentsMargins(0, 10, 0, 0)
         col.setSpacing(12)
-        if self.con_ot:
-            col.addWidget(self._titulo("Otoscopía"))
-            col.addWidget(self.otoscopia.informe)
-        else:
-            self.otoscopia.informe.setParent(contenido)
-            self.otoscopia.informe.hide()
-        if self.con_ac:
-            col.addWidget(self._titulo("Diapasones"))
-            col.addWidget(self.informe_acumetria)
-        else:
-            self.informe_acumetria.setParent(contenido)
-            self.informe_acumetria.hide()
+        col.addWidget(self._titulo("Otoscopía"))
+        col.addWidget(self.otoscopia.informe)
+        col.addWidget(self._titulo("Diapasones"))
+        col.addWidget(self.informe_acumetria)
         col.addStretch(1)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)

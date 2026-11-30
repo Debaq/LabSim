@@ -42,11 +42,10 @@ def test_se_arman_y_otac_sube_los_dos_informes_al_esconderse():
         w.close()
 
 
-def test_con_solo_otoscopia_no_hay_diapason():
-    w = _ventana(["OT", "AGENDA"])
+def test_otac_trae_las_herramientas_de_los_dos():
+    w = _ventana(None)
     try:
-        assert "diapason" not in w.subw["AC"].obj.botones_herramienta
-        assert "otoscopia" in w.subw["AC"].obj.botones_herramienta
+        assert {"otoscopia", "diapason"} <= set(w.subw["AC"].obj.botones_herramienta)
     finally:
         w.close()
 

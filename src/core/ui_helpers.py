@@ -238,28 +238,19 @@ class MoveWindow():
         else:
             self.parent.showMaximized()
 
-# Códigos de módulo que el backend deja habilitar/deshabilitar por curso
-# (ver Courses::MODULES en labsim_backend/src/Courses.php -- mantener
-# sincronizado a mano, viven en repos separados). Cualquier código que NO
-# esté acá (ej. "LOGIN") queda siempre visible: la restricción por curso
-# solo aplica a lo que el docente puede tocar en el panel admin.
+# Equipos y ventanas que una sesión SIN cuenta puede dejar fuera: el
+# invitado (core/invitado.MODULOS: sin chat, bandeja ni "Mis pacientes") y la
+# estación OSCE (core/osce.datos_login: solo su ABR o VEMP) traen su lista en
+# data_login["modules"]. Con cuenta no hay lista (desde 2026-11-30 ya no hay
+# módulos por curso): se ve todo y lo beta lo apaga el estado 'development'
+# del layout. Lo que no está aquí (ej. "LOGIN") se ve siempre.
 GATED_MODULE_CODES = {
     "A", "W", "Z", "ABR", "AABR", "VEMP", "EOAS", "CVOICE", "AGENDA", "CHAT",
     "AC", "OT", "INBOX", "FICHA", "EVOLUCION", "MIS_PACIENTES",
-    # Nariz y sueño: demo interna (docs/roadmap_nasal.md). No están en
-    # Courses::MODULES, así que solo el admin (modules None) los ve.
     "RS", "RM", "RA", "OLF", "PRICK", "ESP", "PSG", "CPAP",
 }
-
-# Modulos que NO tienen switch propio en el panel del docente: se habilitan
-# con otro. El tamizaje automatizado va con el ABR -- es el mismo equipo por
-# dentro y ofrecer el tamizaje sin el diagnostico no tiene sentido. Asi el
-# docente prende "ABR" y le aparecen los dos botones.
+# El tamizaje automatizado va con el ABR: es el mismo equipo por dentro.
 MODULE_ALIAS = {"AABR": "ABR"}
-# Ventanas de más de un módulo: se abren si el curso tiene cualquiera de
-# ellos. Otoscopía y diapasones van juntos en la de AC (ver
-# audiometria/ventana_ot_ac.py y chargeBtnsArea).
-VENTANA_DE = {"AC": ("AC", "OT")}
 
 
 # Ventanas cuyo alto sigue al de la pantalla (ver SubWindow.activate_subwindow):
@@ -278,21 +269,12 @@ class SubWindow():
         self.mdi_area = mdi_area
 
     def _module_visible(self, code: str) -> bool:
-        """True si `code` debe mostrarse/activarse para la sesión actual.
-
-        Solo restringe códigos en GATED_MODULE_CODES -- todo lo demás (ej.
-        "LOGIN", "MIS_PACIENTES") no pasa por config de curso, siempre
-        visible. Antes de loguearse (data_login None) o con 'modules' None
-        (admin completo, ver Auth::userProfile en el backend) tampoco hay
-        restricción.
-        """
+        """False solo si la sesión sin cuenta (invitado, OSCE) no trae
+        `code` en su lista (ver GATED_MODULE_CODES)."""
         code = MODULE_ALIAS.get(code, code)
         if code not in GATED_MODULE_CODES:
             return True
-        data_login = getattr(self, "data_login", None)
-        if not data_login:
-            return True
-        modules = data_login.get("modules")
+        modules = (getattr(self, "data_login", None) or {}).get("modules")
         return modules is None or code in modules
 
     def activate_subwindow(self, size:QSize, app:str, submdi: FrameSubMdi) -> None:
@@ -307,7 +289,7 @@ class SubWindow():
             app(str): nombre de la aplicacion
             submdi(FrameSubMdi): objeto de la subventana
         """
-        if not any(self._module_visible(c) for c in VENTANA_DE.get(app, (app,))):
+        if not self._module_visible(app):
             return
         # Centro del área MDI, no de la ventana principal: esa incluye
         # barras y toolbar, y el centro quedaba corrido hacia abajo.
@@ -491,12 +473,11 @@ class ToolBar(SubWindow):
         codigos = self.boxs[area][1]
         for i in codigos:
             # Otoscopía y diapasones van juntos en la ventana de AC (ver
-            # audiometria/ventana_ot_ac.py): un solo botón, con los dos
-            # íconos, si el curso tiene cualquiera de los dos.
+            # audiometria/ventana_ot_ac.py): un solo botón con los dos íconos.
             juntos = i == "AC" and "OT" in codigos
             if i == "OT" and "AC" in codigos:
                 continue
-            if not any(self._module_visible(c) for c in (VENTANA_DE[i] if juntos else (i,))):
+            if not self._module_visible(i):
                 continue
             btn = QPushButton("OT/AC" if juntos else f'{i}')
             btn.setObjectName(f"btn_{i}")

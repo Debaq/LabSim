@@ -72,16 +72,6 @@ def test_reparto_1_3_1_con_el_audiometro_al_centro():
         for w in (v.comandos, v.listas):
             assert _rect(v, w).right() <= ancho
     assert _ventana(1920, 970).escalado.escala > 1.4       # lo más grande
-    v = _ventana(1366, 660, listas=False)                  # aunque un lateral quede vacío
-    assert abs(_dibujado(v).center().x() - 1366 / 2) <= 3
-
-
-def test_sin_permiso_no_aparece_su_panel():
-    v = _ventana(1366, listas=False)
-    _logo(v)
-    assert not v.listas.isVisible() and not v.aviso_listas.isVisible()
-    v = _ventana(1366, comandos=False)
-    assert not v.comandos.isVisible()
 
 
 def test_las_columnas_siguen_al_ancho():

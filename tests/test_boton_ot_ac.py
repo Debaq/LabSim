@@ -2,7 +2,8 @@
 
 El layout del servidor sigue mandando OT y AC por separado (para las
 versiones anteriores); la app muestra un botón "OT/AC" que abre la ventana
-de los dos (audiometria/ventana_ot_ac.py) si el curso tiene cualquiera.
+de los dos (audiometria/ventana_ot_ac.py). Solo una sesión sin cuenta con su
+propia lista (la estación OSCE) lo deja fuera.
 """
 import os
 import sys
@@ -47,28 +48,18 @@ def _nombres(modulos):
     return [(b.objectName(), b.text()) for b in barra.botones()]
 
 
-def test_con_los_dos_hay_un_solo_boton():
-    assert _nombres(["OT", "AC", "A", "Z"]) == [("btn_AC", "OT/AC"), ("btn_A", "A"), ("btn_Z", "Z")]
+def test_con_cuenta_hay_un_solo_boton():
+    # Con cuenta no hay lista de módulos (2026-11-30): se ve todo
+    assert _nombres(None) == [("btn_AC", "OT/AC"), ("btn_A", "A"), ("btn_Z", "Z")]
 
 
-def test_con_solo_otoscopia_tambien_aparece():
-    # Como el curso 2: tiene OT y no AC
-    assert _nombres(["OT", "Z"]) == [("btn_AC", "OT/AC"), ("btn_Z", "Z")]
+def test_el_invitado_tambien_lo_tiene():
+    from core import invitado
+    assert _nombres(invitado.MODULOS) == [("btn_AC", "OT/AC"), ("btn_A", "A"), ("btn_Z", "Z")]
 
 
-def test_con_solo_acumetria_aparece():
-    assert _nombres(["AC"]) == [("btn_AC", "OT/AC")]
-
-
-def test_sin_ninguno_no_aparece():
-    assert _nombres(["A"]) == [("btn_A", "A")]
-
-
-def test_la_ventana_se_abre_con_cualquiera_de_los_dos():
-    from core.ui_helpers import VENTANA_DE
-    solo_ot = _Barra(["OT", "Z"])
-    assert any(solo_ot._module_visible(c) for c in VENTANA_DE["AC"])
-    assert not solo_ot._module_visible("AC"), "pero sin la pestaña de diapasones"
+def test_la_estacion_osce_no_lo_tiene():
+    assert _nombres(["ABR"]) == []
 
 
 if __name__ == "__main__":
