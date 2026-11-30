@@ -121,51 +121,106 @@ header('Content-Type: text/html; charset=utf-8');
     ol.rec { padding-left: 15pt; } ol.rec li { margin: 0 0 7pt; break-inside: avoid; }
     .rec-a, .rec-p, .rec-q { margin-top: 1.5pt; } .rec-q, .rec-p { color: #444; font-size: 8.6pt; }
     dl.glosario dt { font-weight: 600; float: left; clear: left; width: 105pt; } dl.glosario dd { margin: 0 0 3pt 110pt; }
-    .acciones { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; padding: 0.6rem 0.8rem; margin: 0 0 1rem;
-        background: #f5f5f7; border: 1px solid #ddd; border-radius: 6px; font-size: 10pt; }
-    .acciones a.activa { font-weight: 600; color: #1d1d1f; text-decoration: none; }
-    .acciones form { display: flex; gap: 0.4rem; align-items: center; margin: 0; }
-    .acciones input[type=date] { font: inherit; padding: 1px 4px; }
-    .acciones button { font: inherit; padding: 2px 10px; cursor: pointer; }
-    .acciones .origen { color: #555; font-size: 9pt; }
-    .acciones .aviso { flex-basis: 100%; margin: 0; color: #8a5a00; font-size: 9pt; }
+    /* Barra del panel: solo en pantalla, no sale en el PDF */
+    .barra { --vino: #641c34; --vino-h: #7f2743; --vino-s: #f6e9ec; --borde: #e5e5e5; --gris: #6b7280;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 10pt; color: #1a1a1a;
+        background: #fff; border: 1px solid var(--borde); border-radius: 10px; margin: 0 0 1.4rem; box-sizing: border-box;
+        width: min(64rem, calc(100vw - 2rem)); position: relative; left: 50%; transform: translateX(-50%);
+        box-shadow: 0 1px 2px rgba(58,10,22,0.06), 0 1px 1px rgba(58,10,22,0.04); }
+    .barra-fila { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; padding: 0.6rem 0.9rem; }
+    .barra-fila + .barra-fila { border-top: 1px solid var(--borde); }
+    .barra-cab { background: var(--vino); color: #fff; border-radius: 9px 9px 0 0; }
+    .barra .barra-cab a { color: #fff; text-decoration: none; opacity: 0.9; } .barra .barra-cab a:hover { opacity: 1; text-decoration: underline; }
+    .barra-cab .marca { font-weight: 700; letter-spacing: 0.02em; }
+    .barra-cab .curso { opacity: 0.85; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .barra-cab { flex-wrap: nowrap; }
+    .barra a { color: var(--vino); }
+    .barra .der { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    .barra .etq { color: var(--gris); font-size: 9pt; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+    .barra .btn { display: inline-flex; align-items: center; gap: 0.3rem; font: inherit; font-weight: 600; padding: 0.35rem 0.9rem;
+        border-radius: 6px; border: 1px solid var(--vino); background: var(--vino); color: #fff; cursor: pointer; text-decoration: none; }
+    .barra .btn:hover { background: var(--vino-h); }
+    .barra .btn:disabled { opacity: 0.5; cursor: wait; }
+    .barra .btn-claro { background: #fff; color: var(--vino); border-color: #d8c3ca; }
+    .barra .btn-claro:hover { background: var(--vino-s); }
+    .barra-cab .btn { background: #fff; color: var(--vino); border-color: #fff; } .barra-cab .btn:hover { background: var(--vino-s); }
+    .segm { display: inline-flex; border: 1px solid #d8c3ca; border-radius: 6px; overflow: hidden; }
+    .segm a { padding: 0.3rem 0.8rem; color: var(--vino); text-decoration: none; font-weight: 600; }
+    .segm a + a { border-left: 1px solid #d8c3ca; }
+    .segm a.activa { background: var(--vino); color: #fff; }
+    .segm a:not(.activa):hover { background: var(--vino-s); }
+    .periodo { font-weight: 600; }
+    .periodo small { font-weight: 400; color: var(--gris); }
+    .barra details.cambiar summary { list-style: none; cursor: pointer; color: var(--vino); font-weight: 600; text-decoration: underline; }
+    .barra details.cambiar summary::-webkit-details-marker { display: none; }
+    .barra details.cambiar { display: contents; }
+    .barra details.cambiar form { flex-basis: 100%; }
+    .barra form { display: flex; gap: 0.5rem; align-items: center; margin: 0; flex-wrap: wrap; }
+    .barra input[type=date] { font: inherit; padding: 0.25rem 0.4rem; border: 1px solid #ccc; border-radius: 4px; }
+    .barra .origen { color: var(--gris); }
+    .barra .aviso { flex-basis: 100%; margin: 0; padding: 0.4rem 0.6rem; border-radius: 6px; background: #fff3cd; color: #7a5b00; font-size: 9pt; }
     .editar { margin: 0 0 1rem; padding: 0.5rem 0.8rem; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; }
     .editar summary { cursor: pointer; font-weight: 600; }
+    .editar button { font: inherit; font-weight: 600; padding: 0.35rem 1rem; border-radius: 6px; border: 1px solid #641c34; background: #641c34; color: #fff; cursor: pointer; }
     .editar label, .editar fieldset { display: block; margin: 0.5rem 0; }
     .editar fieldset { border: 1px solid #e3e3e3; border-radius: 4px; }
     .editar textarea, .editar input[type=text] { display: block; width: 100%; box-sizing: border-box; font: inherit; margin-top: 2px; }
     @media screen { .pb { margin-top: 2rem; } }
     @media print {
-        .acciones, .editar { display: none; }
+        .barra, .editar { display: none; }
         body { margin: 0; max-width: none; padding: 0; }
         .pb { break-before: page; }
     }
 </style>
 </head>
 <body>
-<div class="acciones">
-    <a href="courses.php?id=<?= $courseId ?>&amp;tab=avance">&larr; Volver al curso</a>
-    <span>Versión:
-        <a href="<?= $h($url(['version' => 'interna'])) ?>"<?= $interno ? ' class="activa"' : '' ?>>interna</a> ·
-        <a href="<?= $h($url(['version' => 'presentar'])) ?>"<?= $interno ? '' : ' class="activa"' ?>>para presentar</a></span>
-    <form method="get" action="course_informe.php">
-        <input type="hidden" name="id" value="<?= $courseId ?>">
-        <input type="hidden" name="version" value="<?= $interno ? 'interna' : 'presentar' ?>">
-        <label>Desde <input type="date" name="desde" value="<?= $h($desde ?? '') ?>"></label>
-        <label>hasta <input type="date" name="hasta" value="<?= $h($hasta ?? '') ?>"></label>
-        <button type="submit">Aplicar</button>
-        <?php if ($desde !== null || $hasta !== null): ?><a href="<?= $h($url(['desde' => null, 'hasta' => null])) ?>">todo el curso</a><?php endif; ?>
-    </form>
-    <button type="button" onclick="window.print()">Imprimir o guardar como PDF</button>
+<?php
+$hayFiltro = $desde !== null || $hasta !== null;
+$pDesde = $inf['desde'] ?? null;
+$pHasta = $inf['hasta'] ?? null;
+?>
+<div class="barra">
+    <div class="barra-fila barra-cab">
+        <span class="marca">LabSim</span>
+        <a href="courses.php?id=<?= $courseId ?>&amp;tab=avance">&larr; Volver al curso</a>
+        <span class="curso"><?= $h($curso) ?> · Informe de cierre</span>
+        <span class="der"><button type="button" class="btn" onclick="window.print()">Imprimir o guardar como PDF</button></span>
+    </div>
+    <div class="barra-fila">
+        <span class="etq">Versión</span>
+        <span class="segm">
+            <a href="<?= $h($url(['version' => 'interna'])) ?>"<?= $interno ? ' class="activa"' : '' ?> title="Con los nombres de los estudiantes">Interna</a><a
+               href="<?= $h($url(['version' => 'presentar'])) ?>"<?= $interno ? '' : ' class="activa"' ?> title="Estudiantes con código E01, E02…">Para presentar</a>
+        </span>
+        <span class="etq" style="margin-left:0.6rem">Periodo</span>
+        <span class="periodo"><?php if ($pDesde !== null && $pHasta !== null): ?><?= $h($pDesde === $pHasta ? $fecha($pDesde) : $fecha($pDesde) . ' – ' . $fecha($pHasta)) ?> de <?= $h(substr($pHasta, 0, 4)) ?><?php else: ?>sin atenciones<?php endif; ?>
+            <small><?= $hayFiltro ? '(periodo elegido)' : '(todo el curso)' ?></small></span>
+        <details class="cambiar"<?= $hayFiltro ? ' open' : '' ?>>
+            <summary>Cambiar periodo</summary>
+            <form method="get" action="course_informe.php"<?= $hayFiltro ? '' : ' onsubmit="return [].some.call(this.querySelectorAll(\'input[type=date]\'), function (i) { return i.value !== i.defaultValue; })"' ?>>
+                <input type="hidden" name="id" value="<?= $courseId ?>">
+                <input type="hidden" name="version" value="<?= $interno ? 'interna' : 'presentar' ?>">
+                <label>Desde <input type="date" name="desde" value="<?= $h($desde ?? $pDesde ?? '') ?>"></label>
+                <label>hasta <input type="date" name="hasta" value="<?= $h($hasta ?? $pHasta ?? '') ?>"></label>
+                <button type="submit" class="btn btn-claro">Ver ese periodo</button>
+                <?php if ($hayFiltro): ?><a href="<?= $h($url(['desde' => null, 'hasta' => null])) ?>">volver a todo el curso</a><?php endif; ?>
+            </form>
+        </details>
+    </div>
     <?php if ($inf['n'] > 0): ?>
-    <span class="origen">Resumen y hallazgos: <?= $h(['ia' => 'redactados por la IA desde las cifras', 'fijo' => 'texto fijo armado con las cifras',
-        'docente' => 'editados por el equipo docente'][$redaccion['origen']] ?? '') ?></span>
-    <a href="#editar" onclick="document.getElementById('editar').open = true">Editar</a>
-    <form method="post" action="<?= $h($url([])) ?>" onsubmit="this.querySelector('button').disabled = true; this.querySelector('button').textContent = 'Redactando…'">
-        <?= csrf_field() ?><input type="hidden" name="accion" value="redactar">
-        <button type="submit" title="Pide una redacción nueva a la IA con las cifras de ahora">Volver a redactar</button>
-    </form>
-    <?php if ($redaccion['aviso'] !== null): ?><p class="aviso"><?= $h($redaccion['aviso']) ?></p><?php endif; ?>
+    <div class="barra-fila">
+        <span class="etq">Resumen y hallazgos</span>
+        <span class="origen"><?= $h(['ia' => 'Redactados por la IA desde las cifras', 'fijo' => 'Texto fijo armado con las cifras',
+            'docente' => 'Editados por el equipo docente'][$redaccion['origen']] ?? '') ?></span>
+        <span class="der">
+            <a class="btn btn-claro" href="#editar" onclick="document.getElementById('editar').open = true">Editar</a>
+            <form method="post" action="<?= $h($url([])) ?>" onsubmit="this.querySelector('button').disabled = true; this.querySelector('button').textContent = 'Redactando…'">
+                <?= csrf_field() ?><input type="hidden" name="accion" value="redactar">
+                <button type="submit" class="btn btn-claro" title="Pide una redacción nueva a la IA con las cifras de ahora">Volver a redactar</button>
+            </form>
+        </span>
+        <?php if ($redaccion['aviso'] !== null): ?><p class="aviso"><?= $h($redaccion['aviso']) ?></p><?php endif; ?>
+    </div>
     <?php endif; ?>
 </div>
 
