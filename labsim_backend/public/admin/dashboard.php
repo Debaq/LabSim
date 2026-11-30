@@ -363,7 +363,8 @@ foreach ($cerradasOrden as $a) {
 $tecnica = $tecDesglose = $avisosAlumno = $suyasPorAlumno = [];
 foreach ($citasPorAlumno as $uid => $citas) {
     $suyas = [];
-    foreach (AtencionTecnica::deAtenciones($uid, $citas) as $ap => $t) {
+    // la lista muestra porcentajes: el resumen guardado, no la técnica completa (AtencionTecnica::resumenes)
+    foreach (AtencionTecnica::resumenes($uid, $citas) as $ap => $t) {
         if ($t !== null && $t['puntaje']['pct'] !== null) {
             $tecnica[$ap][$uid] = (int) $t['puntaje']['pct'];
             $tecDesglose[$ap][$uid] = AtencionTecnica::desglose($t);

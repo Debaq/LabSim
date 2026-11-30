@@ -170,7 +170,8 @@ final class TecnicaComparada
         }
         $out = [];
         foreach ($porAlumno as $uid => $citas) {
-            foreach (AtencionTecnica::deAtenciones($uid, array_keys($citas)) as $ap => $t) {
+            // solo puntaje y exámenes: el resumen guardado (ver AtencionTecnica::resumenes)
+            foreach (AtencionTecnica::resumenes($uid, array_keys($citas)) as $ap => $t) {
                 if ($t !== null) {
                     $out[] = ['caso' => $citas[$ap], 'uid' => $uid, 'appointment_id' => $ap, 'tecnica' => $t];
                 }

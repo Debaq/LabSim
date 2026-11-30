@@ -92,6 +92,11 @@ ms en caliente; el tablero, 0,9-1,2 s.
   - **`INDEXED BY`:** en los casos y la verdad hay que pedir el índice explícitamente, porque SQLite prefiere la búsqueda exacta por clave única. Si el índice todavía no existe, se usa la consulta de siempre.
   - **El caso completo** (`Db::datosCasos`) se lee solo para las atenciones que se recalculan.
   - **Verificado:** con los datos reales de un alumno, el código viejo y el nuevo dan la misma técnica, con y sin los índices, y el nuevo reutiliza la caché del viejo.
+- **Las listas leen un resumen (2026-11-30):**
+  - **Lo que quedaba:** con los índices, el dashboard en frío bajó a 4,8 s, y casi todo era "técnica": 4,3 s decodificando la técnica completa de 283 atenciones (unos 4 MB, de 5 a 9 KB cada una) para mostrar dos porcentajes.
+  - **El resumen:** `AtencionTecnica::resumenes` guarda en `atencion_resumen_cache` solo `{puntaje, examenes}`, unos 190 bytes por atención (53 KB en total). Su clave sale de las claves de las dos cachés (`AudiometriaTecnica::claves`, `EquiposTecnica::claves`), así que si una cambia, el resumen se rehace.
+  - **Quién lo usa:** el dashboard y `TecnicaComparada` (frente al curso). La técnica completa sigue saliendo a pedido, en la ficha, el detalle de la atención, Avance y el informe.
+  - **Verificado:** con las cachés de prod copiadas (283 atenciones de ETMP176), el código viejo y el nuevo dan los mismos porcentajes y la misma comparación con el curso.
 
 ## Logoaudiometría y Stenger se puntúan (2026-11-29)
 

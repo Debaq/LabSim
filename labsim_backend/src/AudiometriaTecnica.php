@@ -172,8 +172,43 @@ final class AudiometriaTecnica
             return [];
         }
         $pdo = Db::get();
+        $citas = self::citas($studentId, $ids);
+
+        $out = [];
+        $guardadas = self::leerCache($studentId, array_keys($citas));
+        $faltan = [];
+        foreach ($citas as $ap => $c) {
+            if ($c['case_id'] === null) {
+                $out[$ap] = null;
+            } elseif (isset($guardadas[$ap]) && $guardadas[$ap]['clave'] === $c['clave']) {
+                $out[$ap] = $guardadas[$ap]['resultado'];
+            } else {
+                $faltan[] = $ap;
+            }
+        }
+        if (!$faltan) {
+            return $out;
+        }
+        return self::calcularFaltan($studentId, $citas, $faltan, $out, $logs, $pdo);
+    }
+
+    /**
+     * La clave de la caché de cada cita ([appointment_id => clave], null sin
+     * caso): lo que mueve el resultado, sin calcularlo. La usa también el
+     * resumen guardado de AtencionTecnica.
+     *
+     * @return array<int,?string>
+     */
+    public static function claves(int $studentId, array $appointmentIds): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $appointmentIds)));
+        return array_map(static function ($c) { return $c['case_id'] === null ? null : $c['clave']; }, $ids ? self::citas($studentId, $ids) : []);
+    }
+
+    private static function citas(int $studentId, array $ids): array
+    {
         $ph = implode(',', array_fill(0, count($ids), '?'));
-        $stmt = $pdo->prepare(
+        $stmt = Db::get()->prepare(
             "SELECT a.id, a.course_id, a.case_id, att.estado, att.updated_at AS att_at
                FROM appointments a
                LEFT JOIN attendances att ON att.appointment_id = a.id AND att.student_id = ?
@@ -202,22 +237,12 @@ final class AudiometriaTecnica
                     : [self::CACHE_VERSION, $paramsCurso[$k], $f['caso_at'], $f['att_at'], 'abierta', Db::rastroAtencion($studentId, (int) $f['id'])])),
             ];
         }
+        return $citas;
+    }
 
-        $out = [];
-        $guardadas = self::leerCache($studentId, array_keys($citas));
-        $faltan = [];
-        foreach ($citas as $ap => $c) {
-            if ($c['case_id'] === null) {
-                $out[$ap] = null;
-            } elseif (isset($guardadas[$ap]) && $guardadas[$ap]['clave'] === $c['clave']) {
-                $out[$ap] = $guardadas[$ap]['resultado'];
-            } else {
-                $faltan[] = $ap;
-            }
-        }
-        if (!$faltan) {
-            return $out;
-        }
+    /** Lo que no estaba guardado: lee los registros del alumno una vez, evalúa y guarda. */
+    private static function calcularFaltan(int $studentId, array $citas, array $faltan, array $out, ?array $logs, PDO $pdo): array
+    {
 
         if ($logs === null) {
             // De a una fila y sin traer todo a memoria: solo se decodifica lo

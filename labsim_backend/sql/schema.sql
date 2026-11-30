@@ -920,6 +920,19 @@ CREATE INDEX IF NOT EXISTS idx_course_programa_course ON course_programa(course_
 -- 'clave' resume lo que mueve el resultado (versión del cálculo, parámetros
 -- del curso, ficha y atención) y si no calza se recalcula sola. Se puede
 -- vaciar entera sin perder nada: se vuelve a llenar.
+-- El resumen de la técnica de cada atención (AtencionTecnica::resumenes):
+-- puntaje y exámenes, lo que muestran las listas. Clave: las de las dos
+-- cachés de abajo. Sin esto el dashboard decodificaba la técnica completa de
+-- cada atención (4 s con la base fría, 2026-11-30).
+CREATE TABLE IF NOT EXISTS atencion_resumen_cache (
+    appointment_id INTEGER NOT NULL,
+    student_id INTEGER NOT NULL,
+    clave TEXT NOT NULL,
+    resumen TEXT NOT NULL,            -- JSON {puntaje, examenes}, o null
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (appointment_id, student_id)
+);
+
 CREATE TABLE IF NOT EXISTS audiometria_tecnica_cache (
     appointment_id INTEGER NOT NULL,
     student_id INTEGER NOT NULL,

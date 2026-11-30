@@ -144,6 +144,7 @@ final class AtencionTecnica
     public static function olvidar(): void
     {
         self::$memo = [];
+        self::$memoResumen = [];
     }
 
     private static function calcular(int $studentId, array $appointmentIds, ?array $logsAudio): array
@@ -155,6 +156,105 @@ final class AtencionTecnica
             $out[$ap] = self::combinar($audio[$ap] ?? null, $equipos[$ap] ?? EquiposTecnica::vacio());
         }
         return $out;
+    }
+
+    /** @var array<int,array<int,?array>> resúmenes ya leídos en esta petición (el dashboard y la comparación piden los mismos) */
+    private static array $memoResumen = [];
+
+    /** Sube si cambia lo que guarda resumir(): los resúmenes viejos se rehacen solos. */
+    public const RESUMEN_VERSION = 1;
+
+    /**
+     * Lo que usan las listas (dashboard, frente al curso): el puntaje y el de
+     * cada examen, sin las reglas ni sus detalles. Unos cientos de bytes en
+     * vez de 5-9 KB por atención.
+     */
+    public static function resumir(?array $t): ?array
+    {
+        return $t === null ? null : ['puntaje' => $t['puntaje'], 'examenes' => $t['examenes']];
+    }
+
+    /**
+     * El resumen (resumir()) de varias atenciones: [appointment_id => ?array].
+     * Se guarda en atencion_resumen_cache con la clave de las dos cachés
+     * (AudiometriaTecnica::claves, EquiposTecnica::claves): si cualquiera
+     * cambia, el resumen se rehace desde deAtenciones. El dashboard leía y
+     * decodificaba la técnica completa de cada atención para mostrar dos
+     * porcentajes: con la base fría eran 4 s (2026-11-30). La técnica
+     * completa sigue saliendo a pedido (deAtenciones, paraAtencion).
+     *
+     * @param array<int,int> $appointmentIds
+     * @return array<int,?array>
+     */
+    public static function resumenes(int $studentId, array $appointmentIds): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $appointmentIds)));
+        if (!$ids) {
+            return [];
+        }
+        $hay = self::$memoResumen[$studentId] ?? [];
+        if (!array_diff($ids, array_keys($hay))) {
+            return array_combine($ids, array_map(static function ($ap) use ($hay) { return $hay[$ap]; }, $ids));
+        }
+        $ca = AudiometriaTecnica::claves($studentId, $ids);
+        $ce = EquiposTecnica::claves($studentId, $ids);
+        $claves = [];
+        foreach ($ids as $ap) {
+            $claves[$ap] = sha1(json_encode([self::RESUMEN_VERSION, $ca[$ap] ?? null, $ce[$ap] ?? null]));
+        }
+        $guardados = self::leerResumenes($studentId, $ids);
+        $out = [];
+        $faltan = [];
+        foreach ($ids as $ap) {
+            if (isset($guardados[$ap]) && $guardados[$ap]['clave'] === $claves[$ap]) {
+                $out[$ap] = $guardados[$ap]['resumen'];
+            } else {
+                $faltan[] = $ap;
+            }
+        }
+        if ($faltan) {
+            foreach (self::deAtenciones($studentId, $faltan) as $ap => $t) {
+                $out[$ap] = self::resumir($t);
+                self::guardarResumen($ap, $studentId, $claves[$ap], $out[$ap]);
+            }
+        }
+        $orden = [];
+        foreach ($ids as $ap) {
+            $orden[$ap] = $out[$ap] ?? null;
+        }
+        self::$memoResumen[$studentId] = $orden + $hay;
+        return $orden;
+    }
+
+    /** @return array<int,array{clave:string, resumen:?array}> */
+    private static function leerResumenes(int $studentId, array $ids): array
+    {
+        try {
+            $stmt = Db::get()->prepare('SELECT appointment_id, clave, resumen FROM atencion_resumen_cache WHERE student_id = ? AND appointment_id IN ('
+                . implode(',', array_fill(0, count($ids), '?')) . ')');
+            $stmt->execute(array_merge([$studentId], $ids));
+            $out = [];
+            foreach ($stmt->fetchAll() as $f) {
+                $r = json_decode((string) $f['resumen'], true);
+                $out[(int) $f['appointment_id']] = ['clave' => (string) $f['clave'], 'resumen' => is_array($r) ? $r : null];
+            }
+            return $out;
+        } catch (PDOException $e) {
+            return [];   // sin la tabla todavía (falta aplicar schema.sql): se calcula sin guardar
+        }
+    }
+
+    /** Guardar es un extra: si la base está ocupada o falta la tabla, la página sigue igual. */
+    private static function guardarResumen(int $appointmentId, int $studentId, string $clave, ?array $resumen): void
+    {
+        try {
+            Db::get()->prepare(
+                'INSERT INTO atencion_resumen_cache (appointment_id, student_id, clave, resumen) VALUES (?, ?, ?, ?)
+                 ON CONFLICT(appointment_id, student_id) DO UPDATE SET clave = excluded.clave, resumen = excluded.resumen, created_at = CURRENT_TIMESTAMP'
+            )->execute([$appointmentId, $studentId, $clave, json_encode($resumen, JSON_UNESCAPED_UNICODE)]);
+        } catch (PDOException $e) {
+            // sin la tabla o con la base tomada: la próxima visita lo intenta de nuevo
+        }
     }
 
     public static function paraAtencion(int $appointmentId, int $studentId): ?array
