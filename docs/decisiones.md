@@ -103,6 +103,11 @@ ms en caliente; el tablero, 0,9-1,2 s.
   - **La clave** junta el roster, las atenciones, las claves de técnica de cada una, los informes, los mensajes, el chat del curso y el día.
   - **Fuera de la caché:** los objetivos, el programa y la agenda se arman en cada visita.
   - **Verificado:** con las cachés de prod copiadas, lo guardado es idéntico a lo calculado en los tres cursos, y cambiar una atención invalida la clave.
+  - **Las fechas de los informes en la clave salen del índice:** Avance del curso 2 seguía en 7,5 s en frío con lo guardado vigente. El registro de tiempos lo puso todo en la clave, y casi todo en una consulta: la que trae las fechas de los informes.
+    - **Por qué tardaba:** recorría `reports` y leía `updated_at` de la fila. Ese campo va después de `data`, y los ABR del curso 2 pesan ~350 KB, así que leerlo obligaba a recorrer el informe entero.
+    - **Medido en prod:** 7,9 s para 141 informes, y otra vez lento dos minutos después, porque el servidor no guarda en memoria lo leído.
+    - **El arreglo:** se pide `INDEXED BY idx_reports_fechas`, y sin el índice, de la fila. Por el índice tarda 0 ms.
+    - **La caché no se rehace:** la clave sale idéntica (mismas filas, columnas y orden), así que lo guardado sigue vigente.
 - **Aviso "Cargando datos…" (`public/js/cargando.js`):**
   - **Dónde:** en el panel y en el portal del alumno.
   - **Cuándo:** al seguir un enlace del sitio o enviar un formulario, si la página siguiente no llegó en 500 ms aparece un aviso encima. Las páginas se arman en el servidor y sin el aviso parecía que el clic no hacía nada.

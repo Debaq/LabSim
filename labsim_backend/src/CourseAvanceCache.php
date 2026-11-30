@@ -103,8 +103,23 @@ final class CourseAvanceCache
         foreach ($citas as $uid => $aps) {
             $tecnica[$uid] = [AudiometriaTecnica::claves($uid, $aps), EquiposTecnica::claves($uid, $aps)];
         }
-        $informes = $q('SELECT r.id, r.attendance_id, r.tipo, r.updated_at FROM reports r JOIN attendances att ON att.id = r.attendance_id
-                          JOIN appointments a ON a.id = att.appointment_id WHERE a.course_id = ? ORDER BY r.id', [$courseId]);
+        // La fecha de cada informe sale de idx_reports_fechas: en la fila,
+        // updated_at va después de data y un ABR pesa ~350 KB, así que leerla
+        // de ahí recorre todo el informe (2026-11-30: 7,9 s en frío para los
+        // 141 informes del curso 2, 0 ms por el índice). SQLite prefiere
+        // recorrer la tabla, así que se le pide el índice; sin él, de la fila.
+        $informes = null;
+        foreach ([' INDEXED BY idx_reports_fechas', ''] as $indice) {
+            try {
+                $informes = $q("SELECT r.id, r.attendance_id, r.tipo, r.updated_at FROM appointments a
+                                  JOIN attendances att ON att.appointment_id = a.id
+                                  JOIN reports r{$indice} ON r.attendance_id = att.id
+                                 WHERE a.course_id = ? ORDER BY r.id", [$courseId]);
+                break;
+            } catch (PDOException $e) {
+                // sin el índice (falta "Aplicar schema.sql"): de la fila
+            }
+        }
         $mensajes = $q("SELECT COUNT(*), MAX(m.id) FROM inbox_messages m JOIN appointments a ON a.id = m.appointment_id WHERE a.course_id = ?", [$courseId]);
         $chat = $q("SELECT COUNT(*), MAX(l.id) FROM llm_chat_logs l JOIN appointments a ON a.id = l.appointment_id WHERE a.course_id = ?", [$courseId]);
         return sha1(json_encode([self::VERSION, date('Y-m-d'), $roster, $atenciones, $tecnica, $informes, $mensajes, $chat]));
