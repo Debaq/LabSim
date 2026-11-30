@@ -202,7 +202,9 @@ final class EquiposTecnica
                 'attendance_id' => $f['attendance_id'] !== null ? (int) $f['attendance_id'] : null,
                 'completa' => $completa[(string) $curso],
                 'cerrada' => $f['estado'] === 'atendido',
-                'clave' => sha1(json_encode([self::CACHE_VERSION, $f['caso_at'], $f['att_at'], array_map(static function ($i) { return $i['updated_at']; }, $inf), $completa[(string) $curso]])),
+                // abierta: además, lo último que registró (ver Db::rastroAtencion)
+                'clave' => sha1(json_encode(array_merge([self::CACHE_VERSION, $f['caso_at'], $f['att_at'], array_map(static function ($i) { return $i['updated_at']; }, $inf), $completa[(string) $curso]],
+                    $f['estado'] === 'atendido' ? [] : ['abierta', Db::rastroAtencion($studentId, (int) $f['id'])]))),
             ];
         }
 
@@ -212,7 +214,7 @@ final class EquiposTecnica
         foreach ($citas as $ap => $c) {
             if (!$c['data']) {
                 $out[$ap] = self::vacio();
-            } elseif ($c['cerrada'] && isset($guardadas[$ap]) && $guardadas[$ap]['clave'] === $c['clave']) {
+            } elseif (isset($guardadas[$ap]) && $guardadas[$ap]['clave'] === $c['clave']) {
                 $out[$ap] = $guardadas[$ap]['resultado'];
             } else {
                 $faltan[] = $ap;
@@ -249,9 +251,7 @@ final class EquiposTecnica
                 'verdad_psg' => $inf['POLISOMNOGRAFIA']['verdad']['curvas']['noche'] ?? null,
             ]);
             $out[$ap] = $res;
-            if ($c['cerrada']) {
-                self::guardarCache($ap, $studentId, $c['clave'], $res);
-            }
+            self::guardarCache($ap, $studentId, $c['clave'], $res);
         }
         return $out;
     }

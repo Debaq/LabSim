@@ -80,6 +80,11 @@ ms en caliente; el tablero, 0,9-1,2 s.
   45-80 ms, informe de cierre 40-120 ms (2-2,5 s la primera vez). La red
   suma ~150 ms por petición (ida y vuelta al servidor), lo mismo que un CSS
   estático; los estáticos ya van con caché de 7 días, brotli y HTTP/2.
+- **Las atenciones abiertas también se guardan (2026-11-30):**
+  - **El problema:** después de 20 minutos sin uso, el dashboard tardaba 10 s y Avance 4,4 s; con la base caliente, 0,5 s.
+  - **La causa:** la atención abierta de un alumno con 17.839 logs se recalculaba en cada visita, leyendo todo su historial. Con la base fría, recorrer action_logs completo tarda 6 s.
+  - **El arreglo:** las atenciones abiertas se guardan con una clave extra, `Db::rastroAtencion`: el último id de log del alumno y su último mensaje del chat en esa cita. Las dos consultas usan solo índices. Mientras el alumno no registre nada nuevo, no se relee su historial.
+  - Las atenciones cerradas conservan la clave de siempre, así que no se recalculan.
 
 ## Logoaudiometría y Stenger se puntúan (2026-11-29)
 

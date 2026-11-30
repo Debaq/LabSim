@@ -1240,4 +1240,43 @@ final class Db
         $pdo->exec("INSERT INTO {$table} SELECT * FROM {$tmp}");
         $pdo->exec("DROP TABLE {$tmp}");
     }
+
+    /** @var array<int,int> último id de action_logs por alumno, en esta petición */
+    private static array $ultimoLog = [];
+
+    /**
+     * Lo último que registró un alumno en una atención: el id de su último
+     * log y de su último mensaje del chat en esa cita. Es la clave extra de
+     * la caché de la técnica para una atención todavía abierta: mientras no
+     * registre nada nuevo, no se vuelve a leer su historial (una atención
+     * que quedó abierta con 17.839 logs del alumno hacía tardar 10 s al
+     * dashboard con la base fría, 2026-11-30). Las dos consultas usan solo
+     * índices.
+     */
+    public static function rastroAtencion(int $studentId, int $appointmentId): array
+    {
+        $pdo = self::get();
+        if (!isset(self::$ultimoLog[$studentId])) {
+            $stmt = $pdo->prepare('SELECT MAX(id) FROM action_logs WHERE user_id = ?');
+            $stmt->execute([$studentId]);
+            self::$ultimoLog[$studentId] = (int) $stmt->fetchColumn();
+            $stmt->closeCursor();
+        }
+        $chat = 0;
+        try {
+            $stmt = $pdo->prepare('SELECT MAX(id) FROM llm_chat_logs WHERE appointment_id = ? AND student_id = ?');
+            $stmt->execute([$appointmentId, $studentId]);
+            $chat = (int) $stmt->fetchColumn();
+            $stmt->closeCursor();
+        } catch (PDOException $e) {
+            // sin la tabla del chat: basta con los logs
+        }
+        return [self::$ultimoLog[$studentId], $chat];
+    }
+
+    /** Olvida lo leído en esta petición (tests). */
+    public static function olvidarRastros(): void
+    {
+        self::$ultimoLog = [];
+    }
 }

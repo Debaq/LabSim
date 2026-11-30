@@ -194,7 +194,9 @@ final class AudiometriaTecnica
                 'data' => $f['data'],
                 'params' => $paramsCurso[$k],
                 'cerrada' => $f['estado'] === 'atendido',
-                'clave' => sha1(json_encode([self::CACHE_VERSION, $paramsCurso[$k], $f['caso_at'], $f['att_at']])),
+                // abierta: además, lo último que registró (sin eso no se guardaba y se releía todo su historial en cada visita)
+                'clave' => sha1(json_encode($f['estado'] === 'atendido' ? [self::CACHE_VERSION, $paramsCurso[$k], $f['caso_at'], $f['att_at']]
+                    : [self::CACHE_VERSION, $paramsCurso[$k], $f['caso_at'], $f['att_at'], 'abierta', Db::rastroAtencion($studentId, (int) $f['id'])])),
             ];
         }
 
@@ -204,7 +206,7 @@ final class AudiometriaTecnica
         foreach ($citas as $ap => $c) {
             if (!$c['data']) {
                 $out[$ap] = null;
-            } elseif ($c['cerrada'] && isset($guardadas[$ap]) && $guardadas[$ap]['clave'] === $c['clave']) {
+            } elseif (isset($guardadas[$ap]) && $guardadas[$ap]['clave'] === $c['clave']) {
                 $out[$ap] = $guardadas[$ap]['resultado'];
             } else {
                 $faltan[] = $ap;
@@ -245,9 +247,7 @@ final class AudiometriaTecnica
                 ? self::evaluar(AudiometriaRegistro::leer($porCita[$ap], $c['caso']), $c['caso'], $c['params'])
                 : null;
             $out[$ap] = $res;
-            if ($c['cerrada']) {
-                self::guardarCache($ap, $studentId, $c['clave'], $res);
-            }
+            self::guardarCache($ap, $studentId, $c['clave'], $res);
         }
         return $out;
     }
