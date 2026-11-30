@@ -97,6 +97,17 @@ ms en caliente; el tablero, 0,9-1,2 s.
   - **El resumen:** `AtencionTecnica::resumenes` guarda en `atencion_resumen_cache` solo `{puntaje, examenes}`, unos 190 bytes por atención (53 KB en total). Su clave sale de las claves de las dos cachés (`AudiometriaTecnica::claves`, `EquiposTecnica::claves`), así que si una cambia, el resumen se rehace.
   - **Quién lo usa:** el dashboard y `TecnicaComparada` (frente al curso). La técnica completa sigue saliendo a pedido, en la ficha, el detalle de la atención, Avance y el informe.
   - **Verificado:** con las cachés de prod copiadas (283 atenciones de ETMP176), el código viejo y el nuevo dan los mismos porcentajes y la misma comparación con el curso.
+- **Avance guardado por curso (2026-11-30):**
+  - **El problema:** con el resumen, el dashboard en frío bajó a 0,57 s, pero Avance subió a 3,9 s. Antes la técnica completa la dejaba cargada en memoria el dashboard; ahora Avance es el primero en leerla.
+  - **El arreglo:** `CourseAvanceCache` guarda en `curso_avance_cache` el cálculo entero de la pestaña: alumnos sin la técnica completa, semanas, pasos, "necesitan atención" y estadísticas. Pesa entre 18 y 41 KB por curso.
+  - **La clave** junta el roster, las atenciones, las claves de técnica de cada una, los informes, los mensajes, el chat del curso y el día.
+  - **Fuera de la caché:** los objetivos, el programa y la agenda se arman en cada visita.
+  - **Verificado:** con las cachés de prod copiadas, lo guardado es idéntico a lo calculado en los tres cursos, y cambiar una atención invalida la clave.
+- **Aviso "Cargando datos…" (`public/js/cargando.js`):**
+  - **Dónde:** en el panel y en el portal del alumno.
+  - **Cuándo:** al seguir un enlace del sitio o enviar un formulario, si la página siguiente no llegó en 500 ms aparece un aviso encima. Las páginas se arman en el servidor y sin el aviso parecía que el clic no hacía nada.
+  - **Excepciones:** no se muestra en enlaces a otra pestaña, descargas (PDF, fotos, respaldos, registros, `?descargar`), anclas, clics con Ctrl/Cmd ni lo marcado con `data-sin-cargando`.
+  - Se quita al volver atrás y, si no hubo navegación, a los 45 s.
 
 ## Logoaudiometría y Stenger se puntúan (2026-11-29)
 

@@ -364,6 +364,7 @@ function admin_footer(): void
         data-ping="../session_ping.php"
         data-destino="login.php?expirada=1"></script>
 <?php endif; ?>
+<script src="../js/cargando.js?v=<?= admin_asset_version(__DIR__ . '/../js/cargando.js') ?>"></script>
 <?php foreach (admin_extra_js() as $js): ?>
 <script src="../js/<?= htmlspecialchars($js) ?>?v=<?= admin_asset_version(__DIR__ . '/../js/' . $js) ?>"></script>
 <?php endforeach; ?>

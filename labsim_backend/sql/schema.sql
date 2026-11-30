@@ -920,6 +920,16 @@ CREATE INDEX IF NOT EXISTS idx_course_programa_course ON course_programa(course_
 -- 'clave' resume lo que mueve el resultado (versión del cálculo, parámetros
 -- del curso, ficha y atención) y si no calza se recalcula sola. Se puede
 -- vaciar entera sin perder nada: se vuelve a llenar.
+-- La pestaña Avance de cada curso ya calculada (CourseAvanceCache): se rehace
+-- sola cuando cambia algo del curso (la clave lo junta). Con la base fría
+-- calcularla eran 4 s al abrir la pestaña (2026-11-30).
+CREATE TABLE IF NOT EXISTS curso_avance_cache (
+    course_id INTEGER PRIMARY KEY,
+    clave TEXT NOT NULL,
+    datos TEXT NOT NULL,              -- JSON de CourseAvanceCache::calcular()
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- El resumen de la técnica de cada atención (AtencionTecnica::resumenes):
 -- puntaje y exámenes, lo que muestran las listas. Clave: las de las dos
 -- cachés de abajo. Sin esto el dashboard decodificaba la técnica completa de

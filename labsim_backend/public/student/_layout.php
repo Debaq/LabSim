@@ -115,6 +115,7 @@ function student_footer(): void
         data-segundos="<?= Auth::sessionSecondsLeft() ?>"
         data-ping="../session_ping.php"></script>
 <?php endif; ?>
+<script src="../js/cargando.js?v=<?= (string) (@filemtime(__DIR__ . '/../js/cargando.js') ?: time()) ?>"></script>
 </body>
 </html>
 <?php
