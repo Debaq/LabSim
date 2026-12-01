@@ -1,9 +1,0 @@
-config/config.php
-data/*.sqlite
-data/*.sqlite-*
-data/patient_photos/
-data/otoscopia_photos/
-data/reports/
-data/tickets/
-data/feriados_*.json
-data/app_releases.json*

@@ -29,6 +29,9 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+# El backend vive en su propio repo (Debaq/labsim-backend), al lado de este.
+BACKEND="${LABSIM_BACKEND:-$(cd "$REPO/../labsim-backend" 2>/dev/null && pwd)}"
+[ -d "$BACKEND/public" ] || { echo "No encuentro el backend: clona Debaq/labsim-backend junto a este repo o define LABSIM_BACKEND" >&2; exit 1; }
 CAPTURAS="$REPO/docs/manual/capturas"
 SALIDA="${LABSIM_CAPTURAS_SALIDA:-$REPO/docs/manual/img/docente}"
 TRABAJO="${1:-$(mktemp -d "${TMPDIR:-/tmp}/labsim_docente.XXXXXX")}"
@@ -47,7 +50,7 @@ if [ -z "${LABSIM_REUSAR:-}" ]; then
     rsync -a \
         --exclude 'data/*.sqlite*' --exclude 'config/config.php' \
         --exclude 'data/reports/*' --exclude 'data/patient_photos/*' \
-        "$REPO/labsim_backend/" "$TRABAJO/"
+        "$BACKEND/" "$TRABAJO/"
 
     cat > "$TRABAJO/config/config.php" <<'PHP'
 <?php

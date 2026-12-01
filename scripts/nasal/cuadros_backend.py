@@ -28,7 +28,9 @@ sys.path.insert(0, os.path.join(RAIZ, 'src'))
 
 from nasal import modelo  # noqa: E402
 
-DESTINO = os.path.join(RAIZ, 'labsim_backend', 'resources', 'nasal', 'cuadros.json')
+# El backend vive en su propio repo (Debaq/labsim-backend), al lado de este.
+BACKEND = os.environ.get('LABSIM_BACKEND') or os.path.join(RAIZ, '..', 'labsim-backend')
+DESTINO = os.path.join(BACKEND, 'resources', 'nasal', 'cuadros.json')
 VARIANTES = 8
 
 # Ciclo y perforación: ruta, nombre, mínimo, máximo, paso. La amplitud tiene
