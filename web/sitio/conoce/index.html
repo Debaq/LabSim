@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conoce más — LabSim</title>
+<meta name="description" content="Manuales del estudiante y del docente, ejemplos de informes y fichas que produce LabSim, y el folleto del producto.">
+<meta name="theme-color" content="#5D1049">
+<link rel="icon" href="../img/icono_app.png">
+<style>
+@font-face{font-family:"Jakarta";src:url(../fuentes/plus-jakarta-sans-latin.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD}
+@font-face{font-family:"Jakarta";src:url(../fuentes/plus-jakarta-sans-latin-ext.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:"Fraunces";src:url(../fuentes/fraunces-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD}
+@font-face{font-family:"Fraunces";src:url(../fuentes/fraunces-latin-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF}
+:root{--acento:#5D1049;--acento-2:#7C1C63;--suave:#F3E9F0;--hondo:#3A0A2E;--fondo:#FBF8FA;--lienzo:#ECE6EC;--borde:#E4DCE3;--borde-2:#D2C7D1;--texto:#2A2229;--texto-2:#5E5360;--texto-3:#8F8391;--sombra:0 1px 2px rgba(42,34,41,.06),0 12px 32px -12px rgba(58,10,46,.25)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Jakarta",system-ui,sans-serif;color:var(--texto);background:var(--fondo);line-height:1.6;font-size:17px}
+img{max-width:100%;display:block}
+a{color:var(--acento-2)}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-weight:600;line-height:1.12;margin:0}
+.envoltura{max-width:1180px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:10;background:rgba(251,248,250,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--borde)}
+header .envoltura{display:flex;align-items:center;gap:18px;height:64px}
+.marca{display:flex;align-items:center;gap:10px;font-family:"Fraunces",serif;font-weight:700;font-size:1.3rem;color:var(--texto);text-decoration:none}
+.marca img{width:32px;height:32px;border-radius:8px}
+header nav{margin-left:auto;display:flex;gap:20px}
+header nav a{color:var(--texto-2);text-decoration:none;font-weight:600;font-size:.95rem}
+.cabeza{padding:72px 0 40px}
+.antetitulo{font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acento-2);margin-bottom:12px}
+.cabeza h1{font-size:clamp(2.2rem,4.5vw,3.2rem);margin-bottom:14px}
+.bajada{color:var(--texto-2);font-size:1.1rem;max-width:64ch}
+section{padding:40px 0 64px}
+section h2{font-size:1.9rem;margin-bottom:8px}
+section>.envoltura>p.bajada{margin-bottom:28px}
+.manuales{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.manual{display:flex;flex-direction:column;background:#fff;border:1px solid var(--borde);border-radius:16px;padding:28px;text-decoration:none;color:var(--texto);transition:border-color .15s,transform .15s}
+.manual:hover{border-color:var(--acento-2);transform:translateY(-2px)}
+.manual .kicker{font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--acento-2)}
+.manual h3{font-size:1.5rem;margin:8px 0 10px}
+.manual p{color:var(--texto-2);margin:0 0 16px}
+.manual ul{margin:0 0 20px;padding-left:20px;color:var(--texto-2);font-size:.95rem}
+.manual .ir{margin-top:auto;font-weight:700;color:var(--acento)}
+.manual.pronto{opacity:.65;pointer-events:none}
+.ejemplos{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.ejemplo{background:#fff;border:1px solid var(--borde);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.ejemplo .hojas{background:var(--lienzo);padding:22px 22px 0;display:flex;gap:10px;justify-content:center;height:250px;overflow:hidden}
+.ejemplo .hojas img{width:46%;height:auto;align-self:flex-start;box-shadow:0 10px 24px -10px rgba(58,10,46,.45);border-radius:3px}
+.ejemplo .hojas img:only-child{width:62%}
+.ejemplo .cuerpo{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+.ejemplo h3{font-family:"Jakarta",sans-serif;font-size:1.08rem;font-weight:800;margin-bottom:6px}
+.ejemplo p{color:var(--texto-2);font-size:.93rem;margin:0 0 14px}
+.ejemplo a.ver{margin-top:auto;font-weight:700;text-decoration:none}
+.nota{color:var(--texto-3);font-size:.88rem;margin-top:18px}
+.folleto{display:grid;grid-template-columns:260px 1fr;gap:36px;align-items:center;background:linear-gradient(160deg,var(--hondo),var(--acento) 75%);color:#fff;border-radius:20px;padding:36px}
+.folleto img{border-radius:6px;box-shadow:0 20px 40px -12px rgba(0,0,0,.6)}
+.folleto h2{color:#fff}
+.folleto p{color:#EADCE6;margin:10px 0 22px}
+.boton{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:#fff;color:var(--acento);font-weight:700;text-decoration:none}
+footer{padding:40px 0;color:var(--texto-3);font-size:.9rem;border-top:1px solid var(--borde)}
+@media (max-width:900px){.manuales,.ejemplos{grid-template-columns:1fr}.folleto{grid-template-columns:1fr}.folleto img{max-width:220px}header nav{display:none}}
+</style>
+</head>
+<body>
+<header><div class="envoltura">
+  <a class="marca" href="../"><img src="../img/icono_app.png" alt="">LabSim</a>
+  <nav><a href="#manuales">Manuales</a><a href="#ejemplos">Ejemplos</a><a href="#folleto">Folleto</a><a href="../fisioaccess/">FisioAccess</a><a href="../">Volver al inicio</a></nav>
+</div></header>
+
+<main>
+<div class="cabeza"><div class="envoltura">
+  <div class="antetitulo">Conoce más</div>
+  <h1>Todo lo que hay detrás de LabSim.</h1>
+  <p class="bajada">Los manuales con los que trabajan estudiantes y docentes, ejemplos reales de lo que la app entrega al terminar una atención y el folleto para compartir.</p>
+</div></div>
+
+<section id="manuales"><div class="envoltura">
+  <h2>Manuales</h2>
+  <p class="bajada">Paso a paso, con capturas de la versión actual. Se leen en línea, con buscador, o se descargan en PDF.</p>
+  <div class="manuales">
+    <a class="manual" href="../manual/estudiante/">
+      <span class="kicker">Para estudiantes</span>
+      <h3>Manual del estudiante</h3>
+      <p>Cómo entrar, atender a un paciente y usar cada equipo del laboratorio.</p>
+      <ul><li>La agenda, la atención y el cierre</li><li>Cada equipo, de la audiometría al laboratorio de sueño</li><li>El portal web con el avance</li></ul>
+      <span class="ir">Leer el manual →</span>
+    </a>
+    <a class="manual" href="../manual/docente/" id="manual-docente">
+      <span class="kicker">Para docentes</span>
+      <h3>Manual del docente</h3>
+      <p>Cómo armar cursos y casos, agendar prácticos y seguir la técnica de cada estudiante.</p>
+      <ul><li>Cursos y vínculo con la plataforma del curso</li><li>Casos clínicos, agenda y práctica libre</li><li>Seguimiento, OSCE e informe de cierre</li></ul>
+      <span class="ir">Leer el manual →</span>
+    </a>
+  </div>
+</div></section>
+
+<section id="ejemplos" style="background:var(--lienzo)"><div class="envoltura">
+  <h2>Lo que entrega LabSim</h2>
+  <p class="bajada">Documentos generados por la app: el informe del curso que recibe el docente al cerrar el semestre y lo que descarga el estudiante después de una atención.</p>
+  <div class="ejemplos">
+    <div class="ejemplo">
+      <div class="hojas"><img src="img/informe-cierre-1.webp" alt="Informe de cierre, página 1"><img src="img/informe-cierre-2.webp" alt="Informe de cierre, página 2"></div>
+      <div class="cuerpo">
+        <h3>Informe de cierre del curso</h3>
+        <p>Al terminar el semestre, el resultado del curso cruzado con el programa de la asignatura: cifras por examen y por estudiante, qué funcionó y qué reforzar. En su versión para presentar, con los estudiantes como E01, E02…</p>
+        <a class="ver" href="ejemplos/labsim-informe-de-cierre.pdf">Ver PDF (7 págs.) →</a>
+      </div>
+    </div>
+    <div class="ejemplo">
+      <div class="hojas"><img src="img/labsim-ficha-de-estudio-1.webp" alt="Ficha de estudio, página 1"><img src="img/fe-2.webp" alt="Ficha de estudio, página 2"></div>
+      <div class="cuerpo">
+        <h3>Ficha de estudio del paciente</h3>
+        <p>Siete páginas con la anamnesis, la otoscopía y todos los exámenes del caso: audiometría, impedanciometría, ABR, emisiones, tamizaje y VEMP. Para repasar después de la atención.</p>
+        <a class="ver" href="ejemplos/labsim-ficha-de-estudio.pdf">Ver PDF (7 págs.) →</a>
+      </div>
+    </div>
+    <div class="ejemplo">
+      <div class="hojas"><img src="img/labsim-informe-abr-1.webp" alt="Informe de ABR"></div>
+      <div class="cuerpo">
+        <h3>Informe de ABR del estudiante</h3>
+        <p>El informe que arma el estudiante con las curvas que registró en LabSim: la serie de cada oído con sus ondas marcadas, el gráfico de latencia-intensidad, latencias y amplitudes, condiciones de registro, hallazgos y conclusión.</p>
+        <a class="ver" href="ejemplos/labsim-informe-abr.pdf">Ver PDF (2 págs.) →</a>
+      </div>
+    </div>
+    <div class="ejemplo">
+      <div class="hojas"><img src="img/labsim-informe-otoscopia-1.webp" alt="Informe de otoscopía"></div>
+      <div class="cuerpo">
+        <h3>Informe de otoscopía</h3>
+        <p>Los hallazgos marcados por cuadrante en cada oído, con las observaciones del estudiante.</p>
+        <a class="ver" href="ejemplos/labsim-informe-otoscopia.pdf">Ver PDF →</a>
+      </div>
+    </div>
+  </div>
+  <p class="nota">Pacientes de práctica con datos inventados. Los nombres, RUT y fechas no corresponden a personas reales.</p>
+</div></section>
+
+<section id="folleto"><div class="envoltura">
+  <div class="folleto">
+    <img src="img/folleto-1.webp" alt="Portada del folleto de LabSim" width="579" height="819">
+    <div>
+      <div class="antetitulo" style="color:#F3C9E6">Folleto</div>
+      <h2>LabSim en dos páginas</h2>
+      <p>Para imprimir o mandar por correo: qué es, los equipos de cada área, lo que ven docentes y estudiantes, y cómo implementarlo.</p>
+      <a class="boton" href="labsim-folleto.pdf" download>Descargar folleto (PDF)</a>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="envoltura">LabSim · Universidad Austral de Chile, sede Puerto Montt · TecMedHub<br><small>Etapa FisioAccess financiada por la Agencia Nacional de Investigación y Desarrollo, ANID / Concurso VIU 2026 (VIU26P0185).</small><img src="../img/anid-color.png" alt="Ministerio de Ciencia · ANID" style="height:56px;width:auto;margin-top:14px"></div></footer>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LabSim — folleto</title>
+<style>
+@font-face{font-family:"Jakarta";src:url(../sitio/fuentes/plus-jakarta-sans-latin.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:"Jakarta";src:url(../sitio/fuentes/plus-jakarta-sans-latin-ext.woff2) format("woff2");font-weight:200 800;unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:"Fraunces";src:url(../sitio/fuentes/fraunces-latin.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Fraunces";src:url(../sitio/fuentes/fraunces-latin-ext.woff2) format("woff2");font-weight:100 900;unicode-range:U+0100-02AF,U+1E00-1EFF}
+@page{size:A4;margin:0}
+:root{--acento:#5D1049;--acento-2:#7C1C63;--suave:#F3E9F0;--hondo:#3A0A2E;--lienzo:#ECE6EC;--borde:#E4DCE3;--texto:#2A2229;--texto-2:#5E5360}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Jakarta",sans-serif;color:var(--texto);font-size:9.6pt;line-height:1.45}
+.hoja{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;background:#FBF8FA}
+.hoja:last-child{page-break-after:auto}
+h1,h2,h3{font-family:"Fraunces",serif;font-weight:600;line-height:1.1}
+.ante{font-size:7pt;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--acento-2)}
+
+/* Hoja 1 */
+.cabecera{background:linear-gradient(155deg,var(--hondo),var(--acento) 75%);color:#fff;padding:16mm 16mm 58mm}
+.marca{display:flex;align-items:center;gap:3mm;font-family:"Fraunces",serif;font-weight:700;font-size:15pt}
+.marca img{width:9mm;height:9mm;border-radius:2mm}
+.cabecera h1{font-size:30pt;margin:12mm 0 5mm;max-width:150mm}
+.cabecera h1 em{color:#F3C9E6}
+.cabecera p{font-size:11pt;color:#EADCE6;max-width:140mm}
+.foto-portada{position:absolute;left:16mm;right:16mm;top:98mm;border-radius:3mm;overflow:hidden;box-shadow:0 4mm 10mm rgba(58,10,46,.35);border:.3mm solid var(--borde);background:#fff}
+.foto-portada .barra{background:var(--acento);color:#fff;font-size:7pt;font-weight:600;padding:1.6mm 3mm}
+.foto-portada img{width:100%;display:block}
+.tres{position:absolute;left:16mm;right:16mm;top:219mm;display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.tres h3{font-size:12pt;margin:1.5mm 0 1.5mm;color:var(--acento)}
+.tres p{color:var(--texto-2);font-size:8.8pt}
+.cifras{position:absolute;left:16mm;right:16mm;bottom:12mm;display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;border-top:.3mm solid var(--borde);padding-top:5mm}
+.cifras b{display:block;font-family:"Fraunces",serif;font-size:20pt;color:var(--acento);line-height:1}
+.cifras span{font-size:7.8pt;color:var(--texto-2)}
+
+/* Hoja 2 */
+.h2pad{padding:14mm 16mm 0}
+.h2pad h2{font-size:18pt;margin:2mm 0 4mm}
+.areas{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin-bottom:8mm}
+.area{background:#fff;border:.3mm solid var(--borde);border-radius:2.5mm;padding:3.5mm}
+.area h3{font-family:"Jakarta",sans-serif;font-size:9pt;font-weight:800;color:var(--acento);margin-bottom:1.5mm}
+.area ul{list-style:none;font-size:8pt;color:var(--texto-2)}
+.area li{padding:.5mm 0;border-bottom:.2mm dotted var(--borde)}
+.area li:last-child{border:0}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:7mm;margin-bottom:7mm;align-items:start}
+.par h3{font-size:12.5pt;margin-bottom:2mm}
+.par ul{padding-left:4mm;color:var(--texto-2);font-size:8.8pt}
+.par li{margin:1mm 0}
+.mini{border-radius:2mm;overflow:hidden;border:.3mm solid var(--borde);box-shadow:0 2mm 5mm rgba(58,10,46,.15);background:#fff}
+.mini img{width:100%;display:block;height:52mm;object-fit:cover;object-position:top left}
+.pie{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(155deg,var(--hondo),var(--acento) 80%);color:#fff;padding:9mm 16mm;display:grid;grid-template-columns:1fr auto;gap:8mm;align-items:center}
+.pie h3{font-size:15pt;margin-bottom:2mm}
+.pie p{color:#EADCE6;font-size:8.8pt}
+.pie .contacto{margin-top:3mm;font-size:9.5pt;color:#fff;font-weight:600}
+.pie .contacto span{display:block}
+.qr{background:#fff;padding:2.5mm;border-radius:2mm;text-align:center}
+.qr img{width:27mm;height:27mm;display:block}
+.qr small{display:block;color:var(--acento);font-size:6.5pt;font-weight:700;margin-top:1mm}
+.logos{display:flex;gap:6mm;align-items:center;margin-top:4mm}
+.logos img{height:9mm;width:auto;opacity:.95}
+.logos img.anid{height:12mm}
+.pie .mencion{margin-top:2.5mm;font-size:6.8pt;color:#D9C2D2}
+</style>
+</head>
+<body>
+
+<section class="hoja">
+  <div class="cabecera">
+    <div class="marca"><img src="../sitio/img/icono_app.png" alt="">LabSim</div>
+    <h1>La práctica clínica, <em>del paciente al informe.</em></h1>
+    <p>Simulador clínico para carreras de la salud: pacientes virtuales, equipos de audiología, electrofisiología, rinología y sueño, y un panel docente que sigue la técnica de cada estudiante, paso a paso.</p>
+  </div>
+  <div class="foto-portada">
+    <div class="barra">Emisor otoacústico · DPOAE</div>
+    <img src="../sitio/img/eoa.webp" alt="">
+  </div>
+  <div class="tres">
+    <div><div class="ante">Una atención completa</div><h3>Del saludo a la evolución</h3><p>Agenda, ficha clínica, entrevista con el paciente y su acompañante, exámenes y registro final. Cada examen ocurre dentro de una atención.</p></div>
+    <div><div class="ante">Equipos</div><h3>Se operan como los reales</h3><p>Controles, pantallas y pasos del equipo clínico. Electrodos, sondas y máscaras se ponen antes de medir, y el resultado depende de cómo se hizo.</p></div>
+    <div><div class="ante">Seguimiento</div><h3>La técnica, paso a paso</h3><p>Cada acción queda registrada. El panel muestra qué cumplió cada estudiante según la técnica, sustentada en bibliografía, y cómo avanza.</p></div>
+  </div>
+  <div class="cifras">
+    <div><b>20</b><span>equipos y pruebas</span></div>
+    <div><b>4</b><span>áreas clínicas</span></div>
+    <div><b>1</b><span>caso que vuelve coherentes todos los exámenes</span></div>
+    <div><b>0</b><span>cuentas para empezar a practicar</span></div>
+  </div>
+</section>
+
+<section class="hoja">
+  <div class="h2pad">
+    <div class="ante">Equipos</div>
+    <h2>Lo que tiene cada box</h2>
+    <div class="areas">
+      <div class="area"><h3>Audiología</h3><ul><li>Audiómetro de dos canales</li><li>Enmascaramiento y supraliminares</li><li>Logoaudiometría</li><li>Impedanciómetro</li><li>Otoscopía y diapasones</li></ul></div>
+      <div class="area"><h3>Electrofisiología</h3><ul><li>ABR / PEATC</li><li>Electrococleografía</li><li>ASSR</li><li>Latencia media y cortical, P300</li><li>Emisiones otoacústicas</li><li>AABR</li><li>VEMP</li></ul></div>
+      <div class="area"><h3>Rinología y respiratorio</h3><ul><li>Rinomanometría anterior</li><li>Rinometría acústica</li><li>Rinoscopía</li><li>Espirometría</li><li>Olfatometría</li><li>Prick test</li></ul></div>
+      <div class="area"><h3>Sueño</h3><ul><li>Polisomnografía y poligrafía</li><li>La noche en vivo, con intercomunicador</li><li>Titulación de CPAP</li></ul></div>
+    </div>
+
+    <div class="par">
+      <div>
+        <div class="ante">Para docentes</div>
+        <h3>Ver la técnica de cada alumno, no solo su informe</h3>
+        <ul>
+          <li>Casos clínicos armados desde un cuadro por oído, con todos los exámenes coherentes.</li>
+          <li>Agenda de prácticos para el curso o por alumno.</li>
+          <li>Seguimiento por estudiante y por examen, con los pasos que se le repiten.</li>
+          <li>Comentarios sobre la conversación, la evolución y la técnica.</li>
+          <li>Objetivos del curso, OSCE e informe de cierre del semestre.</li>
+          <li>Ingreso de los alumnos desde la plataforma del curso (LTI).</li>
+        </ul>
+      </div>
+      <div class="mini"><img src="../sitio/img/panel-alumno.webp" alt=""></div>
+    </div>
+    <div class="par">
+      <div class="mini"><img src="../sitio/img/chat.webp" alt="" style="object-position:center top"></div>
+      <div>
+        <div class="ante">Para estudiantes</div>
+        <h3>Practicar hasta que salga, y saber cómo va</h3>
+        <ul>
+          <li>Pacientes con historia, carácter y acompañantes.</li>
+          <li>Práctica libre fuera del horario del práctico.</li>
+          <li>Portal con su avance, los objetivos y los comentarios del docente.</li>
+          <li>Informes y ficha de estudio de cada paciente en PDF.</li>
+          <li>Se puede practicar sin cuenta y sin internet.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="pie">
+    <div>
+      <h3>Conversemos</h3>
+      <p>Implementación para la carrera, casos clínicos listos, capacitación docente y laboratorios en modo kiosko. Para Windows y Linux.</p>
+      <div class="contacto"><span>tmeduca.org/labsim</span><span id="wa"></span></div>
+      <div class="logos"><img src="../sitio/img/uach-blanco.png" alt=""><img src="../sitio/img/tecmedhub-blanco.png" alt=""><img class="anid" src="../sitio/img/anid-blanco.png" alt=""></div>
+      <p class="mencion">Etapa FisioAccess financiada por la Agencia Nacional de Investigación y Desarrollo, ANID / Concurso VIU 2026 (VIU26P0185).</p>
+    </div>
+    <div class="qr"><img src="qr-sitio.svg" alt=""><small>Descarga y prueba</small></div>
+  </div>
+</section>
+<script>
+// WhatsApp para el pie: ?wa=+56 9 ...
+const wa = new URLSearchParams(location.search).get("wa");
+if (wa) document.getElementById("wa").textContent = "WhatsApp " + wa;
+</script>
+</body>
+</html>

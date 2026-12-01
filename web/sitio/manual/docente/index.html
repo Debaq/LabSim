@@ -1,0 +1,1734 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual del docente — LabSim</title>
+<meta name="description" content="Cómo entrar al panel docente, armar casos, agendar prácticos, seguir la técnica de cada alumno y tomar un OSCE.">
+<meta name="theme-color" content="#5D1049">
+<link rel="icon" href="../../img/icono_app.png">
+<link rel="stylesheet" href="../manual.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="../../"><img src="../../img/icono_app.png" alt="">LabSim</a>
+  <span class="cual">Manual del docente</span>
+  <button class="menu-movil" type="button" aria-expanded="false" aria-controls="indice">Índice</button>
+  <a class="boton" href="labsim-manual-docente.pdf" download>Descargar PDF · 13 MB</a>
+</header>
+<div class="marco">
+  <nav id="indice" class="indice" aria-label="Contenido">
+    <input type="search" id="buscar" placeholder="Buscar en el manual…" aria-label="Buscar en el manual">
+    <p id="sin-resultados" hidden>Sin resultados.</p>
+    <ul><li class="parte"><a href="#guia-rapida">Guía rápida</a><ul></ul></li><li class="parte"><a href="#parte-i-entrar">Parte I — Entrar</a><ul><li><a href="#1-que-es-el-panel-docente">1. Qué es el panel docente</a></li><li><a href="#2-entrar-desde-la-actividad-del-curso">2. Entrar desde la actividad del curso</a></li><li><a href="#3-vincular-el-curso">3. Vincular el curso</a></li><li><a href="#4-entrar-con-usuario-y-contrasena">4. Entrar con usuario y contraseña</a></li><li><a href="#5-el-curso-en-foco">5. El curso en foco</a></li><li><a href="#6-mi-perfil">6. Mi perfil</a></li><li><a href="#7-entrar-a-la-app-de-escritorio">7. Entrar a la app de escritorio</a></li></ul></li><li class="parte"><a href="#parte-ii-cursos">Parte II — Cursos</a><ul><li><a href="#8-la-lista-de-cursos-y-las-pestanas">8. La lista de cursos y las pestañas</a></li><li><a href="#9-resumen">9. Resumen</a></li><li><a href="#10-avance">10. Avance</a></li><li><a href="#11-objetivos-de-aprendizaje">11. Objetivos de aprendizaje</a></li><li><a href="#12-programa-de-la-asignatura">12. Programa de la asignatura</a></li><li><a href="#13-personas">13. Personas</a></li><li><a href="#14-parametros">14. Parámetros</a></li><li><a href="#15-agenda-del-curso">15. Agenda del curso</a></li><li><a href="#16-vinculos">16. Vínculos</a></li><li><a href="#17-pruebas">17. Pruebas</a></li></ul></li><li class="parte"><a href="#parte-iii-casos-fichas-clinicas">Parte III — Casos (fichas clínicas)</a><ul><li><a href="#18-la-lista-de-fichas">18. La lista de fichas</a></li><li><a href="#19-crear-y-editar-un-caso">19. Crear y editar un caso</a></li><li><a href="#20-armado-rapido">20. Armado rápido</a></li><li><a href="#21-paciente">21. Paciente</a></li><li><a href="#22-sala">22. Sala</a></li><li><a href="#23-perfil-auditivo">23. Perfil auditivo</a></li><li><a href="#24-los-examenes-del-caso">24. Los exámenes del caso</a></li><li><a href="#25-anamnesis">25. Anamnesis</a></li><li><a href="#26-resumen-y-revision">26. Resumen y revisión</a></li><li><a href="#27-importar-casos">27. Importar casos</a></li><li><a href="#28-la-ficha-en-pdf-y-la-ficha-de-estudio">28. La ficha en PDF y la ficha de estudio</a></li><li><a href="#29-la-base-de-otoscopias">29. La base de otoscopias</a></li></ul></li><li class="parte"><a href="#parte-iv-agenda-y-practica">Parte IV — Agenda y práctica</a><ul><li><a href="#30-la-agenda">30. La agenda</a></li><li><a href="#31-agendar-un-caso">31. Agendar un caso</a></li><li><a href="#32-citas-con-duracion">32. Citas con duración</a></li><li><a href="#33-choques-de-horario">33. Choques de horario</a></li><li><a href="#34-reagendar-cita-nueva-e-historial">34. Reagendar, cita nueva e historial</a></li><li><a href="#35-cuando-el-paciente-no-se-presenta">35. Cuando el paciente no se presenta</a></li><li><a href="#36-practica-libre">36. Práctica libre</a></li><li><a href="#37-practicos-por-tandas">37. Prácticos por tandas</a></li></ul></li><li class="parte"><a href="#parte-v-seguimiento">Parte V — Seguimiento</a><ul><li><a href="#38-el-dashboard">38. El Dashboard</a></li><li><a href="#39-el-detalle-de-una-cita">39. El detalle de una cita</a></li><li><a href="#40-la-ficha-del-alumno">40. La ficha del alumno</a></li><li><a href="#41-el-detalle-de-una-atencion">41. El detalle de una atención</a></li><li><a href="#42-la-tecnica-de-la-atencion">42. La técnica de la atención</a></li><li><a href="#43-informes-y-versiones">43. Informes y versiones</a></li><li><a href="#44-la-bandeja">44. La Bandeja</a></li><li><a href="#45-la-oirs-simulada">45. La OIRS simulada</a></li><li><a href="#46-ver-como-alumno">46. Ver como alumno</a></li><li><a href="#47-el-informe-de-cierre">47. El informe de cierre</a></li></ul></li><li class="parte"><a href="#parte-vi-osce">Parte VI — OSCE</a><ul><li><a href="#48-crear-un-osce">48. Crear un OSCE</a></li><li><a href="#49-armar-el-osce">49. Armar el OSCE</a></li><li><a href="#50-las-tarjetas">50. Las tarjetas</a></li><li><a href="#51-el-dia-del-osce-el-panel-de-control">51. El día del OSCE: el panel de control</a></li><li><a href="#52-evaluar-una-estacion-de-pauta">52. Evaluar una estación de pauta</a></li><li><a href="#53-revision-replicas-y-publicar">53. Revisión, réplicas y publicar</a></li></ul></li><li class="parte"><a href="#parte-vii-la-app-como-docente">Parte VII — La app como docente</a><ul><li><a href="#54-ingresar">54. Ingresar</a></li><li><a href="#55-la-agenda-del-docente-y-el-modo-prueba">55. La agenda del docente y el modo prueba</a></li><li><a href="#56-practica-libre-en-la-app">56. Práctica libre en la app</a></li><li><a href="#57-otras-diferencias">57. Otras diferencias</a></li></ul></li></ul>
+    <a class="otro" href="../estudiante/">Ver el manual del estudiante →</a>
+  </nav>
+  <main class="contenido">
+    <div class="portada">
+      <div class="kicker">Manual del docente</div>
+      <h1 class="titulo">LabSim — manual del docente</h1>
+      <p class="bajada">Cómo entrar al panel docente, armar casos, agendar prácticos, seguir la técnica de cada alumno y tomar un OSCE.</p>
+      <p class="autores">Nicolás Baier-Quezada · Vanessa Uribe-Hernández · Fernanda López-Moncada · Cristina Vargas-Bustamante<br><span>TecMedHub · Universidad Austral de Chile, Sede Puerto Montt</span></p>
+      <blockquote>
+<p><strong>Aviso sobre las imágenes.</strong> Las capturas son del panel y de la app reales, con un curso, una docente, alumnos y pacientes inventados para este manual. Los nombres, RUT y fechas no corresponden a personas reales. Lo que muestre tu pantalla puede variar según tus cursos y los permisos de tu cuenta.</p>
+</blockquote>
+    </div>
+    <h1 id="guia-rapida">Guía rápida</h1>
+<p>De la actividad del curso al alumno atendido. El panel docente se abre desde la plataforma de tu curso; la app de escritorio se usa para probar casos y entrar a las estaciones.</p>
+<div class="guia">
+
+<div class="par">
+<div class="paso">
+<div class="paso-cab"><span class="num">1</span><span class="titulo">Entra desde la actividad del curso</span></div>
+<img src="img/docente/lti-docente-ir-plataforma.webp" width="1300" height="600" loading="lazy">
+<p>Abre la actividad <strong>LabSim</strong> de tu curso en la plataforma de tu universidad. Pincha <strong>Ir a plataforma</strong>: se abre el panel docente en una pestaña nueva.</p>
+</div>
+<div class="hueco"></div>
+<div class="paso">
+<div class="paso-cab"><span class="num">2</span><span class="titulo">Vincula el curso</span></div>
+<img src="img/docente/curso-vincular-aviso.webp" width="1260" height="220" loading="lazy">
+<p>La primera vez aparece <strong>Vincular curso de Moodle</strong>. Elige el <strong>Curso de LabSim</strong> y pincha <strong>Vincular</strong>. Los alumnos que entren desde esa actividad se matriculan solos.</p>
+</div>
+</div>
+
+<div class="paso ancho">
+<div class="paso-cab"><span class="num">3</span><span class="titulo">Revisa el estado del curso</span></div>
+<img src="img/docente/curso-resumen.webp" width="1300" height="964" loading="lazy">
+<p>En <strong>Cursos</strong>, pestaña <strong>Resumen</strong>, la tarjeta <strong>Estado del curso</strong> dice qué falta: <em>Docente a cargo</em>, <em>Alumnos matriculados</em>, <em>Citas por delante</em>.</p>
+</div>
+
+<div class="par">
+<div class="paso clave">
+<div class="paso-cab"><span class="num">4</span><span class="titulo">Arma un caso</span></div>
+<img src="img/docente/caso-armado-rapido.webp" width="1260" height="2458" loading="lazy">
+<p>En <strong>Fichas clínicas</strong>, <strong>+ Crear caso nuevo</strong>. En <strong>Armado rápido</strong> elige el cuadro de cada oído y pincha <strong>Generar caso</strong>. Tilda cada ficha en <strong>Resumen</strong> y pincha <strong>Crear caso</strong>.</p>
+</div>
+<div class="hueco"></div>
+<div class="paso">
+<div class="paso-cab"><span class="num">5</span><span class="titulo">Agéndalo</span></div>
+<img src="img/docente/agenda-cita-formulario.webp" width="584" height="1120" loading="lazy">
+<p>Al crear el caso se abre <em>Agendar caso</em>. Completa <strong>Fecha</strong>, <strong>Hora</strong>, <strong>Curso</strong> y <strong>Asignar a</strong> (<em>Todo el curso</em> o <em>Alumno</em>) y pincha <strong>Agendar</strong>.</p>
+</div>
+</div>
+
+<div class="par">
+<div class="paso">
+<div class="paso-cab"><span class="num">6</span><span class="titulo">Mira cómo va el práctico</span></div>
+<img src="img/docente/dashboard-general.webp" width="1300" height="1992" loading="lazy">
+<p>En <strong>Dashboard</strong>: <strong>Atendiendo ahora</strong>, <strong>Últimas atenciones cerradas</strong> y la tabla de <strong>Alumnos</strong>.</p>
+</div>
+<div class="hueco"></div>
+<div class="paso clave">
+<div class="paso-cab"><span class="num">7</span><span class="titulo">Abre la atención y comenta</span></div>
+<img src="img/docente/atencion-comentarios.webp" width="1260" height="496" loading="lazy">
+<p><strong>Ver atención</strong> abre el detalle. Escribe en <em>Comentar la evolución…</em>, <em>Comentar el procedimiento…</em> o <em>Comentar este turno…</em> y pincha <strong>+</strong>.</p>
+</div>
+</div>
+
+<div class="paso ancho">
+<div class="paso-cab"><span class="num">8</span><span class="titulo">Cierra el periodo</span></div>
+<img src="img/docente/informe-cierre-barra.webp" width="1050" height="235" loading="lazy">
+<p>En <strong>Cursos → Avance</strong>, <strong>Informe de cierre</strong>: resumen del periodo para el equipo docente, con <strong>Imprimir o guardar como PDF</strong>.</p>
+</div>
+
+</div>
+
+<hr />
+<h1 id="parte-i-entrar">Parte I — Entrar</h1>
+<p>Esta parte cuenta cómo se llega al panel docente, cómo se vincula el curso de la plataforma con un curso de LabSim, qué es el curso en foco y cómo entrar a la app de escritorio.</p>
+<section class="sec"><h2 id="1-que-es-el-panel-docente">1. Qué es el panel docente</h2>
+<p>El panel docente es la parte web de LabSim. Ahí creas los casos clínicos, agendas los prácticos, sigues a cada alumno y tomas un OSCE. La app de escritorio es la que usan los alumnos para atender; tú la usas para probar casos (parte VII).</p>
+<p>Arriba, en todas las páginas, están el menú, el selector de curso, tu nombre y <strong>Salir</strong>:</p>
+<figure><img alt="El menú del panel: Dashboard, Cursos, Agendas, Fichas clínicas, Bandeja y OSCE" src="img/docente/menu-superior.webp" width="1300" height="79" loading="lazy"><figcaption>El menú del panel: Dashboard, Cursos, Agendas, Fichas clínicas, Bandeja y OSCE</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Menú</th>
+<th>Qué hay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dashboard</strong></td>
+<td>Lo que pasó esta semana, quién está atendiendo y cada cita (parte V)</td>
+</tr>
+<tr>
+<td><strong>Cursos</strong></td>
+<td>Tus cursos: resumen, avance, alumnos, parámetros, agenda, vínculos y pruebas (parte II)</td>
+</tr>
+<tr>
+<td><strong>Agendas</strong></td>
+<td>El calendario de citas (parte IV)</td>
+</tr>
+<tr>
+<td><strong>Fichas clínicas</strong></td>
+<td>Los casos: lista, carpetas y creación (parte III)</td>
+</tr>
+<tr>
+<td><strong>Bandeja</strong></td>
+<td>Mensajes a los alumnos y lo que ellos reciben (sección 44)</td>
+</tr>
+<tr>
+<td><strong>OSCE</strong></td>
+<td>Las evaluaciones en circuito (parte VI)</td>
+</tr>
+</tbody>
+</table>
+<p>Tu nombre, a la derecha, abre <strong>Mi perfil</strong> (sección 6). El botón ☀ / ☾ cambia entre tema claro y oscuro.</p>
+<p>El menú <strong>Más</strong> solo lo ve el administrador del sistema y no está en este manual.</p>
+</section><section class="sec"><h2 id="2-entrar-desde-la-actividad-del-curso">2. Entrar desde la actividad del curso</h2>
+<p>LabSim se abre desde la actividad <strong>LabSim</strong> de tu curso, en la plataforma de tu universidad (sirve cualquier plataforma LTI). Al abrirla, la página dice <em>«Ingreso correcto»</em> y muestra el código de 6 dígitos de la app, igual que a un alumno. Abajo está el botón <strong>Ir a plataforma</strong>:</p>
+<figure><img alt="La actividad del curso vista por la docente: el código y Ir a plataforma" src="img/docente/lti-docente-ir-plataforma.webp" width="1300" height="600" loading="lazy"><figcaption>La actividad del curso vista por la docente: el código y Ir a plataforma</figcaption></figure>
+<p><strong>Ir a plataforma</strong> abre el panel docente en una pestaña nueva y entra directo a <strong>Dashboard</strong>. El enlace se usa una sola vez: si venció o ya se usó, la página dice <em>«El enlace venció o ya se usó.»</em>; vuelve a la actividad del curso y pincha <strong>Ir a plataforma</strong> de nuevo.</p>
+<blockquote>
+<p>Para que la actividad te muestre <strong>Ir a plataforma</strong>, tu cuenta tiene que ser de docente. Si te muestra <strong>Ver mis pacientes</strong>, la plataforma te está tratando como alumno: pide al administrador que cambie tu cuenta.</p>
+</blockquote>
+</section><section class="sec"><h2 id="3-vincular-el-curso">3. Vincular el curso</h2>
+<p>Si la actividad pertenece a un curso de la plataforma que todavía no está vinculado a un curso de LabSim, la página dice: <em>«Este curso de Moodle aún no está vinculado a un curso de LabSim -- en la plataforma te pediremos vincularlo (una sola vez).»</em> (el rótulo dice Moodle aunque tu plataforma sea otra).</p>
+<p>Al pinchar <strong>Ir a plataforma</strong> llegas a <strong>Cursos</strong> con el aviso <strong>Vincular curso de Moodle</strong>:</p>
+<figure><img alt="El aviso para vincular el curso" src="img/docente/curso-vincular-aviso.webp" width="1260" height="220" loading="lazy"><figcaption>El aviso para vincular el curso</figcaption></figure>
+<ol>
+<li>En <strong>Curso de LabSim</strong>, elige el curso (<em>-- elegir --</em>).</li>
+<li>Pincha <strong>Vincular</strong>.</li>
+</ol>
+<p>Aparece <em>«Curso de Moodle vinculado -- los alumnos que entren por ahí se matricularán solos.»</em> El vínculo se hace una sola vez. Desde entonces, cada alumno que entra a esa actividad queda matriculado en el curso de LabSim, sin que lo agregues a mano.</p>
+<p>Si no tienes ningún curso de LabSim, el aviso dice que tienes que crearlo primero o pedir que te asignen como docente de uno: los cursos los crea el administrador.</p>
+</section><section class="sec"><h2 id="4-entrar-con-usuario-y-contrasena">4. Entrar con usuario y contraseña</h2>
+<p>También puedes entrar al panel sin pasar por la actividad del curso, en la página de ingreso del panel, con los datos de <strong>Mi perfil</strong>:</p>
+<figure><img alt="La página de ingreso del panel" src="img/docente/login.webp" width="1296" height="303" loading="lazy"><figcaption>La página de ingreso del panel</figcaption></figure>
+<p>Escribe <strong>Usuario</strong> y <strong>Contraseña</strong> y pincha <strong>Ingresar</strong>. Si te equivocas dice <em>«Usuario o contraseña incorrectos.»</em>; tras varios intentos fallidos, <em>«Demasiados intentos fallidos. Espera unos minutos e inténtalo de nuevo.»</em></p>
+<p><strong>La sesión por inactividad.</strong> Si pasan 72 minutos sin actividad en la página, la sesión se cierra. Antes aparece un cartel, <strong>Tu sesión está por cerrarse</strong>, con una cuenta regresiva y dos botones: <strong>Seguir conectado</strong> y <strong>Cerrar sesión ahora</strong>. Si la sesión se cierra, la página de ingreso dice <em>«Tu sesión se cerró por inactividad. Ingresa de nuevo para seguir.»</em> y lo que estabas escribiendo sin guardar se pierde.</p>
+</section><section class="sec"><h2 id="5-el-curso-en-foco">5. El curso en foco</h2>
+<p>Si tienes más de un curso, junto a tu nombre aparece el selector <strong>Curso en foco</strong>:</p>
+<figure><img alt="El selector de curso en foco" src="img/docente/curso-en-foco.webp" width="560" height="140" loading="lazy"><figcaption>El selector de curso en foco</figcaption></figure>
+<p>Elegir un curso acota a ese curso el Dashboard, las Agendas, las Fichas clínicas y la Bandeja. <strong>Todos los cursos</strong> quita el filtro. Los cursos archivados aparecen con <em>(archivado)</em>. Con un solo curso no hay selector: ya estás en el tuyo.</p>
+<p>Entrar al detalle de un curso en <strong>Cursos</strong> también lo deja en foco.</p>
+</section><section class="sec"><h2 id="6-mi-perfil">6. Mi perfil</h2>
+<p>Tu nombre, arriba a la derecha, abre <strong>Mi perfil</strong>: ahí están tu usuario y tu contraseña para la app de escritorio.</p>
+<figure><img alt="Mi perfil" src="img/docente/perfil.webp" width="1300" height="1541" loading="lazy"><figcaption>Mi perfil</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Tarjeta</th>
+<th>Qué hay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Entrar a la app LabSim</strong></td>
+<td>Tu <strong>Usuario</strong>, con el botón <strong>Copiar</strong>. La app de escritorio pide usuario y contraseña; no pasa por la plataforma del curso</td>
+</tr>
+<tr>
+<td><strong>Cuenta</strong></td>
+<td><strong>Nombre a mostrar</strong> (el que ven los alumnos y aparece en el Dashboard) y <strong>Usuario (para entrar a la app)</strong>: entre 3 y 64 caracteres, sin espacios ni tildes. Botón <strong>Guardar</strong></td>
+</tr>
+<tr>
+<td><strong>Contraseña</strong></td>
+<td><strong>Contraseña actual</strong>, <strong>Contraseña nueva</strong> y <strong>Repetir contraseña nueva</strong> (mínimo 8 caracteres). El botón dice <strong>Cambiar contraseña</strong>, o <strong>Crear contraseña</strong> si todavía no tienes una</td>
+</tr>
+<tr>
+<td><strong>Datos de la cuenta</strong></td>
+<td><strong>Rol</strong> (<em>Docente</em>), <strong>Origen</strong>, <strong>Alta</strong> y <strong>Mis cursos</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Si no tienes contraseña propia, la página dice que puedes entrar al panel desde la plataforma pero <strong>no</strong> a la app de escritorio: créala antes. Si el usuario viene de la plataforma, se reescribe en cada ingreso hasta que lo cambias aquí; desde ese momento queda fijo.</p>
+<p>Mensajes: <em>«Perfil actualizado.»</em>, <em>«Contraseña cambiada. Usa la nueva para entrar a la app.»</em>, <em>«Contraseña creada. Ya puedes entrar a la app con tu usuario y esta contraseña.»</em>. LabSim no guarda tu contraseña, solo una huella: si la olvidas, el administrador la reemplaza.</p>
+</section><section class="sec"><h2 id="7-entrar-a-la-app-de-escritorio">7. Entrar a la app de escritorio</h2>
+<p>En la ventana de ingreso de la app, el link <strong>Ingresar con usuario y contraseña</strong> abre el formulario para docentes. Escribe el usuario y la contraseña de <strong>Mi perfil</strong> (sección 6). Lo que cambia en la app para tu cuenta está en la parte VII.</p>
+<hr />
+</section><h1 id="parte-ii-cursos">Parte II — Cursos</h1>
+<p><strong>Cursos</strong> reúne todo lo de un curso en pestañas. Esta parte recorre cada una, y los objetivos y el programa de la asignatura, que están en <strong>Avance</strong>.</p>
+<section class="sec"><h2 id="8-la-lista-de-cursos-y-las-pestanas">8. La lista de cursos y las pestañas</h2>
+<p>Con un solo curso, <strong>Cursos</strong> entra directo a su detalle. Con dos o más, muestra una tarjeta por curso, con su estado (<em>activo</em> o <em>archivado</em>), sus docentes y la cantidad de alumnos:</p>
+<figure><img alt="La lista de cursos" src="img/docente/cursos-lista.webp" width="1300" height="600" loading="lazy"><figcaption>La lista de cursos</figcaption></figure>
+<p>Dentro de un curso, arriba están el estado (<em>Curso activo</em>, o <strong>Curso archivado</strong>), la cantidad de alumnos y docentes y un enlace a <strong>Informe de cierre</strong> (sección 47). Debajo, las pestañas:</p>
+<table>
+<thead>
+<tr>
+<th>Pestaña</th>
+<th>Qué hay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Resumen</strong></td>
+<td>Estado del curso, próximos 7 días y alumnos sin actividad</td>
+</tr>
+<tr>
+<td><strong>Avance</strong></td>
+<td>Cifras del curso, quién necesita atención, objetivos y programa</td>
+</tr>
+<tr>
+<td><strong>Personas</strong></td>
+<td>Los alumnos matriculados y cómo matricular más</td>
+</tr>
+<tr>
+<td><strong>Parámetros</strong></td>
+<td>Números y frases del curso que cambian respecto de la app</td>
+</tr>
+<tr>
+<td><strong>Agenda</strong></td>
+<td>Lo que viene en los próximos 30 días</td>
+</tr>
+<tr>
+<td><strong>Vínculos</strong></td>
+<td>Qué cursos de la plataforma entran a este curso</td>
+</tr>
+<tr>
+<td><strong>Pruebas</strong></td>
+<td>El alumno de prueba del curso</td>
+</tr>
+</tbody>
+</table>
+<p>Crear, renombrar, archivar y asignar docentes a un curso lo hace el administrador.</p>
+</section><section class="sec"><h2 id="9-resumen">9. Resumen</h2>
+<figure><img alt="La pestaña Resumen" src="img/docente/curso-resumen.webp" width="1300" height="964" loading="lazy"><figcaption>La pestaña Resumen</figcaption></figure>
+<p><strong>Estado del curso</strong> lista lo que el curso necesita para funcionar. La etiqueta de la derecha dice <em>listo para usar</em> o <em>N cosa(s) por resolver</em>:</p>
+<table>
+<thead>
+<tr>
+<th>Ítem</th>
+<th>Qué dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Docente a cargo</strong></td>
+<td>Cuántos docentes tiene. Sin docente, <em>«Nadie puede ver este curso salvo el administrador.»</em></td>
+</tr>
+<tr>
+<td><strong>Alumnos matriculados</strong></td>
+<td>Cuántos hay. Sin alumnos, <em>«Todavía no hay a quién atender.»</em></td>
+</tr>
+<tr>
+<td><strong>Citas por delante</strong></td>
+<td>Cuántas hay de hoy en adelante y cuántas en total</td>
+</tr>
+<tr>
+<td><strong>Curso de Moodle vinculado</strong></td>
+<td>Marcado <em>opcional</em>: sin vínculo hay que matricular a mano</td>
+</tr>
+</tbody>
+</table>
+<p>Cada ítem lleva a la pestaña donde se resuelve. ✓ es cumplido, ⚠ falta y · es opcional sin cumplir.</p>
+<p><strong>Próximos 7 días</strong> lista las citas de la semana, con fecha, hora, paciente, procedimiento, a quién están asignadas (<em>todo el curso</em> o un alumno) y cuántas atenciones llevan. <strong>Abrir la agenda del curso</strong> abre <strong>Agendas</strong> acotada al curso.</p>
+<p><strong>Alumnos sin actividad (N)</strong> son los matriculados que todavía no registraron ninguna atención en este curso; cada nombre abre su ficha.</p>
+</section><section class="sec"><h2 id="10-avance">10. Avance</h2>
+<p><strong>Avance</strong> es la pestaña para mirar una vez por semana. Arriba, a la derecha, <strong>Informe de cierre</strong>.</p>
+<figure><img alt="Las cifras del curso" src="img/docente/curso-avance-kpis.webp" width="1260" height="226" loading="lazy"><figcaption>Las cifras del curso</figcaption></figure>
+<p>Las cifras de arriba:</p>
+<table>
+<thead>
+<tr>
+<th>Cifra</th>
+<th>Qué cuenta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Alumnos con atenciones</strong></td>
+<td>Cuántos tienen al menos una atención cerrada, sobre el total</td>
+</tr>
+<tr>
+<td><strong>Atenciones cerradas</strong></td>
+<td>Las de los prácticos; los intentos de práctica libre van aparte</td>
+</tr>
+<tr>
+<td><strong>Duración promedio de una atención</strong></td>
+<td>Con la mediana y la cantidad de atenciones. No cuenta las de más de 3 h: quedaron abiertas y no dicen cuánto demoró el alumno</td>
+</tr>
+<tr>
+<td><strong>Técnica de la atención</strong></td>
+<td>Promedio de todas las atenciones y de cada examen que alguien hizo</td>
+</tr>
+<tr>
+<td><strong>Informes entregados</strong></td>
+<td>Los informes guardados desde los equipos</td>
+</tr>
+<tr>
+<td><strong>Objetivos cumplidos</strong></td>
+<td>El porcentaje de alumnos que alcanza los objetivos medidos (sección 11)</td>
+</tr>
+</tbody>
+</table>
+<figure><img alt="Necesitan atención y lo que más le cuesta al curso" src="img/docente/curso-avance-necesitan.webp" width="1260" height="480" loading="lazy"><figcaption>Necesitan atención y lo que más le cuesta al curso</figcaption></figure>
+<p><strong>Necesitan atención (N)</strong> lista a los alumnos con algún motivo: sin atenciones cerradas, sin cerrar una hace 14 días o más, técnica bajo 60 %, o la técnica (10 puntos) o un examen (15 puntos) bajando frente al curso en los mismos pacientes. Cada nombre abre su ficha.</p>
+<p><strong>Lo que más le cuesta al curso</strong> junta los pasos de la técnica que cada alumno no cumplió en la mayoría de las atenciones donde se evaluaron, con <em>N de M alumnos</em>.</p>
+<figure><img alt="La tabla de alumnos del curso" src="img/docente/curso-avance-alumnos.webp" width="1260" height="468" loading="lazy"><figcaption>La tabla de alumnos del curso</figcaption></figure>
+<p>La tabla <strong>Alumnos (N)</strong> tiene una fila por alumno: atenciones (con <em>+N en curso</em>), duración, técnica (con el promedio de cada examen que hizo), informes, última atención y una columna <strong>Obj. 1</strong>, <strong>Obj. 2</strong>… por cada objetivo medido (✓ alcanza la meta, ✗ no la alcanza, — sin datos).</p>
+<p><strong>Semana a semana</strong> muestra por semana las atenciones cerradas (barra), la duración promedio y la técnica promedio.</p>
+<figure><img alt="Audiometría del curso" src="img/docente/curso-avance-audiometria.webp" width="1260" height="1064" loading="lazy"><figcaption>Audiometría del curso</figcaption></figure>
+<p><strong>Audiometría del curso</strong> aparece cuando hay audiometrías de prácticos (sin práctica libre). Tiene cuatro cifras (<em>Logro de la técnica</em>, <em>Umbrales aéreos a ±5 dB del real</em>, <em>Frecuencias cerradas con 2 de 3</em>, <em>Duración típica del estímulo</em>) y tres desplegables: <strong>Por alumno</strong>, <strong>Por paciente</strong> y <strong>Por mes</strong>. <strong>Recomendaciones para los docentes</strong> lista, cuando el curso queda bajo el corte de una conducta, qué pasó y <em>Qué hacer</em>, con los alumnos a mirar.</p>
+<figure><img alt="Agenda con duración" src="img/docente/curso-avance-agenda.webp" width="1260" height="822" loading="lazy"><figcaption>Agenda con duración</figcaption></figure>
+<p><strong>Agenda con duración</strong> aparece cuando el curso tiene citas con duración. Por alumno muestra <strong>Atraso al iniciar</strong>, <strong>Box pasado</strong> y lo que dejó para el horario libre (<strong>Libre a tiempo</strong>, <strong>Fuera de plazo</strong>, <strong>Vencidos</strong>, <strong>Abiertos</strong>); por paciente, la duración planificada contra la real. Sin el registro de turnos de la app de ese día no hay atraso ni box.</p>
+</section><section class="sec"><h2 id="11-objetivos-de-aprendizaje">11. Objetivos de aprendizaje</h2>
+<p>Más abajo en <strong>Avance</strong>, la tarjeta <strong>Objetivos de aprendizaje</strong>:</p>
+<figure><img alt="Los objetivos del curso" src="img/docente/curso-objetivos.webp" width="1260" height="415" loading="lazy"><figcaption>Los objetivos del curso</figcaption></figure>
+<p>El texto de cada objetivo lo escribes tú. Si eliges un indicador y una meta, LabSim cuenta qué alumnos la alcanzan con lo que ya registra la app en este curso; un alumno sin datos para ese indicador no cuenta ni a favor ni en contra. Sin indicador, el objetivo solo se lista y el alumno lo ve como texto en su avance.</p>
+<p>Para agregar uno, abre <strong>+ Agregar objetivo</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Objetivo</strong></td>
+<td>El texto (hasta 500 caracteres)</td>
+</tr>
+<tr>
+<td><strong>Se mide con</strong></td>
+<td>Un indicador, o <em>Sin medición automática</em></td>
+</tr>
+<tr>
+<td><strong>Meta</strong></td>
+<td>El número que hay que alcanzar</td>
+</tr>
+<tr>
+<td><strong>Agregar</strong></td>
+<td>Guarda el objetivo (<em>«Objetivo agregado.»</em>)</td>
+</tr>
+</tbody>
+</table>
+<p>Los indicadores de <strong>Se mide con</strong> dicen entre paréntesis si la meta es <em>mínimo</em> o <em>máximo</em>, y la unidad. Hay, entre otros: <strong>Atenciones cerradas</strong>, <strong>Técnica de la atención (todos los exámenes), promedio</strong>, <strong>Técnica de la atención, la última</strong>, <strong>Informes entregados (cualquier examen)</strong>, la técnica de cada examen, los informes de cada examen, <strong>Intentos de práctica libre cerrados</strong>, <strong>Preguntas al paciente por atención (mediana)</strong>, <strong>Duración típica de una atención</strong>, <strong>Felicitaciones de pacientes</strong> y <strong>Sugerencias de mejora de pacientes</strong>.</p>
+<p>Cada objetivo muestra una barra con cuántos cumplen, cuántos no y cuántos están sin datos. Los botones <strong>▲</strong> y <strong>▼</strong> lo suben y bajan, y <strong>✎</strong> abre la edición, con <strong>Guardar</strong> y <strong>Eliminar</strong>.</p>
+</section><section class="sec"><h2 id="12-programa-de-la-asignatura">12. Programa de la asignatura</h2>
+<p>Al final de <strong>Avance</strong>, la tarjeta <strong>Programa de la asignatura</strong> guarda las competencias y los resultados de aprendizaje del programa oficial. En cada uno marcas qué de lo que LabSim mide lo respalda; el informe de cierre (sección 47) usa ese cruce.</p>
+<figure><img alt="El programa de la asignatura" src="img/docente/curso-programa.webp" width="1260" height="878" loading="lazy"><figcaption>El programa de la asignatura</figcaption></figure>
+<p>La tabla tiene el ítem (<strong>Competencia</strong> o <strong>Resultado</strong>, con su código y su unidad) y <strong>Lo respalda</strong>. Un ítem sin ámbitos marcados dice <em>No se mide en LabSim</em>. Hay tres maneras de cargar ítems:</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Cómo se usa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>+ Pegar desde el programa</strong></td>
+<td>Elige <strong>Son</strong> (<em>Resultados de aprendizaje</em> o <em>Competencias</em>), una <strong>Unidad</strong> y pega una línea por ítem; <em>«C4: texto»</em> guarda el código. Los repetidos no se agregan. <strong>Agregar</strong></td>
+</tr>
+<tr>
+<td><strong>+ Agregar un ítem</strong></td>
+<td>El formulario completo de un ítem</td>
+</tr>
+<tr>
+<td><strong>✎</strong> en cada fila</td>
+<td>Edita el ítem, con <strong>Guardar</strong> y <strong>Eliminar</strong></td>
+</tr>
+</tbody>
+</table>
+<p>El formulario de un ítem tiene <strong>Tipo</strong>, <strong>Código</strong>, <strong>Unidad</strong>, <strong>Texto del programa</strong>, <strong>Lo respalda en LabSim</strong> y <strong>Solo en estos exámenes</strong>. Los ámbitos son:</p>
+<table>
+<thead>
+<tr>
+<th>Ámbito</th>
+<th>Qué mide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Entrevista y ficha</strong></td>
+<td>La entrevista al paciente y la revisión de su ficha antes de empezar</td>
+</tr>
+<tr>
+<td><strong>Técnica de los exámenes</strong></td>
+<td>Cada examen hecho como manda la técnica: orden, instrucciones, niveles, enmascaramiento, montaje, parámetros</td>
+</tr>
+<tr>
+<td><strong>Control de calidad</strong></td>
+<td>Confirmar el umbral, repetir 1 kHz, impedancias, réplicas, rechazo de artefactos, sello de la sonda, registros completos, biocalibraciones</td>
+</tr>
+<tr>
+<td><strong>Resultados y alteraciones</strong></td>
+<td>Lo obtenido contra el paciente real: umbrales, marcaje de ondas, eventos, hallazgos de la otoscopía, la conclusión de cada oído y elegir las pruebas que el cuadro pide</td>
+</tr>
+<tr>
+<td><strong>Informe escrito</strong></td>
+<td>La conclusión del informe: habla de los dos oídos, usa la unidad y el término que corresponden, describe sin diagnosticar</td>
+</tr>
+<tr>
+<td><strong>Registro en la ficha</strong></td>
+<td>Dejar el informe del examen y anotar lo que contestó el paciente</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Solo en estos exámenes</strong> acota el ítem a los exámenes marcados; sin marcar, cuenta toda la atención (la entrevista y la ficha cuentan siempre). El desplegable <strong>Qué mide cada ámbito</strong> repite esta tabla en el panel.</p>
+</section><section class="sec"><h2 id="13-personas">13. Personas</h2>
+<figure><img alt="La pestaña Personas" src="img/docente/curso-personas.webp" width="1300" height="742" loading="lazy"><figcaption>La pestaña Personas</figcaption></figure>
+<p><strong>Alumnos</strong> muestra una tarjeta por alumno matriculado, con su usuario y, debajo, sus <em>citas</em>, <em>cerradas</em>, <em>prácticas</em> y la fecha de su última actividad. El nombre abre su ficha (sección 40). El <strong>×</strong> quita al alumno del curso, con confirmación (<em>¿Quitar a … del curso?</em>). <strong>Buscar por nombre, usuario u origen…</strong> filtra las tarjetas.</p>
+<p>A la derecha, <strong>Matricular (N)</strong> lista a los alumnos activos que todavía no están en este curso:</p>
+<ol>
+<li>Marca los que van.</li>
+<li>Pincha <strong>Matricular marcados (N)</strong>.</li>
+</ol>
+<p>Si los candidatos vienen de distintos cursos de la plataforma, aparecen botones <strong>Todos de "…" (N)</strong> que marcan a todos los de un origen. El aviso dice <em>«N alumno(s) matriculado(s).»</em></p>
+<p>Dos desplegables abajo agregan alumnos nuevos:</p>
+<table>
+<thead>
+<tr>
+<th>Desplegable</th>
+<th>Cómo se usa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Alumno nuevo o sin Moodle</strong></td>
+<td><strong>Usuario</strong> y <strong>Nombre completo (si es nuevo)</strong>, y <strong>Agregar</strong>. Si el usuario no existe, se crea la cuenta con una contraseña temporal que se muestra al agregar</td>
+</tr>
+<tr>
+<td><strong>Pegar una lista</strong></td>
+<td><strong>Procesar lista</strong>, con un alumno por línea: <em>usuario</em>, <em>usuario, nombre</em> o <em>usuario, nombre, clave</em>. Los que ya existen se matriculan; los que no, se crean con esa clave o con una generada</td>
+</tr>
+</tbody>
+</table>
+<figure><img alt="El resultado de pegar una lista" src="img/docente/curso-personas-lista.webp" width="1260" height="692" loading="lazy"><figcaption>El resultado de pegar una lista</figcaption></figure>
+<p>Después de procesar una lista, una tabla dice por cada usuario el <strong>Resultado</strong> y la <strong>Contraseña</strong>. La tabla muestra la contraseña de cada cuenta creada: anótala para entregarla. El aviso final dice <em>«N cuenta(s) creada(s), N matriculado(s), N error(es).»</em></p>
+</section><section class="sec"><h2 id="14-parametros">14. Parámetros</h2>
+<p><strong>Parámetros</strong> reúne los números y frases que un curso puede cambiar respecto de lo que trae la app. Cada tarjeta parte con los valores por defecto; lo que guardes vale solo para los alumnos de este curso.</p>
+<figure><img alt="Los parámetros del curso" src="img/docente/curso-parametros.webp" width="1300" height="2360" loading="lazy"><figcaption>Los parámetros del curso</figcaption></figure>
+<p>Cada tarjeta dice en la esquina si el curso está <em>heredando el default de la app</em> o tiene <em>configuración propia del curso</em>, y sus grupos se despliegan con una etiqueta <em>modificado</em> donde cambiaste algo. Los botones son <strong>Guardar configuración</strong> y, si hay cambios, <strong>Volver a default</strong> (<em>¿Restablecer al valor por defecto de la app?</em>).</p>
+<table>
+<thead>
+<tr>
+<th>Tarjeta</th>
+<th>Qué controla</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Normativa VEMP (potenciales evocados vestibulares miogénicos)</strong></td>
+<td>Latencia y amplitud de los picos de cVEMP, oVEMP y mVEMP que usa el equipo</td>
+</tr>
+<tr>
+<td><strong>Avisos de la secretaria durante la atención</strong></td>
+<td>Cuántos minutos después de <strong>Atender</strong> aparece cada aviso de Karime y qué frases sortea. En 0 el aviso no aparece</td>
+</tr>
+<tr>
+<td><strong>Avisos de la secretaria en la agenda con duración</strong></td>
+<td>Las frases de Karime en las citas con duración: <em>Llegada</em>, <em>Turno atrasado</em>, etc., con las variables <code>{nombre}</code>, <code>{hora}</code> y <code>{minutos}</code></td>
+</tr>
+<tr>
+<td><strong>Minutos de los avisos de la secretaria en la agenda con duración</strong></td>
+<td>Cuándo parte cada aviso: <em>Primero</em>, <em>Segundo</em> y <em>Cada</em></td>
+</tr>
+<tr>
+<td><strong>Entrevista con el paciente (indicadores)</strong></td>
+<td>Cuántos temas de la anamnesis se revisan en la ficha de cada atención</td>
+</tr>
+<tr>
+<td><strong>Técnica de umbrales tonales (indicadores)</strong></td>
+<td>Los valores con que se revisa cómo el alumno tomó los umbrales tonales</td>
+</tr>
+</tbody>
+</table>
+<figure><img alt="Los avisos de la secretaria" src="img/docente/curso-parametros-secretaria.webp" width="1260" height="297" loading="lazy"><figcaption>Los avisos de la secretaria</figcaption></figure>
+<p>En las tarjetas con frases, escribe una por línea. Cada aviso sortea una de sus frases y no repite la que dijo la vez anterior.</p>
+</section><section class="sec"><h2 id="15-agenda-del-curso">15. Agenda del curso</h2>
+<p><strong>Agenda</strong> muestra las citas de los próximos 30 días, con las mismas columnas que <strong>Resumen</strong>, y un enlace <strong>Historial</strong> por caso. Agendar y reagendar se hace en <strong>Agendas</strong> (parte IV): <strong>Abrir la agenda del curso</strong> la abre acotada al curso.</p>
+<figure><img alt="La pestaña Agenda del curso" src="img/docente/curso-agenda.webp" width="1260" height="450" loading="lazy"><figcaption>La pestaña Agenda del curso</figcaption></figure>
+</section><section class="sec"><h2 id="16-vinculos">16. Vínculos</h2>
+<p><strong>Vínculos</strong> dice de dónde entran los alumnos de este curso:</p>
+<figure><img alt="La pestaña Vínculos" src="img/docente/curso-vinculos.webp" width="1300" height="672" loading="lazy"><figcaption>La pestaña Vínculos</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Tarjeta</th>
+<th>Qué dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Claves LTI que matriculan en este curso (N)</strong></td>
+<td>Las claves que el administrador asignó a este curso: cualquiera que entre con esa clave queda matriculado en su primer ingreso</td>
+</tr>
+<tr>
+<td><strong>Cursos de Moodle vinculados (N)</strong></td>
+<td>Los cursos de la plataforma que vinculaste (sección 3), con la plataforma, el contexto, cuántos usuarios entraron y la fecha del vínculo</td>
+</tr>
+</tbody>
+</table>
+<p>Sin claves ni vínculos, los alumnos se matriculan a mano en <strong>Personas</strong>. Las claves las crea el administrador.</p>
+</section><section class="sec"><h2 id="17-pruebas">17. Pruebas</h2>
+<p><strong>Pruebas</strong> tiene el <strong>Área de pruebas</strong>: un alumno más del curso para probar la app de punta a punta (agendarle pacientes, atender) sin tocar datos de alumnos reales. Los alumnos no lo ven.</p>
+<figure><img alt="La pestaña Pruebas" src="img/docente/curso-pruebas.webp" width="1260" height="176" loading="lazy"><figcaption>La pestaña Pruebas</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Botón</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Generar código de acceso</strong></td>
+<td>Crea un código de 6 dígitos para entrar a la app como el alumno de prueba: <em>«Código para entrar como … : … (vence en N min).»</em></td>
+</tr>
+<tr>
+<td><strong>Limpiar datos de prueba</strong></td>
+<td>Borra las citas, atenciones y chats de prueba del alumno demo; la cuenta queda igual. Pide confirmar</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</section><h1 id="parte-iii-casos-fichas-clinicas">Parte III — Casos (fichas clínicas)</h1>
+<p>Un caso es un paciente con todo lo que el alumno va a encontrar: su historia, sus exámenes y cómo responde en la entrevista. Esta parte recorre la lista de fichas y el formulario del caso, pestaña por pestaña.</p>
+<section class="sec"><h2 id="18-la-lista-de-fichas">18. La lista de fichas</h2>
+<p><strong>Fichas clínicas</strong> abre la lista de casos. Arriba están <strong>Carpetas…</strong>, <strong>+ Crear caso nuevo</strong> e <strong>Importar JSON</strong>.</p>
+<figure><img alt="La biblioteca de fichas, en carpetas" src="img/docente/fichas-carpetas.webp" width="1300" height="695" loading="lazy"><figcaption>La biblioteca de fichas, en carpetas</figcaption></figure>
+<p>Las fichas viven en carpetas. Cada carpeta muestra cuántas fichas tiene, cuántas están <em>en agenda</em> y cuántas <em>incompleta(s)</em>. Hay tres vistas fijas:</p>
+<table>
+<thead>
+<tr>
+<th>Vista</th>
+<th>Qué muestra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sin carpeta</strong></td>
+<td>Fichas sueltas, todavía sin ordenar</td>
+</tr>
+<tr>
+<td><strong>Todas las fichas</strong></td>
+<td>En una sola lista, agrupadas por carpeta</td>
+</tr>
+<tr>
+<td><strong>Archivadas</strong></td>
+<td>Fuera de la lista y del selector de agendar; no se borra nada</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Carpetas…</strong> crea (<em>Carpeta nueva…</em>, <strong>Crear</strong>), renombra (<strong>✓</strong>) y elimina carpetas (<strong>✕</strong>). Eliminar una carpeta deja sus fichas sin carpeta; no borra ninguna.</p>
+<figure><img alt="La tabla de fichas" src="img/docente/fichas-lista.webp" width="1600" height="1081" loading="lazy"><figcaption>La tabla de fichas</figcaption></figure>
+<p>Dentro de una carpeta, la tabla tiene estas columnas:</p>
+<table>
+<thead>
+<tr>
+<th>Columna</th>
+<th>Qué dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ficha</strong></td>
+<td>El número del caso y el nombre del paciente (abre el formulario). Si el caso no tiene cita, <em>— sin cita —</em>; si la cita se eliminó, la etiqueta <em>cita eliminada</em>. Debajo, el comentario del docente</td>
+</tr>
+<tr>
+<td><strong>Estado</strong></td>
+<td><em>en agenda</em> o <em>sin agendar</em>; <em>archivada</em>; <em>incompleto</em> (con el detalle de lo que falta al pasar el mouse); <em>otoscopía sin describir</em></td>
+</tr>
+<tr>
+<td><strong>Uso</strong></td>
+<td>Cuántos alumnos la han atendido y cuántas veces fue agendada (rondas); abre el historial</td>
+</tr>
+<tr>
+<td><strong>Autoría</strong></td>
+<td>Quién la armó y quién la tocó por última vez</td>
+</tr>
+<tr>
+<td><strong>Acciones</strong></td>
+<td><strong>Editar</strong>, <strong>Agendar</strong> y el menú <strong>⋮</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>Incompleto</em> quiere decir que al caso le falta algo por decidir; un caso incompleto no se puede agendar (sección 31). <em>Otoscopía sin describir</em> significa que falta decir qué muestra la foto de otoscopia: sin eso el informe del alumno no se evalúa; no impide agendar.</p>
+<figure><img alt="El menú de acciones de una ficha" src="img/docente/fichas-menu-fila.webp" width="1235" height="266" loading="lazy"><figcaption>El menú de acciones de una ficha</figcaption></figure>
+<p>El menú <strong>⋮</strong> de cada fila tiene <strong>PDF de la ficha</strong>, <strong>PDF de estudio</strong>, <strong>Redactar de nuevo anamnesis (IA)</strong>, <strong>Archivar</strong> o <strong>Desarchivar</strong>, y <strong>Eliminar</strong>. Eliminar borra el caso con todas sus citas y las atenciones que los alumnos ya registraron; no se puede deshacer.</p>
+<p>Para actuar sobre varias fichas a la vez, tilda las casillas de la izquierda: aparece <strong>N seleccionada(s)</strong> con <strong>Archivar</strong>, <strong>Desarchivar</strong>, una carpeta con <strong>Mover</strong>, <strong>Eliminar</strong> y <strong>Limpiar</strong>. El buscador (<em>Buscar por nombre, rut o ID…</em>) filtra la lista; también entiende <em>incompleto</em> y <em>otoscopia sin describir</em>. El filtro de estado ofrece <em>Todas, en agenda o no</em>, <em>En agenda</em> y <em>Sin agendar</em>.</p>
+</section><section class="sec"><h2 id="19-crear-y-editar-un-caso">19. Crear y editar un caso</h2>
+<p><strong>+ Crear caso nuevo</strong> abre el formulario vacío; <strong>Editar</strong> en una ficha abre el caso guardado, con su número en el título (<em>Editar caso clínico</em>).</p>
+<figure><img alt="Las pestañas del caso" src="img/docente/caso-pestanas.webp" width="1260" height="166" loading="lazy"><figcaption>Las pestañas del caso</figcaption></figure>
+<p>Las pestañas van agrupadas:</p>
+<table>
+<thead>
+<tr>
+<th>Grupo</th>
+<th>Pestañas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Empezar acá</strong></td>
+<td><strong>Armado rápido</strong></td>
+</tr>
+<tr>
+<td><strong>Quién es</strong></td>
+<td><strong>Paciente</strong>, <strong>Sala</strong></td>
+</tr>
+<tr>
+<td><strong>El caso</strong></td>
+<td><strong>Perfil auditivo</strong></td>
+</tr>
+<tr>
+<td><strong>Exámenes</strong></td>
+<td><strong>Audiometría</strong>, <strong>Otoscopia</strong>, <strong>Timpanometría</strong>, <strong>ABR</strong>, <strong>EOA</strong>, <strong>VEMP</strong>, <strong>Tinnitus</strong>, <strong>Nariz</strong></td>
+</tr>
+<tr>
+<td><strong>Entrevista</strong></td>
+<td><strong>Anamnesis</strong></td>
+</tr>
+<tr>
+<td><strong>Cerrar</strong></td>
+<td><strong>Resumen</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Al crear un caso, el formulario abre en <strong>Armado rápido</strong>; al editar uno, en <strong>Paciente</strong>. Los botones fijos de abajo son <strong>Crear caso</strong> (o <strong>Guardar cambios</strong>) y <strong>Cancelar</strong>.</p>
+<p>En un caso ya guardado, arriba están <strong>Ficha completa en PDF</strong> y <strong>Ficha de estudio en PDF</strong> (sección 28); salen tal como está guardada la ficha, sin los cambios sin guardar.</p>
+<p>Lo que escribes en una pestaña puede reescribir otras: avisa una tarjeta, <strong>Se reescribieron otras fichas</strong>, con enlaces a cada una y el botón <strong>Ya las revisé</strong>.</p>
+<p>Al guardar, el formulario puede devolverte avisos:</p>
+<table>
+<thead>
+<tr>
+<th>Aviso</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Falta decidir lo que el perfil no puede calcular</strong></td>
+<td>Cada línea lleva a la pestaña donde se resuelve, o se da por revisada en <strong>Resumen</strong> si es a propósito</td>
+</tr>
+<tr>
+<td><strong>Falta revisar N fichas</strong></td>
+<td>El caso no se guarda hasta que cada ficha esté tildada en <strong>Resumen</strong> (sección 26)</td>
+</tr>
+<tr>
+<td><strong>El caso no coincide con el perfil auditivo</strong></td>
+<td>Corrige lo que corresponda, o marca <strong>La incoherencia es intencional: guardar igual</strong> y guarda otra vez</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Crear caso</strong> te lleva a <strong>Agendar caso</strong> (parte IV); <strong>Guardar cambios</strong> vuelve a la lista de fichas.</p>
+</section><section class="sec"><h2 id="20-armado-rapido">20. Armado rápido</h2>
+<p><strong>Armado rápido</strong> genera un caso entero y coherente de una vez: el audiograma de aérea y ósea de los dos oídos, el timpanograma, la función tubaria, el sitio de la lesión, el patrón retrococlear, las ondas del ABR y las emisiones otoacústicas. Lo que escribe queda en los campos de cada pestaña y se edita igual que si lo hubieras tipeado.</p>
+<figure><img alt="Armado rápido" src="img/docente/caso-armado-rapido.webp" width="1260" height="2458" loading="lazy"><figcaption>Armado rápido</figcaption></figure>
+<p>Se completa de arriba hacia abajo:</p>
+<table>
+<thead>
+<tr>
+<th>Tarjeta</th>
+<th>Qué se elige</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Paciente</strong></td>
+<td><strong>Sexo</strong> y <strong>Edad</strong>: son los mismos campos de la pestaña <strong>Paciente</strong>. La edad fija la fecha de nacimiento y el RUT, la población de referencia del ABR y el piso de la audición por edad</td>
+</tr>
+<tr>
+<td>Recién nacido</td>
+<td>Con la edad en 0 se pide <strong>Edad exacta</strong> (<em>horas</em>, <em>días</em> o <em>meses</em>), <strong>Parto</strong>, <strong>Semanas / peso (g)</strong>, <strong>Infección congénita (TORCH)</strong>, <strong>Días en UCI neonatal</strong> y los indicadores de riesgo</td>
+</tr>
+<tr>
+<td><strong>El cuadro clínico, oído por oído</strong></td>
+<td>Para cada oído: <strong>Categoría</strong>, <strong>Cuadro</strong> y <strong>Grado</strong>; cada uno acepta <em>Cualquiera (al azar)</em>. Una casilla copia lo del OD al OI</td>
+</tr>
+<tr>
+<td><strong>Vía central (latencia media y tardía)</strong></td>
+<td>Un cuadro central del paciente, o <em>Cualquiera (al azar, según la edad)</em></td>
+</tr>
+</tbody>
+</table>
+<figure><img alt="Elegir el cuadro de cada oído" src="img/docente/caso-armado-cuadro.webp" width="1260" height="1287" loading="lazy"><figcaption>Elegir el cuadro de cada oído</figcaption></figure>
+<p>El grado se mide sobre el promedio de las frecuencias que dice la tarjeta, en vía aérea. El selector ofrece solo los grados que ese cuadro puede dar.</p>
+<p><strong>Generar caso</strong> escribe el audiograma, la timpanometría, el perfil, el ABR, la OEA y el VEMP de los dos oídos, el tinnitus, los rasgos del paciente en la entrevista, el nombre y el comentario del docente. No toca la edad, el RUT, la foto, la historia clínica ni la otoscopía. Además:</p>
+<ul>
+<li>Si el paciente es menor de 18 y la <strong>Sala</strong> está vacía, agrega a la madre con nombre, edad y rasgos sorteados.</li>
+<li>Al editar un caso que ya existe, el nombre no se toca: es del paciente y cambiarlo afectaría sus otras citas.</li>
+<li><strong>Destilda todas las fichas</strong> del <strong>Resumen</strong>: hay que revisar el caso nuevo.</li>
+</ul>
+<p><strong>Después de generar: la anamnesis con IA.</strong> El botón <strong>Redactar borrador con IA</strong> va al final, aparte: el modelo lee los hallazgos ya cargados y escribe los antecedentes que los explican, en la pestaña <strong>Anamnesis</strong> (sección 25).</p>
+</section><section class="sec"><h2 id="21-paciente">21. Paciente</h2>
+<figure><img alt="La pestaña Paciente" src="img/docente/caso-paciente.webp" width="1260" height="1174" loading="lazy"><figcaption>La pestaña Paciente</figcaption></figure>
+<p><strong>Paciente</strong> tiene los datos de la persona:</p>
+<table>
+<thead>
+<tr>
+<th>Campo o tarjeta</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Edad</strong>, <strong>Fecha de nacimiento</strong>, <strong>RUT</strong></td>
+<td>Se calculan entre sí desde la edad</td>
+</tr>
+<tr>
+<td><strong>Recién nacido: parto y antecedentes</strong></td>
+<td>Solo aplica con edad 0 y edad exacta cargada: <strong>Parto</strong>, <strong>Edad gestacional (semanas)</strong>, <strong>Peso al nacer (g)</strong>, <strong>Infección congénita</strong>, <strong>Días en UCI neonatal</strong> y los indicadores de riesgo (JCIH 2019). No cambian la audición del paciente</td>
+</tr>
+<tr>
+<td><strong>Nombre</strong>, <strong>Segundo nombre</strong>, <strong>Apellido</strong>, <strong>Segundo apellido</strong></td>
+<td>El nombre se sortea desde <strong>Armado rápido</strong>. Editarlo cambia al paciente en todas sus citas</td>
+</tr>
+<tr>
+<td><strong>Historia clínica</strong></td>
+<td>Las atenciones previas del paciente, una por línea, de la más antigua a la más reciente</td>
+</tr>
+<tr>
+<td><strong>Exámenes que trae</strong></td>
+<td>Los informes impresos que el paciente tiene en la mano: el chat los entrega solo si el alumno se los pide</td>
+</tr>
+<tr>
+<td><strong>Comentario del docente</strong></td>
+<td>Una nota interna: solo la ves tú en el panel; no llega al alumno</td>
+</tr>
+</tbody>
+</table>
+<p>En la <strong>Historia clínica</strong>, las fechas no se escriben a mano: pon <code>{{-N}}</code> al principio de la línea, donde N son los días antes de la cita que va a atender el alumno, y la app lo reemplaza por la fecha real. Así el mismo caso sirve en cualquier fecha.</p>
+<p>En <strong>Exámenes que trae</strong>, <strong>Agregar examen</strong> abre una fila con <strong>Días antes</strong>, <strong>Examen (como lo dice la hoja)</strong>, el resultado de <strong>OD</strong> y <strong>OI</strong> (texto libre), <strong>Conclusión del informe (opcional)</strong>, <strong>Vista previa</strong> y <strong>Quitar</strong>. Lo que la historia cuenta y no está en esta lista, el paciente sabe que se lo hicieron pero no lo trajo: si se lo piden, dice que no lo trajo. Una lista vacía es un paciente que no trae ningún papel.</p>
+<p>La foto del paciente se sube aquí; al elegirla se abre un recorte circular.</p>
+</section><section class="sec"><h2 id="22-sala">22. Sala</h2>
+<p><strong>Sala</strong> describe quiénes vienen con el paciente y cómo se comporta la conversación.</p>
+<figure><img alt="La pestaña Sala y los acompañantes" src="img/docente/caso-sala.webp" width="1260" height="1179" loading="lazy"><figcaption>La pestaña Sala y los acompañantes</figcaption></figure>
+<p><strong>El paciente en la entrevista</strong> tiene <strong>Conciencia de su problema (0-100)</strong> y <strong>Confiabilidad de su relato (0-100)</strong>. Con conciencia baja, el paciente niega o minimiza lo suyo y el acompañante que sí lo nota se mete a corregirlo; con confiabilidad baja, confunde fechas y detalles pero los cuenta con seguridad. Su comportamiento y su sensibilidad se editan en <strong>Anamnesis</strong>.</p>
+<p><strong>Acompañantes</strong>: cada persona que agregas contesta por sí misma en el chat, con su propia foto y su propia versión de la historia. Si su versión contradice la del paciente, el alumno se encuentra con las dos. El alumno no elige a quién le habla con un menú: lo dice escribiendo y responde quien corresponda. Un caso sin acompañantes es una conversación con el paciente y nada más.</p>
+<p><strong>Agregar acompañante</strong> abre una fila con:</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Qué es del paciente</strong></td>
+<td>La relación</td>
+</tr>
+<tr>
+<td><strong>Nombre</strong>, <strong>Edad</strong>, <strong>Género</strong></td>
+<td>Los datos de esa persona</td>
+</tr>
+<tr>
+<td><strong>Tendencia a contestar por el paciente (0-100)</strong></td>
+<td>Lo que decide si contesta por el paciente o espera su turno</td>
+</tr>
+<tr>
+<td><strong>Confiabilidad de su relato (0-100)</strong></td>
+<td>Como la del paciente</td>
+</tr>
+<tr>
+<td><strong>Su versión de los hechos</strong></td>
+<td>Lo que esta persona sostiene, aunque el paciente diga otra cosa; con esto escrito, se mete a contradecir cuando el tema sale</td>
+</tr>
+<tr>
+<td><strong>Comportamiento</strong>, <strong>Sensibilidad</strong></td>
+<td>Cómo actúa y qué tan fácil se ofende o se pone contento</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Quitar</strong> elimina al acompañante. También se elige quién lleva la voz cantante: el que contesta cuando el alumno pregunta al aire, sin dirigirse a nadie. En un lactante no puede ser el paciente. La foto se puede subir apenas se agrega la fila, antes de guardar el caso.</p>
+</section><section class="sec"><h2 id="23-perfil-auditivo">23. Perfil auditivo</h2>
+<p><strong>Perfil auditivo</strong> dice dónde está la lesión de este paciente. El audiograma ya dice cuánta pérdida hay y cuánta es conductiva; lo que no puede decir es qué parte del componente sensorioneural es coclear y qué parte retrococlear. De eso derivan los demás exámenes.</p>
+<figure><img alt="La pestaña Perfil auditivo" src="img/docente/caso-perfil.webp" width="1260" height="2002" loading="lazy"><figcaption>La pestaña Perfil auditivo</figcaption></figure>
+<p><strong>Qué exámenes se derivan del perfil</strong> tiene una casilla por examen: <strong>OEA</strong>, <strong>Reflejos</strong>, <strong>Supraliminares</strong> y <strong>Logoaudiometría</strong>, más el <strong>ABR</strong> con <strong>Umbral por estímulo, derivado del audiograma</strong>. Cada casilla encendida <strong>sugiere, no bloquea</strong>: escribe los campos de esa pestaña y los deja editables. Lo que quede en pantalla es lo que se guarda, aunque contradiga al perfil. Sin ninguna casilla marcada nada se deriva y cada pestaña se carga a mano.</p>
+<p>El timpanograma no se deriva: qué curva sale depende de la patología concreta, y la pestaña avisa si contradice al gap.</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LDL sin pérdida (dB HL)</strong></td>
+<td>El nivel en que a este paciente le molestaría un tono en un oído sin pérdida. Es uno por paciente y vale para los dos oídos</td>
+</tr>
+<tr>
+<td><strong>Proporción coclear del componente sensorioneural (%)</strong></td>
+<td>100 % es una pérdida coclear pura; 0 %, retrococlear pura. No toca el audiograma</td>
+</tr>
+<tr>
+<td><strong>Preset clínico</strong> y <strong>Aplicar preset</strong></td>
+<td>Precarga los números del patrón retrococlear. El caso guarda los números, nunca el nombre del preset</td>
+</tr>
+<tr>
+<td>Patrón retrococlear</td>
+<td><strong>Prolongación I-III (ms)</strong>, <strong>Prolongación III-V (ms)</strong>, <strong>Retraso global (ms)</strong>, <strong>Razón V/I (1 = sin caída)</strong>, <strong>Bloqueo</strong>, <strong>Microfónico coclear</strong>, <strong>Desincronía (morfología)</strong> y <strong>Sensibilidad a la tasa</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Con <strong>Umbral por estímulo</strong> encendido, el umbral del ABR se calcula por estímulo desde la audiometría del caso. La tabla está en dB nHL, no en dB HL: incluye la corrección conductual-electrofisiológica. El campo <strong>Umbral (dB)</strong> de cada oído se escribe desde esa tabla y se puede corregir a mano.</p>
+</section><section class="sec"><h2 id="24-los-examenes-del-caso">24. Los exámenes del caso</h2>
+<p>Cada pestaña del grupo <strong>Exámenes</strong> carga lo que el equipo le va a mostrar al alumno. Las que se derivan del perfil ya vienen escritas por <strong>Armado rápido</strong>; se editan igual.</p>
+<p><strong>Audiometría.</strong> Tiene el <strong>Audiograma</strong> y el <strong>Logoaudiograma</strong> para dibujar y editar, la tabla de <strong>Umbrales tonales</strong> y, debajo, <strong>LDL</strong> (sin marcar es <em>no medido</em>), <strong>Acumetría (Rinne / Weber) — diapasones 500 y 1000 Hz</strong>, y <strong>Logoaudiometría y pruebas especiales</strong> (<strong>UMD (int / %)</strong>, <strong>SISI</strong>, <strong>Stenger</strong>, Deterioro tonal —Carhart, Stat y Rosemberg—, Fowler y diploacusia).</p>
+<figure><img alt="La pestaña Audiometría" src="img/docente/caso-audiometria.webp" width="1260" height="948" loading="lazy"><figcaption>La pestaña Audiometría</figcaption></figure>
+<ul>
+<li>Con <strong>auto</strong> encendido, la acumetría, el <strong>SRT</strong> y el <strong>SDT</strong> se escriben solos desde los umbrales y se pueden editar. Volver a tocar un umbral los recalcula y pisa lo editado a mano; para que no se toquen más, apaga la casilla.</li>
+<li><strong>Stenger</strong> marca el oído con pérdida no orgánica: los umbrales cargados de ese oído son los que el paciente da y el software toma como audición verdadera la del otro oído.</li>
+<li><strong>Deterioro tonal</strong> es cuántos dB hay que subir sobre el umbral aéreo para que el oído sostenga el tono 1 minuto completo. En 0 equivale a no administrarla.</li>
+<li><strong>Fowler</strong> detecta solo las frecuencias donde los umbrales cumplen los requisitos de la prueba; si ninguna cumple, queda deshabilitado para este caso.</li>
+</ul>
+<p><strong>Otoscopia.</strong> Una foto por oído, con <strong>Elegir de la base</strong> (sección 29), <strong>Espejar</strong> y <strong>Borrar foto</strong>; también se puede subir una propia.</p>
+<figure><img alt="La pestaña Otoscopia" src="img/docente/caso-otoscopia.webp" width="1260" height="1114" loading="lazy"><figcaption>La pestaña Otoscopia</figcaption></figure>
+<ul>
+<li>Hay que decir <strong>lo que muestra la foto</strong> (la fase 1, la que ven los alumnos): el informe de otoscopía del alumno se compara contra eso. <strong>Normal</strong> marca conducto normal y membrana sin hallazgos de una vez; <strong>Descripción (opcional, como la escribiría en un informe)</strong> la completa.</li>
+<li><strong>+ Agregar fase</strong> convierte la otoscopía en una por fase: cada fase, desde la 2.ª, lleva un texto libre (<strong>¿Qué pasó desde la fase anterior? (texto libre, se muestra al alumno)</strong>). Por ahora todos los alumnos ven la fase 1: las siguientes sirven para preparar el caso. <strong>Quitar esta fase</strong> la elimina.</li>
+</ul>
+<p><strong>Timpanometría.</strong> Tiene el <strong>Timpanograma</strong>, el <strong>Patrón de reflejos</strong> y <strong>Timpanometría (Z)</strong>: <strong>Z OD</strong> y <strong>Z OI</strong> (la letra de Jerger con la sonda de 226 Hz), <strong>Sonda 1000 Hz OD</strong> y <strong>OI</strong>, <strong>ETF OD</strong> y <strong>OI</strong> (función tubaria), el <strong>Volumen del conducto</strong> y los <strong>Reflejos acústicos (dB SPL, 130 = ausente)</strong>.</p>
+<figure><img alt="La pestaña Timpanometría" src="img/docente/caso-timpanometria.webp" width="1260" height="1231" loading="lazy"><figcaption>La pestaña Timpanometría</figcaption></figure>
+<p><strong>ABR.</strong> <strong>Autor de referencia</strong> elige el set normativo con que se calculan las ondas, uno solo para todo el paciente. Por oído: <strong>Patología</strong>, <strong>Umbral (dB)</strong>, <strong>Jitter si no reproducible (ms)</strong>, <strong>Inquietud durante la captura (0-1)</strong>, <strong>Reflejo post-auricular PAM (0-1)</strong>, las <strong>Promediaciones objetivo</strong>, el valor de cada onda a 80 dB (editable) y <strong>Volver a sortear las ondas de este oído</strong>. Las ondas ya las escribió <strong>Armado rápido</strong>.</p>
+<figure><img alt="La pestaña ABR" src="img/docente/caso-abr.webp" width="1260" height="2996" loading="lazy"><figcaption>La pestaña ABR</figcaption></figure>
+<ul>
+<li>La <strong>Falsa onda V</strong> (<strong>Falsa V: amplitud en el promedio (µV)</strong>, <strong>latencia (ms)</strong>, <strong>desde (dB)</strong>, <strong>hasta (dB)</strong> y <strong>mitad afectada</strong>) se inyecta en una sola mitad de los barridos: el promedio la muestra y los subpromedios A y B la delatan.</li>
+<li>La electrococleografía del oído se carga en esta misma pestaña, con <strong>Razón PS/PA (electrodo en el tímpano)</strong>, <strong>Adaptación del PA por tasa (×)</strong> y <strong>Separación rarefacción-condensación (ms)</strong>. El patrón retrococlear se configura en <strong>Perfil auditivo</strong>.</li>
+</ul>
+<p><strong>EOA.</strong> Por oído: <strong>Patología</strong>, <strong>Umbral (dB)</strong> y <strong>Grado a sortear</strong>, las condiciones de registro (<strong>Atenuación extra (dB)</strong>, <strong>Ruido del paciente (dB)</strong>, <strong>Sello de sonda (%)</strong>, <strong>Variabilidad biológica (dB)</strong>), las emisiones espontáneas (<strong>SOAE</strong>) y el perfil por frecuencia. <strong>Volver a sortear este oído</strong> vuelve a sortear el oído sin regenerar todo. Abajo, una vista previa del DP-grama y de las bandas TEOAE. El umbral y el perfil los escribe el <strong>Perfil auditivo</strong>.</p>
+<figure><img alt="La pestaña EOA" src="img/docente/caso-eoa.webp" width="1260" height="1855" loading="lazy"><figcaption>La pestaña EOA</figcaption></figure>
+<p><strong>VEMP.</strong> Los tres subtipos (cVEMP, oVEMP y mVEMP) se arman siempre; el que corre es el que elige el alumno en el equipo. La <strong>Patología vestibular</strong> se carga una vez por oído y el generador la aplica al subtipo que corresponde. Cada VEMP tiene su <strong>Umbral (dB)</strong>, sus <strong>Promediaciones objetivo</strong>, <strong>Jitter si no reproducible (ms)</strong> y las desviaciones por pico (latencia en ms y amplitud en µV) sobre la normativa del curso. Con patología <em>Normal</em> las ondas tienen que quedar en 0: un VEMP alterado con patología normal es un caso que se contradice, y el editor lo reclama al guardar.</p>
+<figure><img alt="La pestaña VEMP" src="img/docente/caso-vemp.webp" width="1260" height="2289" loading="lazy"><figcaption>La pestaña VEMP</figcaption></figure>
+<p><strong>Tinnitus.</strong> La ficha arranca sin tinnitus: hay que marcarlo para que aparezca. Con la casilla marcada se completan <strong>Lateralidad</strong>, <strong>Oído</strong>, <strong>Predominio</strong>, <strong>Ruido</strong>, <strong>Frecuencia (Hz, matching)</strong> y lo que responde el paciente en la tinnitumetría: <strong>Sonoridad (dB SL, vacío = sortear)</strong>, <strong>Nivel mínimo de enmascaramiento (dB SL, vacío = sortear)</strong>, <strong>Inhibición residual</strong> y <strong>¿La inhibición dura un minuto más?</strong>. Vacío o <em>Auto</em> significa que la app lo sortea al abrir el caso y queda fijo para ese paciente.</p>
+<figure><img alt="La pestaña Tinnitus" src="img/docente/caso-tinnitus.webp" width="1260" height="724" loading="lazy"><figcaption>La pestaña Tinnitus</figcaption></figure>
+<p><strong>Nariz.</strong> Tiene las tarjetas <strong>Nariz (equipos nasales)</strong>, <strong>Pulmón (espirometría)</strong>, <strong>Olfato (olfatometría)</strong>, <strong>Prick test</strong> y <strong>Sueño (poligrafía y polisomnografía)</strong>. Cada una se activa con su casilla (por ejemplo, <strong>El paciente trae nariz para los equipos nasales</strong>); sin la casilla, el caso se guarda sin ese examen y el equipo no mide. <strong>Cuadro de ejemplo</strong>, <strong>Otra variante de este cuadro</strong> y <strong>Cuadro tal cual</strong> cargan los números de una vez. Esta pestaña no entra en la revisión del <strong>Resumen</strong>.</p>
+<figure><img alt="La pestaña Nariz" src="img/docente/caso-nariz.webp" width="1260" height="1945" loading="lazy"><figcaption>La pestaña Nariz</figcaption></figure>
+</section><section class="sec"><h2 id="25-anamnesis">25. Anamnesis</h2>
+<p><strong>Anamnesis</strong> es lo que el paciente sabe de sí mismo y cómo responde.</p>
+<figure><img alt="La pestaña Anamnesis" src="img/docente/caso-anamnesis.webp" width="1260" height="1204" loading="lazy"><figcaption>La pestaña Anamnesis</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Anamnesis</strong></td>
+<td>Las casillas de antecedentes (<strong>hist</strong>), <strong>Medicamentos</strong> y <strong>Cirugías</strong></td>
+</tr>
+<tr>
+<td><strong>Lo que el paciente cuenta de sí mismo</strong></td>
+<td>Su vida, su trabajo, su rutina, desde cuándo lo nota, qué lo molesta y qué lo preocupa. De aquí sale todo lo que el paciente tiene para responder cuando el alumno lo entrevista</td>
+</tr>
+<tr>
+<td><strong>Comportamiento del paciente</strong></td>
+<td>Cómo debe actuar al conversar (tono, actitud)</td>
+</tr>
+<tr>
+<td><strong>Sensibilidad del paciente</strong></td>
+<td>Qué tan fácil se ofende o se pone contento: define el umbral del aviso de la OIRS simulada (sugerencia de mejora o felicitación) que puede dejar al cerrar la atención</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Borrador de IA.</strong> <strong>Redactar borrador con IA</strong> (en <strong>Armado rápido</strong>) escribe aquí los antecedentes. El borrador hay que leerlo: puede inventar una cirugía que no existe o un fármaco que no es ototóxico, y eso le llega al alumno como parte del caso. Mientras el borrador no esté verificado, el caso no se guarda: tilda la casilla de verificación cuando lo hayas leído. <strong>Volver a generar</strong> borra la verificación.</p>
+<figure><img alt="La conversación de prueba con el paciente" src="img/docente/caso-anamnesis-prueba.webp" width="1260" height="371" loading="lazy"><figcaption>La conversación de prueba con el paciente</figcaption></figure>
+<p><strong>Probar conversación con el paciente</strong> deja chatear con el paciente tal como lo haría el alumno: escribe y pincha <strong>Enviar</strong>, o <strong>Reiniciar conversación</strong>. <strong>Simular término de sesión (ver veredicto OIRS)</strong> corre el evaluador de la OIRS simulada sobre esa conversación de prueba, para ver qué aviso generaría al cerrar una atención real; no escribe nada en ninguna bandeja.</p>
+</section><section class="sec"><h2 id="26-resumen-y-revision">26. Resumen y revisión</h2>
+<p>El caso no se guarda hasta que cada ficha esté revisada. <strong>Resumen</strong> tiene una fila por ficha con lo que quedó cargado:</p>
+<figure><img alt="La pestaña Resumen del caso" src="img/docente/caso-resumen.webp" width="1260" height="766" loading="lazy"><figcaption>La pestaña Resumen del caso</figcaption></figure>
+<ul>
+<li><strong>Tildar es aceptar</strong>: «miré esto y el caso sale así». Cuando están todas tildadas, el contador dice <em>«Las N fichas revisadas: el caso se puede guardar.»</em></li>
+<li>Lo que aparece <strong>en rojo</strong> es lo que el editor no puede calcular y encontró sin decidir. Tildar igual es una respuesta válida y la ficha deja de reclamarlo.</li>
+<li><strong>Ir a la ficha →</strong> abre la pestaña de esa fila.</li>
+<li>Editar una ficha ya tildada la destilda sola, y <strong>Generar caso</strong> las destilda todas.</li>
+<li>Si intentas guardar con fichas sin revisar, el formulario te lleva a <strong>Resumen</strong>.</li>
+</ul>
+<p><strong>Armado rápido</strong>, <strong>Nariz</strong> y <strong>Resumen</strong> no se revisan.</p>
+</section><section class="sec"><h2 id="27-importar-casos">27. Importar casos</h2>
+<p><strong>Importar JSON</strong> (en <strong>Fichas clínicas</strong>) crea varios casos de una vez: es para armar la tanda de un práctico. Pega una lista de casos en <strong>JSON</strong> y pincha <strong>Importar</strong>; cada caso lleva los mismos campos del formulario de creación y se guarda por el mismo camino, así que valida, proyecta y queda igual que si lo hubieras hecho a mano. Lo mínimo por caso es <code>age</code>, <code>nombre1</code> y <code>apellido1</code>; el resto cae en los valores por defecto.</p>
+<figure><img alt="Importar casos desde JSON" src="img/docente/caso-importar.webp" width="1300" height="860" loading="lazy"><figcaption>Importar casos desde JSON</figcaption></figure>
+<p>La página advierte las unidades: el audiograma va en dB HL y el umbral del ABR en dB nHL. Lo más seguro es no mandar <code>abr[od][umbral]</code>. Con <code>perfil[auto][abr]</code>, <code>[eoas]</code>, <code>[reflex]</code>, <code>[recruit]</code> y <code>[logo]</code> en 1, lo que el JSON no trae se completa desde el audiograma, igual que en el formulario. Una tabla dice el resultado de cada caso y los creados quedan listos para agendar.</p>
+</section><section class="sec"><h2 id="28-la-ficha-en-pdf-y-la-ficha-de-estudio">28. La ficha en PDF y la ficha de estudio</h2>
+<p>Cada caso tiene dos PDF, desde el menú <strong>⋮</strong> de la lista o desde el formulario del caso:</p>
+<table>
+<thead>
+<tr>
+<th>PDF</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PDF de la ficha</strong> (<em>Ficha completa en PDF</em>)</td>
+<td>La ficha completa del docente: perfil, audiograma, impedanciometría, acumetría, logoaudiometría, supraliminares, ABR, OEA y VEMP</td>
+</tr>
+<tr>
+<td><strong>PDF de estudio</strong> (<em>Ficha de estudio en PDF</em>)</td>
+<td>Los mismos exámenes, sin el perfil auditivo ni los parámetros del generador: es la que ve el alumno</td>
+</tr>
+</tbody>
+</table>
+<div class="fila"><figure><img alt="La ficha completa del docente" src="img/docente/ficha-pdf-docente.webp" width="910" height="1287" loading="lazy"><figcaption>La ficha completa del docente</figcaption></figure><figure><img alt="La ficha de estudio" src="img/docente/ficha-pdf-estudio.webp" width="910" height="1287" loading="lazy"><figcaption>La ficha de estudio</figcaption></figure></div>
+<p>La anamnesis de la ficha de estudio se redacta como prosa clínica con IA. <strong>Redactar de nuevo anamnesis (IA)</strong>, en el menú <strong>⋮</strong>, pide una redacción nueva y reemplaza el texto guardado (<em>«Redacción de la ficha de estudio regenerada.»</em>). El alumno abre la ficha de estudio desde su avance en la web, después de cerrar un intento de práctica libre y si el caso la tiene permitida.</p>
+<p>Un caso que pertenece a un curso que no dictas no se puede abrir: la página dice <em>«Este caso pertenece a un curso que no dictas.»</em></p>
+</section><section class="sec"><h2 id="29-la-base-de-otoscopias">29. La base de otoscopias</h2>
+<p>La <strong>base de otoscopias</strong> es una biblioteca de fotos ya clasificadas. En la pestaña <strong>Otoscopia</strong> del caso, <strong>Elegir de la base</strong> abre el selector y trae la foto ya orientada para ese oído (la da vuelta sola si hace falta):</p>
+<figure><img alt="El selector de la base de otoscopias" src="img/docente/base-otoscopia-selector.webp" width="760" height="608" loading="lazy"><figcaption>El selector de la base de otoscopias</figcaption></figure>
+<ul>
+<li>Si después se corrige la foto en la base, se actualiza en el caso.</li>
+<li>Subir otra foto, borrarla o espejarla a mano la deja como foto propia del caso.</li>
+<li>La misma foto de la base no puede ir en los dos oídos.</li>
+<li>La foto trae una descripción sugerida: <strong>Sugerido por la foto de la base</strong>; revísala y guarda.</li>
+</ul>
+<p>Agregar, corregir y ordenar las fotos de la base lo hace el administrador.</p>
+<hr />
+</section><h1 id="parte-iv-agenda-y-practica">Parte IV — Agenda y práctica</h1>
+<p>Esta parte cuenta cómo agendar un caso a todo el curso o a un alumno, cómo se organiza el día con duración, qué pasa con los choques de horario y cómo funciona la práctica libre.</p>
+<section class="sec"><h2 id="30-la-agenda">30. La agenda</h2>
+<p><strong>Agendas</strong> muestra el calendario del mes con las citas de tus cursos:</p>
+<figure><img alt="El calendario de la agenda" src="img/docente/agenda-calendario.webp" width="1300" height="967" loading="lazy"><figcaption>El calendario de la agenda</figcaption></figure>
+<ul>
+<li><strong>← anterior</strong>, <strong>Hoy</strong> y <strong>siguiente →</strong> cambian de mes.</li>
+<li>Cada cita se ve en su día, con la hora y el paciente; pincharla abre <strong>Reagendar caso</strong>.</li>
+<li>El <strong>+</strong> que aparece al pasar el mouse sobre un día abre <strong>Nueva cita</strong> con esa fecha.</li>
+<li>Los feriados se marcan en el día (<em>Feriado: …</em>).</li>
+<li>Con el curso en foco (sección 5), un filtro por alumno acota el calendario; <strong>Ver el curso completo</strong> lo quita. Sin un curso en foco, el calendario muestra <em>todos mis cursos</em>.</li>
+</ul>
+<p>En la app del alumno, la <strong>Agenda</strong> por defecto solo muestra las citas de hoy; el alumno tiene un selector de fecha y la casilla <strong>Ver todas las citas habilitadas</strong> para ver otros días.</p>
+</section><section class="sec"><h2 id="31-agendar-un-caso">31. Agendar un caso</h2>
+<p>Hay tres entradas:</p>
+<table>
+<thead>
+<tr>
+<th>Desde</th>
+<th>Cómo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Crear caso</strong></td>
+<td>Al guardar un caso nuevo se abre <strong>Agendar caso</strong></td>
+</tr>
+<tr>
+<td><strong>Agendar</strong> en <strong>Fichas clínicas</strong></td>
+<td>Abre <strong>Agendar caso</strong> o, si el caso ya tiene cita, <strong>Reagendar caso</strong></td>
+</tr>
+<tr>
+<td><strong>+ Crear nueva cita</strong> en <strong>Agendas</strong></td>
+<td>Primero elige el caso y después se abre el formulario</td>
+</tr>
+</tbody>
+</table>
+<figure><img alt="Elegir el caso de la cita nueva" src="img/docente/agenda-nueva-cita-selector.webp" width="584" height="492" loading="lazy"><figcaption>Elegir el caso de la cita nueva</figcaption></figure>
+<p><strong>Nueva cita</strong> lista las fichas (las archivadas no aparecen). <strong>Buscar paciente por nombre</strong> filtra la lista; <strong>Carpeta</strong> la acota a una carpeta de la práctica libre (<em>Todas las fichas</em> o <em>Fichas fuera de la práctica libre</em>). Si el paciente todavía no tiene ficha, el enlace <strong>Crear ficha nueva</strong> va primero.</p>
+<figure><img alt="El formulario de la cita" src="img/docente/agenda-cita-formulario.webp" width="584" height="1120" loading="lazy"><figcaption>El formulario de la cita</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fecha (vacío = sin agendar aún)</strong></td>
+<td>El día. Si es feriado, aparece <em>«⚠ Ese día es feriado: …»</em>; es un aviso, no un bloqueo</td>
+</tr>
+<tr>
+<td><strong>Hora</strong></td>
+<td>La hora de la cita</td>
+</tr>
+<tr>
+<td><strong>Duración de la atención (min)</strong></td>
+<td>De 5 a 240. Vacía, la cita es a esa hora fija (sección 32)</td>
+</tr>
+<tr>
+<td>RUT, nombre, apellido, fecha de nacimiento</td>
+<td>Del paciente; si el caso ya tiene identidad, se muestran fijos con un enlace <strong>editar ficha</strong></td>
+</tr>
+<tr>
+<td><strong>Procedimiento</strong></td>
+<td>Por defecto <em>Audiometría</em></td>
+</tr>
+<tr>
+<td><strong>Nota admin</strong></td>
+<td>Una nota de la cita</td>
+</tr>
+<tr>
+<td><strong>Curso</strong></td>
+<td>Obligatorio en citas nuevas</td>
+</tr>
+<tr>
+<td><strong>Asignar a</strong></td>
+<td><strong>Todo el curso</strong> o <strong>Alumno</strong>; con <strong>Alumno</strong> aparece el selector de alumno del curso</td>
+</tr>
+</tbody>
+</table>
+<p>El botón dice <strong>Agendar</strong> (caso sin cita), <strong>Guardar cambios</strong> (reagendar), <strong>Agendar cita nueva</strong> o <strong>Agendar ronda nueva</strong>. Avisos: <em>«Caso agendado.»</em>, <em>«Cita actualizada.»</em>, <em>«Nueva ronda agendada (se conserva el historial de la anterior).»</em></p>
+<p>Reglas que valida el formulario:</p>
+<table>
+<thead>
+<tr>
+<th>Mensaje</th>
+<th>Cuándo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>El caso N está incompleto y no se puede citar: …</em></td>
+<td>El caso tiene campos por decidir; el enlace <strong>Completar el caso →</strong> abre el formulario</td>
+</tr>
+<tr>
+<td><em>La duración de la atención va de 5 a 240 minutos (vacía = hora fija).</em></td>
+<td>Duración fuera de rango</td>
+</tr>
+<tr>
+<td><em>Una cita con duración necesita igual una hora: es la que ordena a los pacientes del día.</em></td>
+<td>Duración sin hora</td>
+</tr>
+<tr>
+<td><em>No se puede asignar a un alumno sin seleccionar antes un curso.</em></td>
+<td><strong>Alumno</strong> sin curso</td>
+</tr>
+<tr>
+<td><em>El alumno elegido no está matriculado en el curso seleccionado.</em></td>
+<td>Alumno de otro curso</td>
+</tr>
+<tr>
+<td><em>Falta el curso (obligatorio para citas nuevas).</em></td>
+<td>Cita nueva sin curso</td>
+</tr>
+</tbody>
+</table>
+</section><section class="sec"><h2 id="32-citas-con-duracion">32. Citas con duración</h2>
+<p>Una cita <strong>sin duración</strong> es a esa hora fija. Una cita <strong>con duración</strong> no tiene un horario fijo: la hora solo ordena a los pacientes del día, y el horario real se arma cuando el alumno entra a la app ese día:</p>
+<ul>
+<li>Su primer paciente queda para los 5 minutos siguientes.</li>
+<li>Cada uno de los demás va a continuación del anterior, sumando las duraciones en el orden de las horas.</li>
+<li>Cada paciente llega a la sala de espera en un momento al azar dentro de los 15 minutos antes de su turno, y antes de eso no se puede atender.</li>
+</ul>
+<p>Dos alumnos pueden entrar a horas distintas y cada uno recibe su propio horario. En <strong>Avance → Agenda con duración</strong> (sección 10) se ve el atraso y el box de cada uno, y los avisos de Karime se ajustan en <strong>Parámetros</strong> (sección 14).</p>
+<p>Cuando el alumno cierra una atención con la opción <strong>Queda incompleta: citar para terminar</strong> de la app, LabSim crea una cita nueva solo para ese alumno, con el mismo paciente, sin duración (horario libre) y con la nota <em>«Continuación de la cita N»</em>. Los intentos de práctica libre no se continúan: se repiten.</p>
+</section><section class="sec"><h2 id="33-choques-de-horario">33. Choques de horario</h2>
+<p>Un alumno no puede tener dos citas a la misma hora. El choque se evalúa por a quién le toca cada cita:</p>
+<ul>
+<li>Una cita <strong>a un alumno</strong> le toca a ese alumno.</li>
+<li>Una cita <strong>a todo el curso</strong> le toca a todos los matriculados.</li>
+<li>Dos citas de cursos distintos nunca chocan.</li>
+<li>Las citas <strong>con duración</strong> no chocan: su hora solo ordena el día.</li>
+</ul>
+<p>Si hay choque, el formulario dice <em>«Ese horario ya está ocupado para el alumno … (paciente …). Otro horario u otro alumno sí se puede.»</em> (o <em>«…para todo el curso …»</em>) y la cita no se guarda.</p>
+<figure><img alt="El aviso de horario ocupado" src="img/docente/agenda-choque.webp" width="1260" height="1209" loading="lazy"><figcaption>El aviso de horario ocupado</figcaption></figure>
+<p>Un mismo paciente puede atenderse varias veces el mismo día, y dos alumnos distintos pueden tener cada uno su cita a la misma hora.</p>
+</section><section class="sec"><h2 id="34-reagendar-cita-nueva-e-historial">34. Reagendar, cita nueva e historial</h2>
+<p>Pinchar una cita del calendario, o <strong>Agendar</strong> en una ficha con cita, abre <strong>Reagendar caso</strong>. <strong>Guardar cambios</strong> edita esa misma cita. Para citar otra vez al mismo paciente sin tocar la anterior (otro día, otra hora, o el mismo día para otro alumno), el formulario ofrece <strong>agendar una cita nueva →</strong>: crea una fila aparte, con su propia fecha, curso y alumno, y su propio historial de atenciones.</p>
+<p><strong>Eliminar esta cita</strong> borra la cita y las atenciones registradas para ella; el caso y sus otras citas se conservan. Pide confirmar y no se puede deshacer (<em>«Cita eliminada (el caso y sus otras citas, si tenía, se conservan).»</em>).</p>
+<figure><img alt="El historial de un caso" src="img/docente/agenda-historial.webp" width="1260" height="282" loading="lazy"><figcaption>El historial de un caso</figcaption></figure>
+<p><strong>Historial</strong> (desde la pestaña <strong>Agenda</strong> del curso, o <strong>ver historial</strong> en el formulario) lista todas las citas del caso, cada una con su fecha, hora, paciente, procedimiento y cuántos alumnos la atendieron (abre el dashboard de esa cita), y <strong>Editar</strong>. Cada cita es una ronda distinta y no se mezclan entre sí.</p>
+</section><section class="sec"><h2 id="35-cuando-el-paciente-no-se-presenta">35. Cuando el paciente no se presenta</h2>
+<p>El alumno marca <strong>No se presentó</strong> en la app cuando ya pasó la hora de la cita (la app pide confirmar). En el panel, la atención aparece con la etiqueta <em>no se presentó</em> en el <strong>Dashboard</strong> y en la ficha del alumno. <strong>Reactivar</strong> (en el detalle de la cita, sección 39) la vuelve a <em>atendiendo</em> para que el alumno la retome, sin crear una cita nueva. Para citar de nuevo al mismo paciente, usa <strong>agendar una cita nueva →</strong>.</p>
+</section><section class="sec"><h2 id="36-practica-libre">36. Práctica libre</h2>
+<p>La <strong>práctica libre</strong> es la lista de pacientes que los alumnos atienden cuando quieren, las veces que quieran, sin cita. Es la misma para todos los cursos, está ordenada en carpetas por capítulo del libro y la arma el administrador.</p>
+<p>Lo que ves tú:</p>
+<table>
+<thead>
+<tr>
+<th>Dónde</th>
+<th>Qué hay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Agendas → Nueva cita</strong></td>
+<td>El selector de <strong>Carpeta</strong> filtra las fichas por carpeta de la práctica libre, en el orden del libro</td>
+</tr>
+<tr>
+<td><strong>Cursos → Personas</strong></td>
+<td>Cada alumno muestra sus <em>práctica(s)</em></td>
+</tr>
+<tr>
+<td><strong>Cursos → Avance</strong></td>
+<td><em>N intento(s) de práctica libre aparte</em>: no entran a los indicadores de los prácticos, salvo la técnica</td>
+</tr>
+<tr>
+<td>Ficha del alumno</td>
+<td><strong>Práctica libre (N intento(s))</strong>: cada intento por separado</td>
+</tr>
+<tr>
+<td>La app</td>
+<td><strong>Práctica libre</strong>, con la columna <em>Curso</em> (parte VII)</td>
+</tr>
+</tbody>
+</table>
+<p>Al cerrar un intento, el alumno puede abrir la <strong>ficha de estudio</strong> del caso, si el caso la tiene permitida. Los intentos de práctica libre no son citas: no aparecen en la agenda del docente.</p>
+</section><section class="sec"><h2 id="37-practicos-por-tandas">37. Prácticos por tandas</h2>
+<p>Cuando un práctico se reparte en tandas de alumnos (los mismos pacientes cada semana, con otros alumnos), se agenda una cita por alumno: <strong>Asignar a → Alumno</strong>, con la hora de cada uno. Un mismo paciente puede tener varias citas el mismo día, cada una asignada a un alumno distinto. Para varios pacientes seguidos a un mismo alumno, usa horas distintas (o citas con duración, sección 32).</p>
+<p>Con una cita <strong>a todo el curso</strong> y duración, en cambio, la app arma el horario de cada alumno desde que entra. No hay que repartir a nadie antes del práctico.</p>
+<hr />
+</section><h1 id="parte-v-seguimiento">Parte V — Seguimiento</h1>
+<p>Esta parte recorre las páginas con que sigues a los alumnos: el Dashboard, la ficha de cada uno, el detalle de una atención con sus comentarios, los informes, la Bandeja, ver como alumno y el informe de cierre.</p>
+<section class="sec"><h2 id="38-el-dashboard">38. El Dashboard</h2>
+<p><strong>Dashboard</strong> es la página donde aterrizas. Si hay un curso en foco, dice <em>Acotado a …</em> (sección 5).</p>
+<figure><img alt="El Dashboard" src="img/docente/dashboard-general.webp" width="1300" height="1992" loading="lazy"><figcaption>El Dashboard</figcaption></figure>
+<p>Arriba, las cifras de la semana:</p>
+<table>
+<thead>
+<tr>
+<th>Cifra</th>
+<th>Qué cuenta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Atenciones cerradas esta semana</strong></td>
+<td>Con el total del curso</td>
+</tr>
+<tr>
+<td><strong>Alumnos que atendieron esta semana</strong></td>
+<td>Cuántos alumnos distintos</td>
+</tr>
+<tr>
+<td><strong>Atendiendo ahora</strong></td>
+<td>Atenciones abiertas</td>
+</tr>
+<tr>
+<td><strong>Tiempo promedio por atención</strong></td>
+<td>De esta semana</td>
+</tr>
+<tr>
+<td><strong>Técnica de la atención</strong></td>
+<td>Promedio de las atenciones de la semana, todos los exámenes</td>
+</tr>
+</tbody>
+</table>
+<figure><img alt="Atendiendo ahora y las últimas atenciones" src="img/docente/dashboard-atendiendo.webp" width="1260" height="946" loading="lazy"><figcaption>Atendiendo ahora y las últimas atenciones</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Tarjeta</th>
+<th>Qué hay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Atendiendo ahora (N)</strong></td>
+<td>Las atenciones abiertas, con el alumno, el paciente y <em>abierta hace …</em>. Si una lleva mucho rato, puede que el alumno no haya podido cerrarla: entra a la cita para cerrarla o reactivarla</td>
+</tr>
+<tr>
+<td><strong>Últimas atenciones cerradas</strong></td>
+<td>Cuándo, alumno, paciente, procedimiento, tiempo, preguntas, técnica e informes, con <strong>Ver atención</strong></td>
+</tr>
+<tr>
+<td><strong>Alumnos (N)</strong></td>
+<td>El que atendió más recién, primero: atenciones (con <em>+N abierta</em>), última, técnica, tiempo e informes. En amarillo, lo que mirar: un examen que bajó 15 puntos o más frente al curso en los mismos pacientes</td>
+</tr>
+<tr>
+<td><strong>Pacientes (N)</strong></td>
+<td>Cada cita con los alumnos que la atendieron; pinchar una abre su detalle. <strong>Ver los otros N</strong> muestra el resto</td>
+</tr>
+</tbody>
+</table>
+<p>El color de la técnica es el mismo en todo el panel: verde desde 85 %, ámbar desde 60 % y rojo bajo eso.</p>
+</section><section class="sec"><h2 id="39-el-detalle-de-una-cita">39. El detalle de una cita</h2>
+<p>Pinchar una cita (en <strong>Pacientes</strong>, en <strong>Atendiendo ahora</strong> o desde un historial) abre <strong>Dashboard</strong> con cada alumno que la atendió. Arriba, <strong>← Volver al dashboard</strong> y, si el caso existe, <strong>ver la ficha del caso</strong>.</p>
+<figure><img alt="El detalle de una cita" src="img/docente/dashboard-cita.webp" width="1300" height="992" loading="lazy"><figcaption>El detalle de una cita</figcaption></figure>
+<p>Cada alumno tiene una tarjeta con su estado (<em>atendiendo</em>, <em>cerrada</em> o <em>no se presentó</em>), <strong>Tiempo con el paciente</strong>, <strong>Preguntas al paciente</strong>, <strong>Técnica</strong>, <strong>Informes</strong> (cada uno abre su PDF), qué equipos <em>Usó</em> y cuánto, y la <em>Evolución</em> que escribió. Debajo, las acciones:</p>
+<figure><img alt="Las acciones sobre una atención" src="img/docente/dashboard-cita-acciones.webp" width="1260" height="359" loading="lazy"><figcaption>Las acciones sobre una atención</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Botón</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ver atención</strong></td>
+<td>Abre el detalle de esa atención (sección 41)</td>
+</tr>
+<tr>
+<td><strong>Cerrar atención</strong></td>
+<td>La deja <em>atendido</em> con los informes que tiene el servidor. Pide confirmar y dice qué informes quedan. Es la contraparte de <strong>Reactivar</strong>: sirve cuando el alumno no pudo cerrarla desde la app</td>
+</tr>
+<tr>
+<td><strong>Reactivar</strong></td>
+<td>Vuelve la atención a <em>atendiendo</em> para que el alumno la retome, sin crear una cita nueva</td>
+</tr>
+<tr>
+<td><strong>Reiniciar montaje</strong></td>
+<td>En una atención abierta, el montaje de electrodos del alumno vuelve a empezar de cero al sincronizar (hasta 1 minuto). Para cuando irritó la piel o el montaje no tiene arreglo</td>
+</tr>
+<tr>
+<td><strong>Marcar como referencia</strong> / <strong>Quitar referencia</strong></td>
+<td>La atención marcada va primera, con la etiqueta <em>Referencia</em>, en esta cita y en las próximas del mismo caso. El botón solo aparece con la cuenta de administración completa; con una cuenta de docente se ve la etiqueta <em>Referencia</em> pero no el botón</td>
+</tr>
+<tr>
+<td><strong>Eliminar resultado</strong></td>
+<td>Borra la atención del alumno y sus acciones en esta cita. No se puede deshacer</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cada acción registrada (N)</strong> despliega la lista de lo que hizo el alumno, con la hora de su equipo.</p>
+</section><section class="sec"><h2 id="40-la-ficha-del-alumno">40. La ficha del alumno</h2>
+<p>Cada nombre del panel abre la ficha del alumno:</p>
+<figure><img alt="La ficha del alumno: lo que hay que mirar y las cifras" src="img/docente/alumno-ficha.webp" width="1260" height="569" loading="lazy"><figcaption>La ficha del alumno: lo que hay que mirar y las cifras</figcaption></figure>
+<p>Arriba, si está <em>activo</em>, sus cursos y la fecha de su última atención. Dos botones: <strong>Informe para imprimir</strong> (sección 47) y <strong>Ver como alumno →</strong> (sección 46).</p>
+<p><strong>Para mirar</strong> lista lo que conviene revisar: un paso de la técnica que no cumplió en sus 3 últimas atenciones donde se evaluó, o un examen que bajó 15 puntos o más frente al curso en los mismos pacientes, de sus primeras atenciones a las últimas.</p>
+<p>Las cifras son: <strong>Atenciones cerradas</strong> (con las <em>en curso</em> y las <em>no se presentó</em>), <strong>Técnica de la atención</strong>, <strong>Informes entregados</strong> (por examen), <strong>Duración típica</strong>, <strong>Preguntas al paciente</strong>, <strong>Práctica libre</strong> y <strong>Trato al paciente</strong> (♥ felicitaciones · ✎ sugerencias de mejora).</p>
+<figure><img alt="La técnica del alumno en el tiempo" src="img/docente/alumno-tecnica.webp" width="1260" height="775" loading="lazy"><figcaption>La técnica del alumno en el tiempo</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Tarjeta</th>
+<th>Qué muestra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Técnica en el tiempo</strong></td>
+<td>Un punto por audiometría: verde desde 85 %, ámbar desde 60 %, rojo debajo, ○ práctica libre</td>
+</tr>
+<tr>
+<td><strong>Por examen</strong></td>
+<td>Un punto por cada atención donde hizo ese examen, de la primera a la última</td>
+</tr>
+<tr>
+<td><strong>Lo que más le cuesta</strong></td>
+<td>Los pasos que no cumplió, con <em>Se repite</em> (no lo cumplió en las 3 últimas) y <em>mejoró</em> (lo falló antes y lo cumplió en las 2 últimas)</td>
+</tr>
+</tbody>
+</table>
+<figure><img alt="La tabla de atenciones del alumno" src="img/docente/alumno-atenciones.webp" width="1260" height="678" loading="lazy"><figcaption>La tabla de atenciones del alumno</figcaption></figure>
+<p><strong>Atenciones (N)</strong> tiene una fila por práctico: la cita (abre el detalle de esa cita), paciente, procedimiento, estado, duración, preguntas, técnica, exámenes, nota y <strong>Ver atención</strong>. Un enlace avisa de las faltas graves y, si el alumno respondió a tus comentarios, una etiqueta dice <em>N respuesta(s) nueva(s)</em>. Los informes de cada atención llevan un enlace <em>(N ant.)</em> a sus versiones anteriores (sección 43).</p>
+<p><strong>Práctica libre (N intento(s))</strong> lista los intentos aparte. <strong>Bandeja de entrada (N)</strong> lista los mensajes que recibió el alumno (sección 44).</p>
+<p><strong>Ver el registro técnico</strong> calcula, al abrirlo, el ritmo de trabajo del alumno (sesiones, duración, pausas), sus acciones por tipo y las últimas 30, con <strong>Descargar registro completo (CSV)</strong> y <strong>Descargar informe de sesiones (CSV)</strong>.</p>
+</section><section class="sec"><h2 id="41-el-detalle-de-una-atencion">41. El detalle de una atención</h2>
+<p><strong>Ver atención</strong> abre la atención de un alumno con un paciente. Arriba, el nombre del alumno (vuelve a su ficha), el paciente, la cita y el enlace <strong>los demás alumnos con este paciente</strong>.</p>
+<figure><img alt="El resumen de la atención" src="img/docente/atencion-resumen.webp" width="1260" height="464" loading="lazy"><figcaption>El resumen de la atención</figcaption></figure>
+<p>La tarjeta de arriba dice la técnica de la atención (con un chip por examen), los informes (cada uno abre su PDF) y tres accesos: <strong>Registro</strong>, <strong>Técnica</strong> y <strong>Conversación</strong>.</p>
+<p><strong>Faltas graves.</strong> Si el alumno cometió una falta que no se hace nunca, aparece un recuadro rojo al principio. No suma ni resta al porcentaje de la técnica: va aparte. Hoy hay una: usar el impedanciómetro en un oído donde la sonda no iba (no realizable).</p>
+<figure><img alt="El registro del alumno con sus comentarios" src="img/docente/atencion-registro.webp" width="1260" height="647" loading="lazy"><figcaption>El registro del alumno con sus comentarios</figcaption></figure>
+<p><strong>Registro del alumno</strong> tiene dos bloques: <strong>Evolución</strong> (lo que el alumno escribió al cerrar) y <strong>Procedimiento</strong>. Bajo cada uno puedes comentar: escribe en <em>Comentar la evolución…</em> o <em>Comentar el procedimiento…</em> y pincha <strong>+</strong>.</p>
+<figure><img alt="La conversación con el paciente, con comentarios por turno" src="img/docente/atencion-conversacion.webp" width="1260" height="1712" loading="lazy"><figcaption>La conversación con el paciente, con comentarios por turno</figcaption></figure>
+<p><strong>Conversación con el paciente</strong> es la entrevista completa. Bajo cada turno hay un campo <em>Comentar este turno…</em> y un <strong>+</strong>. Los globos amarillos son tus comentarios sobre ese turno. El alumno ve estos comentarios en su página de la web, dentro de la conversación de esa atención.</p>
+<p><strong>Los hilos.</strong> Cada comentario sobre la evolución o el procedimiento puede tener respuestas. El alumno contesta a tu comentario desde su página; su respuesta aparece como un globo <em>(alumno)</em> con la etiqueta <em>nuevo</em> hasta que la lees. Tú contestas en <em>Contestarle a … en este hilo…</em> con <strong>↩</strong>. El menú <strong>⋯</strong> (<em>Editar o eliminar</em>) de cada comentario tuyo permite <strong>Guardar cambios</strong> o <strong>Eliminar</strong>. Al eliminar un comentario de la evolución o del procedimiento se borra también lo que el alumno respondió: la página pide confirmar. Solo editas lo tuyo.</p>
+</section><section class="sec"><h2 id="42-la-tecnica-de-la-atencion">42. La técnica de la atención</h2>
+<p><strong>Técnica de la atención</strong> (en el detalle de una atención) revisa cómo el alumno hizo cada examen. Solo cuenta los exámenes que hizo con el paciente: no hacer uno no descuenta, lo que faltó de uno ya empezado sí.</p>
+<figure><img alt="La técnica de la atención" src="img/docente/atencion-tecnica.webp" width="1260" height="376" loading="lazy"><figcaption>La técnica de la atención</figcaption></figure>
+<p>Los exámenes que se evalúan son: <strong>Ficha del paciente</strong>, <strong>Entrevista</strong>, <strong>Otoscopía</strong>, <strong>Diapasones</strong>, <strong>Audiometría</strong>, <strong>Impedanciometría</strong>, <strong>Emisiones otoacústicas</strong>, <strong>PEATC (ABR)</strong>, <strong>AABR</strong>, <strong>ASSR</strong>, <strong>ECochG</strong>, <strong>Latencia media (MLR)</strong>, <strong>Corticales (CAEP)</strong>, <strong>P300</strong>, <strong>MMN</strong>, <strong>cVEMP</strong>, <strong>oVEMP</strong> y <strong>Polisomnografía</strong>.</p>
+<p>En la audiometría el detalle va por prueba, con los valores del curso. La lista de pasos de cada técnica (T00 a T18) está en la Bibliografía del sistema:</p>
+<table>
+<thead>
+<tr>
+<th>Técnica</th>
+<th>Qué evalúa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T00</td>
+<td>Orden de la audiometría</td>
+</tr>
+<tr>
+<td>T01</td>
+<td>Umbrales tonales por vía aérea</td>
+</tr>
+<tr>
+<td>T02</td>
+<td>Umbrales tonales por vía ósea</td>
+</tr>
+<tr>
+<td>T03</td>
+<td>Tinnitumetría (acufenometría)</td>
+</tr>
+<tr>
+<td>T04</td>
+<td>Enmascaramiento tonal: cuándo y con cuánto</td>
+</tr>
+<tr>
+<td>T05</td>
+<td>Pruebas que corresponden según el audiograma</td>
+</tr>
+<tr>
+<td>T06</td>
+<td>Otoscopía</td>
+</tr>
+<tr>
+<td>T07</td>
+<td>Acumetría con diapasones</td>
+</tr>
+<tr>
+<td>T08</td>
+<td>Impedanciometría</td>
+</tr>
+<tr>
+<td>T09</td>
+<td>Anamnesis (entrevista con el paciente)</td>
+</tr>
+<tr>
+<td>T10</td>
+<td>Deterioro tonal: Carhart, Rosemberg y STAT</td>
+</tr>
+<tr>
+<td>T11</td>
+<td>LDL (umbral de molestia)</td>
+</tr>
+<tr>
+<td>T12</td>
+<td>Reclutamiento: SISI, Fowler, Reger e IWA</td>
+</tr>
+<tr>
+<td>T13</td>
+<td>Emisiones otoacústicas</td>
+</tr>
+<tr>
+<td>T14</td>
+<td>AABR de tamizaje</td>
+</tr>
+<tr>
+<td>T15</td>
+<td>ASSR (potenciales de estado estable)</td>
+</tr>
+<tr>
+<td>T16</td>
+<td>Polisomnografía y poligrafía respiratoria</td>
+</tr>
+<tr>
+<td>T17</td>
+<td>Logoaudiometría: SDT, SRT y discriminación</td>
+</tr>
+<tr>
+<td>T18</td>
+<td>Stenger</td>
+</tr>
+</tbody>
+</table>
+<p>Los potenciales evocados (PEATC, ECochG, corticales, P300, MMN y VEMP) se evalúan con las reglas del OSCE. El alumno ve lo mismo en su atención, sin los valores del paciente. La tabla de umbrales de cada audiometría compara lo que el alumno obtuvo con la audición del paciente: <em>Corresponde</em>, <em>Curva sombra</em>, <em>No corresponde</em> o <em>No verificó 2/3 ni 3/5</em>.</p>
+</section><section class="sec"><h2 id="43-informes-y-versiones">43. Informes y versiones</h2>
+<p>Cada informe que el alumno guarda desde un equipo se ve como una etiqueta (<em>ABR</em>, <em>Otoscopia</em>…), con su PDF, en el <strong>Dashboard</strong>, en la ficha del alumno y en el detalle de la atención. El PDF tiene los datos del paciente, quién lo hizo (<em>Evaluador</em>) y la fecha, y lo que el alumno guardó: curvas, valores, hallazgos y conclusión.</p>
+<p>Cuando una subida no partía de la última versión guardada (el alumno siguió en otro equipo, o retomó sin conexión y el módulo arrancó vacío), la versión que se reemplazó queda guardada. Se ve en la ficha del alumno, en el enlace <em>(N ant.)</em> junto al informe:</p>
+<figure><img alt="Las versiones anteriores de un informe" src="img/docente/informe-versiones.webp" width="1300" height="600" loading="lazy"><figcaption>Las versiones anteriores de un informe</figcaption></figure>
+<p>La página lista cada versión con <em>Guardada</em>, <em>Reemplazada</em> y <em>Contenido</em>, y un enlace <strong>PDF</strong>. <strong>Restaurar</strong> vuelve a poner esa versión como actual; la actual pasa a la lista. Se restauran los datos (curvas, marcas, conclusión); los gráficos del PDF siguen siendo los de la última subida.</p>
+</section><section class="sec"><h2 id="44-la-bandeja">44. La Bandeja</h2>
+<p><strong>Bandeja</strong> es el correo interno: los mensajes que recibes tú y los que reciben los alumnos.</p>
+<figure><img alt="La Bandeja: mensajes recibidos y enviados" src="img/docente/bandeja-recibidos.webp" width="1260" height="870" loading="lazy"><figcaption>La Bandeja: mensajes recibidos y enviados</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Tarjeta</th>
+<th>Qué hay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mensajes recibidos</strong></td>
+<td>Lo que te llegó, con <em>(N sin leer)</em>. Cada mensaje se abre con un clic; <strong>Marcar leído</strong></td>
+</tr>
+<tr>
+<td><strong>Recibidos por los alumnos (N)</strong></td>
+<td>Todo lo que llegó a la bandeja de los alumnos: los avisos automáticos de la OIRS simulada y los mensajes de cualquier docente del curso, no solo tuyos. Abre con los 5 más recientes; al filtrar salen todas las coincidencias</td>
+</tr>
+<tr>
+<td><strong>Mensajes enviados</strong></td>
+<td>Lo que has mandado, con a cuántos y cuántos lo leyeron</td>
+</tr>
+<tr>
+<td><strong>Enviar mensaje</strong></td>
+<td>El formulario de abajo</td>
+</tr>
+</tbody>
+</table>
+<p>Los filtros de <strong>Recibidos por los alumnos</strong> son el alcance (<em>curso</em> o <em>todos</em>), <strong>Todos los alumnos</strong>, <strong>Todos los tipos</strong>, <strong>Leídos y sin leer</strong> (<em>Sin leer</em>, <em>Leídos</em>) y <em>Buscar en asunto, cuerpo o alumno</em>, con <strong>Filtrar</strong> y <strong>Limpiar</strong>.</p>
+<figure><img alt="Enviar un mensaje a los alumnos" src="img/docente/bandeja-enviar.webp" width="1260" height="737" loading="lazy"><figcaption>Enviar un mensaje a los alumnos</figcaption></figure>
+<p>Para enviar un mensaje:</p>
+<ol>
+<li>El mensaje va al curso en foco; con más de un curso, se cambia en el selector del encabezado.</li>
+<li>En el destinatario, elige <strong>Alumnos</strong> u <strong>Otros docentes del curso</strong>.</li>
+<li>Con <strong>Alumnos</strong>, elige <strong>Alumnos individuales</strong> (marca a cada uno en la lista) o <strong>Todo el curso (N alumnos)</strong>.</li>
+<li>Escribe el <strong>Asunto</strong> y el <strong>Mensaje</strong>.</li>
+<li><strong>Enviar</strong>.</li>
+</ol>
+<p>El mensaje llega a la misma bandeja que el alumno ve en la app, junto a los avisos de la OIRS simulada.</p>
+</section><section class="sec"><h2 id="45-la-oirs-simulada">45. La OIRS simulada</h2>
+<p>La <strong>OIRS simulada</strong> es el aviso que el paciente virtual le deja al alumno al cerrar una atención, según cómo se sintió tratado. Es parte del ejercicio: llega a la bandeja del alumno con remitente <em>OIRS (simulada)</em>, de uno de dos tipos:</p>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Asunto que ve el alumno</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Felicitación</strong></td>
+<td><em>Felicitación por tu atención</em></td>
+</tr>
+<tr>
+<td><strong>Sugerencia de mejora</strong></td>
+<td><em>Sugerencia de mejora sobre tu atención</em></td>
+</tr>
+</tbody>
+</table>
+<p>Cada mensaje dice al alumno que es simulado: lo escribe el paciente virtual del caso y no es un reclamo real ni queda en ningún registro fuera de LabSim. En el panel, las cuentas de cada tipo están en la ficha del alumno (<strong>Trato al paciente</strong>), se pueden usar como indicador de objetivos (sección 11) y los mensajes se ven en <strong>Bandeja → Recibidos por los alumnos</strong>, donde el tipo <em>Mensaje docente</em> distingue lo que enviaste tú.</p>
+<p>Qué tan fácil se ofende o se contenta un paciente se define en su <strong>Sensibilidad</strong> (sección 25), y la conversación de prueba de <strong>Anamnesis</strong> deja ver el veredicto antes de agendar.</p>
+</section><section class="sec"><h2 id="46-ver-como-alumno">46. Ver como alumno</h2>
+<p><strong>Ver como alumno →</strong>, en la ficha de un alumno, abre su página <em>Mis pacientes</em> tal como la ve él, sin cambiar de cuenta.</p>
+<figure><img alt="Ver como alumno" src="img/docente/ver-como-alumno.webp" width="1300" height="700" loading="lazy"><figcaption>Ver como alumno</figcaption></figure>
+<p>Arriba aparece una franja amarilla, <em>Viendo como … (modo docente, solo lectura)</em>, con <strong>Volver a la ficha</strong>. Es solo lectura.</p>
+</section><section class="sec"><h2 id="47-el-informe-de-cierre">47. El informe de cierre</h2>
+<p>El <strong>Informe de cierre</strong> es un resumen del periodo del curso para el equipo docente o para presentar, listo para guardar como PDF. Se abre desde <strong>Cursos</strong> (enlace en la cabecera del curso, o en <strong>Avance</strong>).</p>
+<figure><img alt="La barra del informe de cierre" src="img/docente/informe-cierre-barra.webp" width="1050" height="235" loading="lazy"><figcaption>La barra del informe de cierre</figcaption></figure>
+<p>La barra de arriba tiene:</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>← Volver al curso</strong></td>
+<td>Vuelve a <strong>Avance</strong></td>
+</tr>
+<tr>
+<td><strong>Imprimir o guardar como PDF</strong></td>
+<td>Abre el diálogo de impresión del navegador</td>
+</tr>
+<tr>
+<td><strong>Interna</strong> / <strong>Para presentar</strong></td>
+<td><em>Interna</em> trae los nombres de los estudiantes; <em>Para presentar</em> los reemplaza por códigos E01, E02…</td>
+</tr>
+<tr>
+<td><strong>Cambiar periodo</strong></td>
+<td><strong>Desde</strong>, <strong>hasta</strong> y <strong>Ver ese periodo</strong>; <strong>volver a todo el curso</strong> quita el filtro. Sin filtro, el periodo es todo el curso</td>
+</tr>
+<tr>
+<td><strong>Editar</strong></td>
+<td>Abre el resumen y los hallazgos para corregirlos a mano, con <strong>Guardar</strong></td>
+</tr>
+<tr>
+<td><strong>Volver a redactar</strong></td>
+<td>Pide una redacción nueva con las cifras de ahora</td>
+</tr>
+</tbody>
+</table>
+<p>El resumen y los hallazgos se redactan con las cifras del periodo; <strong>Editar</strong> permite corregirlos antes de imprimir.</p>
+<figure><img alt="La primera hoja del informe" src="img/docente/informe-cierre-hoja1.webp" width="1050" height="1500" loading="lazy"><figcaption>La primera hoja del informe</figcaption></figure>
+<p>El informe tiene estas secciones: <strong>Resumen</strong>; <strong>1. Qué se hizo</strong> (los casos y cómo cambió la dificultad); <strong>2. Qué mostró el periodo</strong> (paciente por paciente, cómo le fue al curso en cada examen, la audiometría y cada estudiante frente a sus compañeros); <strong>Resultados de aprendizaje del programa</strong> (cruzados con el programa de la sección 12); <strong>Qué se cambia el próximo periodo</strong>; <strong>Limitaciones</strong>; y los anexos <strong>A. Por paciente</strong>, <strong>B. Por estudiante</strong>, <strong>C. Pasos con menor logro</strong> y <strong>D. Método y glosario</strong>. La versión <em>Interna</em> agrega <em>A quién mirar primero</em>.</p>
+<figure><img alt="Los resultados de aprendizaje del programa" src="img/docente/informe-cierre-programa.webp" width="1050" height="839" loading="lazy"><figcaption>Los resultados de aprendizaje del programa</figcaption></figure>
+<p>Además, en la ficha de cada alumno, <strong>Informe para imprimir</strong> arma una hoja de seguimiento (<em>Seguimiento de …</em>) con <strong>Para mirar</strong>, <strong>Por examen</strong>, <strong>Lo que más le cuesta</strong> y la tabla de <strong>Atenciones</strong>, para conversarlo con el alumno. Solo cuenta prácticos cerrados.</p>
+<hr />
+</section><h1 id="parte-vi-osce">Parte VI — OSCE</h1>
+<p>El OSCE es una evaluación práctica en circuito: cada alumno pasa por varias estaciones con tiempo fijo y una pauta conocida de antemano. Esta parte recorre cómo se crea y se arma en el panel, cómo se conduce el día y cómo se revisa y se publica.</p>
+<section class="sec"><h2 id="48-crear-un-osce">48. Crear un OSCE</h2>
+<p><strong>OSCE</strong> lista las evaluaciones, con su <strong>Nombre</strong>, <strong>Curso</strong>, <strong>Inicio</strong>, <strong>Estaciones</strong>, <strong>Alumnos</strong> y <strong>Estado</strong> (<em>Borrador</em>, <em>En curso</em>, <em>Cerrado</em> o <em>Resultados publicados</em>).</p>
+<figure><img alt="La lista de OSCE y el formulario Nuevo OSCE" src="img/docente/osce-lista.webp" width="1300" height="1094" loading="lazy"><figcaption>La lista de OSCE y el formulario Nuevo OSCE</figcaption></figure>
+<p><strong>Nuevo OSCE</strong> pide:</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Curso</strong></td>
+<td>El curso al que se evalúa</td>
+</tr>
+<tr>
+<td><strong>Nombre</strong></td>
+<td>Por ejemplo, <em>Prueba práctica electrofisiología</em></td>
+</tr>
+<tr>
+<td><strong>Inicio</strong></td>
+<td>La fecha y hora programadas</td>
+</tr>
+<tr>
+<td><strong>Rotación</strong></td>
+<td><strong>En cadena: todos parten en la 1 y entran por grupos</strong>; <strong>En vueltas: cada uno parte en una estación distinta</strong>; <strong>Libre: cada uno entra a cualquier estación que no haya entregado</strong></td>
+</tr>
+<tr>
+<td><strong>Alumnos por estación a la vez</strong></td>
+<td>Cuántos se evalúan a la vez en cada estación</td>
+</tr>
+<tr>
+<td><strong>Duración de la estación (min)</strong></td>
+<td>Por defecto 8</td>
+</tr>
+<tr>
+<td><strong>Pausa entre estaciones (min)</strong></td>
+<td>Por defecto 2</td>
+</tr>
+<tr>
+<td><strong>Pausa entre vueltas (min, solo en vueltas)</strong> y <strong>Circuitos (solo en vueltas)</strong></td>
+<td>Solo en la rotación en vueltas</td>
+</tr>
+<tr>
+<td><strong>Exigencia (%)</strong></td>
+<td>Por defecto 60: ese porcentaje del puntaje equivale a la nota de aprobación</td>
+</tr>
+<tr>
+<td><strong>Nota de aprobación</strong></td>
+<td>Por defecto 4,0</td>
+</tr>
+</tbody>
+</table>
+<p>La casilla <strong>Partir con las 6 estaciones de electrofisiología</strong> trae limpieza y preparación, preguntas, configuración, marcaje, protocolo y conclusión. <strong>Crear OSCE</strong> crea una tarjeta numerada por alumno del curso.</p>
+</section><section class="sec"><h2 id="49-armar-el-osce">49. Armar el OSCE</h2>
+<p>Al abrir un OSCE ves su <strong>Resumen</strong> (curso y estado) y, arriba, <strong>Panel de control</strong> y <strong>Tarjetas para imprimir</strong>. Mientras el OSCE no parta, puedes editar su <strong>Configuración</strong> con los mismos campos de arriba (<strong>Guardar configuración</strong>); cuando parte, la configuración queda fija.</p>
+<figure><img alt="El resumen del OSCE y su horario" src="img/docente/osce-resumen-horario.webp" width="1260" height="540" loading="lazy"><figcaption>El resumen del OSCE y su horario</figcaption></figure>
+<p>El resumen calcula el horario: en cadena, cuántos grupos y turnos hay y la duración total, con la tabla de <strong>Grupo</strong>, <strong>Números</strong>, <strong>Paciente en limpieza</strong>, <strong>Limpia (estación 1)</strong> y <strong>Termina</strong>; en vueltas, las vueltas con cuándo empiezan y terminan.</p>
+<p><strong>Estaciones (orden del circuito)</strong> lista cada estación con su título, tipo, examen y <strong>Peso</strong> (cuánto vale en la nota final):</p>
+<figure><img alt="Las estaciones del OSCE" src="img/docente/osce-estaciones.webp" width="1260" height="573" loading="lazy"><figcaption>Las estaciones del OSCE</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Cómo se rinde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pauta docente (presencial)</strong></td>
+<td>La docente evalúa con una pauta en tablet (sección 52)</td>
+</tr>
+<tr>
+<td><strong>Preguntas en tablet</strong></td>
+<td>El alumno responde en una tablet</td>
+</tr>
+<tr>
+<td><strong>Configuración del equipo (LabSim)</strong></td>
+<td>El alumno configura el equipo en la app</td>
+</tr>
+<tr>
+<td><strong>Marcaje de curvas (LabSim)</strong></td>
+<td>El alumno marca las ondas de curvas ya registradas</td>
+</tr>
+<tr>
+<td><strong>Ejecución del protocolo (LabSim)</strong></td>
+<td>El alumno hace el examen completo</td>
+</tr>
+<tr>
+<td><strong>Conclusión / informe</strong></td>
+<td>El alumno escribe hallazgos y conclusión</td>
+</tr>
+</tbody>
+</table>
+<p>Cada fila tiene <strong>Guardar</strong>, <strong>↑</strong>, <strong>↓</strong>, <strong>Quitar</strong> (<em>¿Quitar esta estación?</em>) y <strong>Contenido</strong>; según el tipo, también <strong>Evaluar</strong> o <strong>Revisión</strong>. <strong>Agregar estación</strong> suma una nueva con su título, tipo, examen y <strong>Peso</strong>. Los exámenes disponibles son PEATC clínico, AABR, electrococleografía, latencia media (MLR), latencia tardía (CAEP), P300, MMN, estado estable, cVEMP, oVEMP y <em>General / varios</em>.</p>
+<p><strong>Contenido</strong> abre la estación:</p>
+<figure><img alt="El contenido de una estación de pauta" src="img/docente/osce-estacion-pauta.webp" width="1300" height="3018" loading="lazy"><figcaption>El contenido de una estación de pauta</figcaption></figure>
+<ul>
+<li><strong>Pauta docente</strong>: los ítems de la pauta, cada uno con <strong>Texto</strong>, <strong>Tipo</strong> (<em>Dicotómico (sí / no)</em>, <em>Escala de 3 niveles (cumple / parcial / no cumple)</em>, <em>Escala con descriptores (logrado a no logrado)</em> o <em>Impedancias (kΩ por cable)</em>), <strong>Puntos</strong> y la casilla <strong>Crítico</strong>. Los de impedancias llevan <strong>Electrodos (uno por línea)</strong>, <strong>Límite por electrodo (kΩ)</strong> e <strong>Interelectrodo (kΩ)</strong>; los de escala, sus descriptores. <strong>Agregar ítem</strong>, <strong>↑</strong>, <strong>↓</strong> y <strong>Quitar</strong> ordenan la pauta.</li>
+<li><strong>Preguntas en tablet</strong>: cada pregunta tiene su <strong>Tipo</strong> (<em>Alternativas</em> o <em>Desarrollo (corrige la IA)</em>), <strong>Enunciado</strong>, <strong>Alternativas (una por línea)</strong>, una <strong>Imagen (opcional)</strong> y su pauta. <strong>Importar GIFT</strong> carga preguntas en lote. Con una alternativa correcta, es todo o nada; con varias, el alumno marca todas las que crea correctas y cada marca incorrecta descuenta una correcta (nunca bajo 0). Las opciones salen en orden distinto para cada alumno. En la tablet se abre la página de <strong>Tablet kiosko de la estación</strong>.</li>
+<li><strong>Estaciones de LabSim</strong>: se arman por <strong>Tareas</strong>, cada una con su <strong>peso</strong> (<strong>Guardar pesos</strong>, <strong>Agregar tarea de</strong>), <strong>Indicaciones para el alumno</strong> y <strong>Pacientes (variantes de igual dificultad)</strong>: el alumno ve las indicaciones al abrir el caso y las puede volver a ver desde la ventana de los casos; a cada alumno le toca un paciente según su número. En el PC de la estación se usa <strong>Ingresar con usuario y contraseña → Estación OSCE</strong> (sección 54).</li>
+</ul>
+<figure><img alt="El contenido de una estación de preguntas" src="img/docente/osce-estacion-preguntas.webp" width="1300" height="2973" loading="lazy"><figcaption>El contenido de una estación de preguntas</figcaption></figure>
+</section><section class="sec"><h2 id="50-las-tarjetas">50. Las tarjetas</h2>
+<p>Cada alumno recibe una <strong>tarjeta</strong> numerada: su número grande, un código y un QR, sin nombre. El día del OSCE cada alumno saca una tarjeta al azar, escanea el QR y elige su nombre; así queda a su nombre y ahí ve su avance y, al final, su nota.</p>
+<figure><img alt="Las tarjetas para imprimir" src="img/docente/osce-tarjetas.webp" width="1300" height="1100" loading="lazy"><figcaption>Las tarjetas para imprimir</figcaption></figure>
+<p><strong>Tarjetas para imprimir</strong> abre las tarjetas en una hoja lista para imprimir (<strong>Imprimir</strong>). La tabla <strong>Tarjetas (N) · N con dueño</strong> muestra quién tiene cada una (<strong>N.º</strong>, <strong>Código</strong>, <strong>Alumno</strong>), con un selector para corregirlo (<em>— sin dueño —</em>), <strong>Su página</strong> y <strong>Quitar</strong>. <strong>Ajustar tarjetas al curso (N alumnos)</strong> crea o quita tarjetas para igualar al curso.</p>
+</section><section class="sec"><h2 id="51-el-dia-del-osce-el-panel-de-control">51. El día del OSCE: el panel de control</h2>
+<p><strong>Panel de control</strong> conduce el día:</p>
+<figure><img alt="El panel de control del OSCE" src="img/docente/osce-vivo.webp" width="1300" height="1082" loading="lazy"><figcaption>El panel de control del OSCE</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Botón</th>
+<th>Cuándo está</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>▶ Iniciar OSCE</strong></td>
+<td>Borrador</td>
+<td>El reloj parte para todos y la estructura queda fija</td>
+</tr>
+<tr>
+<td><strong>⏸ Pausar</strong> / <strong>▶ Reanudar</strong></td>
+<td>En curso</td>
+<td>Detiene y retoma el reloj de todas las pantallas</td>
+</tr>
+<tr>
+<td><strong>−1 min a todos</strong> / <strong>+1 min a todos</strong></td>
+<td>En curso</td>
+<td>Corre el reloj de todos</td>
+</tr>
+<tr>
+<td><strong>Forzar cambio</strong></td>
+<td>En curso</td>
+<td>Da el turno por terminado: parte el cambio aunque alguna estación siga abierta</td>
+</tr>
+<tr>
+<td><strong>Cerrar OSCE</strong></td>
+<td>En curso</td>
+<td>Detiene el reloj para todos</td>
+</tr>
+<tr>
+<td><strong>Volver a borrador</strong></td>
+<td>En curso</td>
+<td>Solo si se inició por error: el reloj vuelve a cero</td>
+</tr>
+<tr>
+<td><strong>🔇 Voz y timbre en este equipo</strong></td>
+<td>Siempre</td>
+<td>Activa la voz y el timbre que anuncian el cambio de estación</td>
+</tr>
+<tr>
+<td><strong>Pantalla completa</strong></td>
+<td>Siempre</td>
+<td>Para proyectar el panel</td>
+</tr>
+</tbody>
+</table>
+<p>La pantalla muestra la fase (<em>Aún no parte</em>, <em>En estación</em>, <em>Cambio de estación</em>, <em>Pausa entre vueltas</em>, <em>OSCE terminado</em>), la cuenta regresiva y una tabla <strong>Estación</strong>, <strong>Ahora</strong> y <strong>Siguiente</strong> con el número de cada alumno: <strong>N.º</strong> gris no ha entrado y <strong>N.º m:ss</strong> está trabajando, con lo que le queda. Los alumnos que no vinieron se marcan en <strong>Ausentes (toca un número para marcarlo; sus estaciones no lo esperan)</strong>.</p>
+<p>Cada alumno tiene su propio tiempo, que parte cuando confirma su nombre en la estación. Cuando todas las estaciones del turno cerraron, parte el cambio y después el turno siguiente.</p>
+</section><section class="sec"><h2 id="52-evaluar-una-estacion-de-pauta">52. Evaluar una estación de pauta</h2>
+<p>En una estación <strong>Pauta docente</strong>, <strong>Evaluar</strong> (en la lista de estaciones, o <strong>Evaluar en esta estación</strong> dentro de ella) abre la página para la tablet de la docente.</p>
+<figure><img alt="Evaluar una estación en la tablet" src="img/docente/osce-evaluar-tablet.webp" width="800" height="1400" loading="lazy"><figcaption>Evaluar una estación en la tablet</figcaption></figure>
+<p>La página sigue el reloj: muestra solo el alumno que está en la estación y pasa al siguiente cuando parte el tiempo nuevo.</p>
+<ol>
+<li>Con una rotación en vueltas, elige el <strong>Circuito</strong> si hay más de uno.</li>
+<li><strong>Sí, soy yo: empezar</strong>: el alumno confirma su nombre y parten sus minutos. Si marcas un ítem antes, el tiempo parte igual.</li>
+<li>Marca cada ítem de la pauta. Cada toque se guarda solo; debajo dice <em>Guardando…</em> o, sin red, <em>Sin conexión: quedó guardado en la tablet, reintentando…</em></li>
+<li>Cada ítem acepta un <em>Comentario de este ítem</em>. El campo de comentario general (<em>Lo verá cuando se publiquen los resultados</em>) es para el alumno.</li>
+<li><strong>Terminar evaluación</strong>.</li>
+</ol>
+<p><strong>Otro alumno</strong> (<em>Seguir el reloj</em>) permite evaluar a un alumno distinto del que corresponde. El puntaje lo calcula el servidor. Los ítems <strong>críticos</strong> quedan marcados en el resultado si no se logran.</p>
+<p>Esta página es del panel web: se abre desde el navegador de la tablet o del celular, sin la app.</p>
+</section><section class="sec"><h2 id="53-revision-replicas-y-publicar">53. Revisión, réplicas y publicar</h2>
+<p>Terminadas las estaciones, cada una tiene su revisión: <strong>Revisión</strong> en las estaciones de preguntas y de LabSim (a las de preguntas también se llega con <strong>Revisión y réplicas</strong> desde su contenido). En ella revisas cada respuesta y su puntaje, escribes el <strong>Feedback para el alumno</strong> y un <strong>Comentario general para el alumno</strong>, y pinchas <strong>Guardar revisión de …</strong> (<em>«Revisión guardada.»</em>). En las estaciones de LabSim puedes <strong>Volver a corregir todas con los criterios actuales</strong>: lo que ajustaste a mano se mantiene.</p>
+<figure><img alt="La revisión de una estación" src="img/docente/osce-revision.webp" width="1300" height="2382" loading="lazy"><figcaption>La revisión de una estación</figcaption></figure>
+<h3>La corrección con IA de las preguntas de desarrollo</h3>
+<p>Una pregunta de tipo <strong>Desarrollo (corrige la IA)</strong> se escribe en el contenido de la estación (<strong>Tipo</strong>, <strong>Enunciado</strong>, <strong>Puntaje</strong>) y exige la <strong>Pauta para la IA (qué debe contener la respuesta y cuánto vale cada parte)</strong>: sin ella no se guarda (<em>«Una pregunta de desarrollo necesita pauta: es con lo que corrige la IA.»</em>). La pauta es lo único que la IA mira: LabSim le entrega el enunciado, la pauta con el puntaje máximo y la respuesta del alumno, y le pide un puntaje y una justificación de 2 a 4 frases dirigida al alumno. No agrega criterios que la pauta no pida, respeta cómo repartiste el puntaje entre los elementos, acepta sinónimos y redacción informal si el concepto es correcto, descuenta un error conceptual grave aunque el resto esté bien y pone 0 a una respuesta vacía o sin relación con la pregunta. El puntaje va de 0 al máximo, en pasos de 0,5. Escribe la pauta como una lista de lo que debe decir la respuesta, con los puntos de cada parte; mientras más concreta, más parecido será el resultado a lo que tú habrías puesto.</p>
+<p>Cómo opera el día del OSCE y después:</p>
+<ol>
+<li>Cuando el alumno entrega la estación en la tablet, la propia tablet le pide a LabSim que corrija sus respuestas de desarrollo con la IA. Las alternativas se corrigen siempre solas, por clave; una respuesta de desarrollo vacía queda en 0 sin llamar a la IA.</li>
+<li>Si la IA no está activada (<strong>Admin → IA Paciente</strong>), no responde o no devuelve un puntaje legible, la respuesta queda <strong>sin corregir</strong>: en la revisión de la estación, el encabezado de cada alumno muestra la etiqueta <strong>N sin corregir</strong> y la tarjeta de arriba dice <em>N respuestas de desarrollo sin corregir</em>.</li>
+<li>En la revisión de la estación aparece entonces el botón <strong>Corregir con IA las N pendientes</strong>. Corrige de a una y avisa el avance (<em>Corrigiendo 1 de N…</em>); al terminar dice <em>Listo: N corregidas…</em> y recarga la página. Si alguna falla, lo informa con el motivo (<em>N con error (…)</em>) y puedes volver a pinchar el botón: solo toma las que siguen sin puntaje.</li>
+<li>Cada respuesta corregida muestra el <strong>Puntaje (máx. N)</strong> en el origen <em>IA</em> y, debajo, un recuadro <strong>IA: N pt.</strong> con la justificación. Esa justificación es lo que el alumno lee en su resultado al lado de su respuesta, mientras tú no hayas puesto el puntaje a mano.</li>
+<li>La IA es una primera corrección, no la nota. Cambia el <strong>Puntaje</strong> cuando no estés de acuerdo: el origen pasa a <em>puesto por docente</em>, tu puntaje queda como el oficial y la IA no lo vuelve a pisar. El <strong>Feedback para el alumno</strong> y el <strong>Comentario general para el alumno</strong> son tuyos y se guardan con <strong>Guardar revisión de …</strong>.</li>
+<li>Si un alumno hace una réplica sobre una respuesta corregida por la IA, la resuelves igual que cualquier otra: <em>Aceptada (ajusta el puntaje arriba)</em> o <em>Rechazada</em>, con tu <strong>Respuesta a la réplica</strong>.</li>
+</ol>
+<p>En las estaciones de LabSim (marcaje de curvas, conclusión o informe) funciona igual: la IA corrige cada criterio del informe contra la <strong>Conclusión esperada de este paciente</strong>, y la pantalla de revisión de esa estación trae su propio botón <strong>Corregir con IA las N pendientes</strong>.</p>
+<p>Antes de publicar los resultados revisa que no quede ninguna respuesta <em>sin corregir</em>: lo que no tiene puntaje cuenta 0 en la nota del alumno.</p>
+<p>Los alumnos pueden hacer una <strong>réplica</strong> en las preguntas desde la página de su tarjeta. <strong>Réplicas y observaciones de los alumnos (N pendientes)</strong>, en el resumen del OSCE, las lista, con el campo <strong>Respuesta</strong> y el <strong>Estado</strong> de cada una (<strong>Guardar respuestas</strong>).</p>
+<figure><img alt="Las réplicas de los alumnos" src="img/docente/osce-replicas.webp" width="1300" height="907" loading="lazy"><figcaption>Las réplicas de los alumnos</figcaption></figure>
+<p>Hay dos maneras de mostrar los resultados:</p>
+<table>
+<thead>
+<tr>
+<th>Botón</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mostrar resultados al entregar</strong> / <strong>Ocultar resultados al entregar</strong></td>
+<td>Cada alumno ve en su enlace la nota y el detalle (con las respuestas correctas) de cada estación apenas la entrega: nota acumulada. Para una práctica o una demo</td>
+</tr>
+<tr>
+<td><strong>Publicar resultados</strong></td>
+<td>Cada alumno ve su nota, el detalle y el feedback desde su QR, y puede hacer réplica en las preguntas. Antes de publicar, revisa las estaciones de preguntas</td>
+</tr>
+<tr>
+<td><strong>Retirar publicación</strong></td>
+<td>Vuelve a ocultar los resultados</td>
+</tr>
+</tbody>
+</table>
+<p>La nota va de 1,0 a 7,0: el porcentaje de <strong>Exigencia (%)</strong> equivale a la <strong>Nota de aprobación</strong>. <strong>Eliminar OSCE</strong> borra el OSCE con sus estaciones y alumnos y no se puede deshacer.</p>
+<hr />
+</section><h1 id="parte-vii-la-app-como-docente">Parte VII — La app como docente</h1>
+<p>La app de escritorio es la misma que usan los alumnos. Con tu cuenta de docente, cambian algunas cosas. Esta parte dice cuáles.</p>
+<section class="sec"><h2 id="54-ingresar">54. Ingresar</h2>
+<p>En la ventana de ingreso de la app, <strong>Ingresar con usuario y contraseña</strong> abre el formulario para docentes (sección 7). El link <strong>Estación OSCE</strong>, en la misma ventana, es para dejar un PC como estación de un OSCE (sección 49): se ingresa con usuario y contraseña y se elige la estación. <strong>Ingresar con código de ingreso</strong> vuelve al código de los alumnos.</p>
+<figure><img alt="La ventana de ingreso de la app con las opciones de docente" src="img/docente/app-login-docente.webp" width="458" height="212" loading="lazy"><figcaption>La ventana de ingreso de la app con las opciones de docente</figcaption></figure>
+<p>Con un docente ingresado, los computadores del laboratorio en kiosko muestran el botón de cerrar la ventana: es la salida del personal.</p>
+</section><section class="sec"><h2 id="55-la-agenda-del-docente-y-el-modo-prueba">55. La agenda del docente y el modo prueba</h2>
+<p>Tu <strong>Agenda</strong> muestra todos los pacientes de tus cursos, sin el selector de día ni la casilla <strong>Ver todas las citas habilitadas</strong>. El botón para abrir un paciente dice <strong>Atender</strong>, y la ficha de abajo recuerda que estás en modo prueba (en los pacientes sin cita el botón dice <strong>Atender (prueba)</strong>):</p>
+<figure><img alt="La agenda de la app, vista del docente" src="img/docente/app-agenda-docente.webp" width="940" height="658" loading="lazy"><figcaption>La agenda de la app, vista del docente</figcaption></figure>
+<ul>
+<li><strong>Modo prueba.</strong> La atención no deja registro. Es para probar cómo se ve el caso tal como lo ve un alumno. La app lo recuerda junto a la ficha: <em>«Modo prueba: no queda registro.»</em></li>
+<li><strong>Guardar esta atención (base para comparar).</strong> Esta casilla, solo para ti, hace que <strong>Atender</strong> guarde la atención de verdad (sin ella queda en modo prueba):  la atención queda guardada, con tu propia cuenta, con el mismo ciclo (<em>atendiendo</em> y <em>atendido</em>) que un alumno. Sirve para armar una atención base con la que comparar. En el panel se marca como referencia (<strong>Marcar como referencia</strong>, sección 39), cosa que hace la cuenta de administración completa. Un caso sin cita no se puede guardar: solo se puede probar.</li>
+<li><strong>Ficha de estudio.</strong> El botón <strong>Ficha de estudio</strong> de la agenda abre la ficha de estudio del caso elegido, la misma que ve el alumno al cerrar un intento de práctica.</li>
+</ul>
+</section><section class="sec"><h2 id="56-practica-libre-en-la-app">56. Práctica libre en la app</h2>
+<p>En la app, <strong>Práctica libre</strong> muestra los pacientes de la práctica libre en sus carpetas, como los ven tus alumnos, con la columna <em>Curso</em> en lugar del último intento. También se abren en modo prueba, con <strong>Atender (prueba)</strong>: no queda registro ni intento. La ficha de estudio queda disponible siempre.</p>
+<figure><img alt="La práctica libre en la app, vista del docente" src="img/docente/app-practica-docente.webp" width="1180" height="658" loading="lazy"><figcaption>La práctica libre en la app, vista del docente</figcaption></figure>
+</section><section class="sec"><h2 id="57-otras-diferencias">57. Otras diferencias</h2>
+<p>Con tu cuenta de docente, algunos equipos tienen controles que el alumno no ve:</p>
+<table>
+<thead>
+<tr>
+<th>Dónde</th>
+<th>Qué cambia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Depurar enmascaramiento</strong></td>
+<td>Un botón en la barra de acciones: panel de depuración con los umbrales cargados y los rangos de enmascaramiento en vivo. Solo para docente, porque le entregaría al alumno las respuestas del caso</td>
+</tr>
+<tr>
+<td>Equipos nasales</td>
+<td><strong>Saltar la espera (docente)</strong> y <strong>Saltar a los 15 minutos (docente)</strong>, en olfatometría y prick test, saltan el tiempo de espera de la prueba</td>
+</tr>
+</tbody>
+</table>
+<p>Las acciones del alumno en un equipo quedan registradas en el panel; las tuyas en modo prueba, no.</p></section>
+  </main>
+</div>
+<dialog class="lupa" id="lupa"><button type="button" aria-label="Cerrar">×</button><img alt=""><p></p></dialog>
+<script src="../manual.js"></script>
+</body>
+</html>
