@@ -46,3 +46,6 @@ resources/json/session.json
 **/local_cache/
 src/log_file.txt.en_curso
 src/log_file.txt.cierre_pendiente
+
+# Copias del PDF que arma web/hacer_manual_web.py desde docs/manual/
+web/sitio/manual/*/labsim-manual-*.pdf

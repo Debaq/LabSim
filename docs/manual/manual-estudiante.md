@@ -16,14 +16,18 @@ TecMedHub · Universidad Austral de Chile, Sede Puerto Montt
 | Parte | Contenido |
 |---|---|
 | **Guía rápida** | Del curso en línea al paciente atendido, paso a paso: el código, la agenda, la atención, los exámenes y el cierre |
-| **I — Entrar** | Qué es LabSim, cómo se ingresa, la ventana principal y qué pasa con la sesión |
-| **II — Atender** | La agenda, la práctica libre, la ficha, la conversación con el paciente, el cierre y lo que queda guardado |
-| **III — Tu avance en la web** | Mis pacientes en la web: cómo vas, tu técnica de audiometría, el detalle de cada atención, los informes y la ficha de estudio |
-| **IV — Box Audiología** | Audiómetro, instrucciones al paciente, enmascaramiento, logoaudiometría, supraliminares, acumetría, otoscopía e impedanciómetro |
-| **V — Box Electrofisiología** | ABR, electrococleografía, AABR, emisiones otoacústicas y VEMP |
-| **VI — Ajustes y problemas** | Atajos de teclado, controlador LabSim, mouse para zurdos, reportar un problema y problemas frecuentes |
+| **I — Entrar** | Qué es LabSim, cómo se ingresa (con código, sin cuenta, probar la conexión), la ventana principal y qué pasa con la sesión |
+| **II — Atender** | La agenda, la práctica libre, la ficha, la conversación con el paciente, los exámenes que trae, el cierre y lo que queda guardado |
+| **III — Tu avance en la web** | Mis pacientes en la web: cómo vas, tu técnica en cada examen, el detalle de cada atención, los informes y la ficha de estudio |
+| **IV — Box Audiología** | Audiómetro, instrucciones al paciente, enmascaramiento, logoaudiometría, supraliminares, otoscopía y diapasones (OT/AC) e impedanciómetro |
+| **V — Box Electrofisiología** | ABR (con su montaje de electrodos, ASSR y potenciales de latencia media y tardía), electrococleografía, AABR, emisiones otoacústicas y VEMP |
+| **VI — Box Rinología** | Rinoscopía, rinomanometría anterior, rinometría acústica, olfatometría, prick test y espirometría |
+| **VII — Laboratorio de sueño** | Polisomnografía y poligrafía, CPAP y avance mandibular |
+| **VIII — Ajustes y problemas** | Atajos de teclado, controlador LabSim, mouse para zurdos, reportar un problema y problemas frecuentes |
 
-> **Aviso sobre las imágenes.** Las capturas son de la aplicación real, con pacientes inventados para este manual (los mismos de la práctica libre). Los nombres, RUT y fechas no corresponden a personas reales. Lo que muestre tu pantalla puede variar según los equipos que tu curso tenga habilitados.
+> **Aviso sobre las imágenes.** Las capturas son de la aplicación real, con pacientes inventados para este manual (los mismos de la práctica libre). Los nombres, RUT y fechas no corresponden a personas reales. Lo que muestre tu pantalla puede variar según la versión de LabSim que tengas instalada.
+
+> **OSCE.** Si tu curso rinde un OSCE, tiene su propia guía; este manual no la repite.
 
 ---
 
@@ -36,7 +40,7 @@ De la actividad del curso a la atención cerrada. Lo más importante es **cerrar
 <div class="par">
 <div class="paso">
 <div class="paso-cab"><span class="num">1</span><span class="titulo">Pide el código de ingreso</span></div>
-<p>Abre la actividad <strong>LabSim</strong> de tu curso en la plataforma de tu universidad (por ejemplo, Moodle). La página muestra <em>«Ingreso correcto»</em> y un <strong>código de 6 dígitos</strong> que vence en unos minutos. Si venció, <em>Generar código nuevo</em>.</p>
+<p>Abre la actividad <strong>LabSim</strong> de tu curso en la plataforma de tu universidad. La página muestra <em>«Ingreso correcto»</em> y un <strong>código de 6 dígitos</strong> que vence en unos minutos. Si venció, <em>Generar código nuevo</em>.</p>
 </div>
 <div class="hueco"></div>
 <div class="paso">
@@ -48,20 +52,20 @@ De la actividad del curso a la atención cerrada. Lo más importante es **cerrar
 
 <div class="paso ancho">
 <div class="paso-cab"><span class="num">3</span><span class="titulo">Abre la agenda</span></div>
-<img src="img/estudiante/agenda.png">
-<p>En <em>Sala de Espera</em>, botón <strong>AGENDA</strong>: tus pacientes del día. Para los pacientes de práctica, <strong>Práctica libre</strong> (parte II).</p>
+<img class="media" src="img/estudiante/agenda.png">
+<p>En <em>Sala de Espera</em>, botón <strong>AGENDA</strong>: tus pacientes del día, en <strong>Mi agenda</strong>. Para los pacientes de práctica, la pestaña <strong>Práctica libre</strong> (parte II).</p>
 </div>
 
 <div class="par">
 <div class="paso clave">
 <div class="paso-cab"><span class="num">4</span><span class="titulo">Atiende</span></div>
-<img src="img/estudiante/atendiendo.png">
-<p>Elige al paciente y <strong>Atender</strong> (o <strong>Practicar</strong>). Arriba corre el cronómetro y abajo dice <em>«Estás atendiendo a…»</em>.</p>
+<img class="media" src="img/estudiante/atendiendo.png">
+<p>Elige al paciente y <strong>Atender</strong> (o <strong>Practicar</strong>); queda gris mientras el paciente figure <em>«Aún no llega»</em>. Arriba corre el cronómetro y abajo dice <em>«Estás atendiendo a…»</em>.</p>
 </div>
 <div class="hueco"></div>
 <div class="paso">
 <div class="paso-cab"><span class="num">5</span><span class="titulo">Lee la ficha y conversa</span></div>
-<img src="img/estudiante/chat.png">
+<img class="media" src="img/estudiante/chat.png">
 <p><em>Ver ficha</em> muestra los datos y el historial. <strong>Hablar con el paciente</strong> abre la entrevista: escribe como le hablarías.</p>
 </div>
 </div>
@@ -70,7 +74,7 @@ De la actividad del curso a la atención cerrada. Lo más importante es **cerrar
 <div class="paso-cab"><span class="num">6</span><span class="titulo">Ve al box y toma los exámenes</span></div>
 <img src="img/estudiante/barra-audiologia.png">
 <img src="img/estudiante/barra-electrofisiologia.png">
-<p><strong>Box Audiología</strong>: otoscopía (OT), acumetría (AC), audiómetro (A) e impedanciómetro (Z). <strong>Box Electrofisiología</strong>: ABR, AABR, VEMP y EOAS. Los botones son los equipos del box.</p>
+<p><strong>Box Audiología</strong>: otoscopía y acumetría (OT/AC), audiómetro (A) e impedanciómetro (Z). <strong>Box Electrofisiología</strong>: ABR, AABR, VEMP y EOAS. <strong>Box Rinología</strong>: RS, RM, RA, OLF, PRICK y ESP. <strong>Laboratorio de sueño</strong>: PSG y CPAP. Los botones son los equipos del box.</p>
 </div>
 
 <div class="par">
@@ -81,8 +85,8 @@ De la actividad del curso a la atención cerrada. Lo más importante es **cerrar
 <div class="hueco"></div>
 <div class="paso clave">
 <div class="paso-cab"><span class="num">8</span><span class="titulo">Cierra la atención</span></div>
-<img src="img/estudiante/evolucion.png">
-<p>En la agenda, <strong>Cerrar/Evolucionar</strong>: escribe la evolución y <em>Guardar evolución</em>. Recién ahí la atención queda cerrada.</p>
+<img class="media" src="img/estudiante/evolucion.png">
+<p>En la agenda, <strong>Cerrar/Evolucionar</strong>: escribe la evolución y <em>Guardar evolución</em>. Recién ahí la atención queda cerrada. Si la cierras sin querer, tienes unos minutos para <strong>Ir a buscarlo</strong> (sección 8).</p>
 </div>
 </div>
 
@@ -92,33 +96,34 @@ De la actividad del curso a la atención cerrada. Lo más importante es **cerrar
 
 # Parte I — Entrar
 
-Esta parte cuenta qué es LabSim, cómo se ingresa con el código de ingreso, cómo está organizada la ventana y qué pasa con la sesión.
+Esta parte cuenta qué es LabSim, cómo se ingresa (con el código de ingreso o sin cuenta), cómo está organizada la ventana y qué pasa con la sesión.
 
 ## 1. Qué es LabSim
 
-LabSim es un laboratorio simulado de evaluación auditiva y vestibular. En el computador abres la app, recibes a un paciente simulado y lo evalúas con los mismos pasos que en el laboratorio real: lees su ficha, conversas con él, le das instrucciones y tomas los exámenes con equipos que funcionan como los de verdad. El paciente responde según su caso: levanta la mano cuando oye, dice «sí» o «no», o simplemente no responde.
+LabSim es un laboratorio simulado de evaluación auditiva, electrofisiología, nariz y sueño. En el computador abres la app, recibes a un paciente simulado y lo evalúas con los mismos pasos que en el laboratorio real: lees su ficha, conversas con él, le das instrucciones y tomas los exámenes con equipos que funcionan como los de verdad. El paciente responde según su caso: levanta la mano cuando oye, dice «sí» o «no», o simplemente no responde.
 
-Lo que haces queda registrado (los exámenes, la conversación y tu evolución) y tu docente lo revisa después. Hay dos maneras de atender:
+Lo que haces queda registrado (los exámenes, la conversación y tu evolución) y tu docente lo revisa después. Hay tres maneras de atender:
 
 | Cómo | Qué es |
 |---|---|
-| **Cita de la agenda** | Un paciente que tu docente te agendó para un práctico, con fecha y hora |
+| **Cita de la agenda** | Un paciente que tu docente te agendó para un práctico, con su orden y duración |
 | **Práctica libre** | Pacientes que tu docente dejó para practicar cuando quieras, las veces que quieras |
+| **Sin cuenta** | Los pacientes del libro, sin conexión y sin que quede nada guardado (sección 2.3) |
 
 ## 2. Ingresar
 
 ### 2.1 El código de ingreso
 
-LabSim no tiene contraseña propia para los estudiantes: entras con un **código de ingreso** de 6 dígitos que te da la actividad LabSim de tu curso, en la plataforma de tu universidad (Moodle u otra).
+LabSim no tiene contraseña propia para los estudiantes: entras con un **código de ingreso** de 6 dígitos que te da la actividad LabSim de tu curso, en la plataforma de tu universidad.
 
 1. En la plataforma del curso, abre la actividad LabSim.
 2. La página dice *«Ingreso correcto»* y muestra el código, con *«Vence en N segundos»*. Si se venció, usa *Generar código nuevo*.
 3. Abre LabSim en el computador y haz clic en **Ingresar** (arriba a la derecha).
 4. En la ventana **Ingreso**, escribe el código en **Código de ingreso**. Al completar los 6 dígitos, LabSim entra solo: no hay que hacer clic en nada.
 
-![La ventana de ingreso: solo el código de ingreso](img/estudiante/login.png)
+![La ventana de ingreso: el código y, abajo, los enlaces](img/estudiante/login.png)
 
-El link de abajo, *Ingresar con usuario y contraseña*, es para los docentes; desde ahí, *Ingresar con código de ingreso* vuelve al código.
+Bajo el campo, la ayuda dice *«Lo muestra la actividad LabSim de tu curso.»* y hay dos enlaces: **Ingresar con usuario y contraseña**, que es para los docentes (desde ahí, *Ingresar con código de ingreso* vuelve al código), y **Practicar sin cuenta** (sección 2.3).
 
 Mientras conecta aparece *«Conectando con el servidor...»*. Al entrar, arriba a la derecha aparece tu usuario y el botón cambia a **Cerrar Sesión**.
 
@@ -127,10 +132,31 @@ Mientras conecta aparece *«Conectando con el servidor...»*. Al entrar, arriba 
 | Mensaje | Qué hacer |
 |---|---|
 | *Código inválido, ya usado o expirado* | El código se usa una vez y vence en minutos. Genera uno nuevo en la actividad del curso |
-| *No hay conexión con el servidor. Revisa la red e inténtalo de nuevo.* | El computador no tiene internet o el servidor no responde |
+| *No hay conexión con el servidor. Revisa la red e inténtalo de nuevo.* | El computador no tiene internet o el servidor no responde. Puedes medir la conexión (sección 2.4) |
 | *Demasiados intentos fallidos…* | Espera unos minutos antes de volver a intentarlo |
 | *Tu cuenta está bloqueada. Habla con tu docente.* | Solo tu docente puede desbloquearla |
-| *Sin módulos habilitados* | Tu cuenta no tiene equipos habilitados en el curso: avísale a tu docente |
+
+### 2.3 Practicar sin cuenta
+
+En la ventana de ingreso, **Practicar sin cuenta** abre LabSim sin código y sin internet. Al dejar el mouse encima, el enlace dice *«Los pacientes del libro, sin chat y sin guardar nada»*.
+
+![La agenda sin cuenta: los pacientes del libro, sin guardar nada](img/estudiante/agenda-invitado.png)
+
+- **Qué hay**: la **Práctica libre** con los pacientes del libro, ordenados en carpetas por capítulo; la ficha, la evolución y los equipos **A**, **Z**, **ABR**, **AABR**, **VEMP**, **EOAS** y **OT/AC**. El subtítulo de la agenda dice *«sin cuenta: no se guarda nada»*.
+- **Qué no hay**: la conversación con el paciente, la *Bandeja de entrada*, *Mis pacientes*, el Box Rinología, el Laboratorio de sueño ni la web. Nada de lo que hagas se guarda; *Configuración* lo dice: *«Sin cuenta no se guardan: valen mientras practicas en este computador»*.
+- Como no hay conversación, la ficha muestra desde el principio lo que contaría el paciente y los informes que trae (sección 7.3), y el paciente llega dormido (sección 7.4).
+
+### 2.4 Probar conexión
+
+Si LabSim no logra conectarse, la prueba de conexión mide la red de ese computador hacia el servidor. Está en dos lugares: como enlace **Probar conexión** en la página *Ingresar con usuario y contraseña* de la ventana de ingreso, y como botón en **Configuración → Reportar un problema** (sección 36).
+
+![La página de usuario y contraseña: abajo a la derecha, Probar conexión](img/estudiante/login-usuario.png)
+
+Se abre la ventana **Conexión con el servidor**, que dice *«Probando la conexión…»* y, en unos segundos, el veredicto, un consejo y el detalle de la medición (resolución del nombre, tiempos de conexión y pérdida de paquetes). **Probar de nuevo** repite la medición.
+
+![El resultado de la prueba](img/estudiante/probar-conexion.png)
+
+Abajo, **Reportar el problema** manda el resultado al servidor solo si marcas la casilla de aceptación y presionas **Enviar reporte**; sin conexión, el reporte queda guardado y se envía solo después.
 
 ## 3. La ventana principal
 
@@ -138,8 +164,8 @@ Mientras conecta aparece *«Conectando con el servidor...»*. Al entrar, arriba 
 
 La ventana tiene tres partes:
 
-- **Arriba, las secciones**: *Sala de Espera*, *Box Audiología* y *Box Electrofisiología*. Cada sección muestra sus propios botones.
-- **Debajo, los botones de la sección** a la izquierda, el **cronómetro** de la atención al centro y, a la derecha, *Hablar con el paciente*, *Cerrar ventanas* y *Configuración*.
+- **Arriba, las secciones**: *Sala de Espera*, *Box Audiología*, *Box Electrofisiología*, *Box Rinología* y *Laboratorio de sueño*. A la derecha de esa barra están tu usuario, el engranaje de **Configuración** y **Cerrar Sesión**. A la izquierda, la versión y un botón con una flecha circular, **Buscar actualizaciones**.
+- **Debajo, los botones de la sección** a la izquierda y el **cronómetro** de la atención al centro. A la derecha, *Hablar con el paciente* y el **nombre de la ventana activa con una ✕**.
 - **Abajo, la barra de estado**: mientras atiendes dice *«Estás atendiendo a: RUT … — Fecha de nacimiento …»*.
 
 ![La barra de estado durante una atención](img/estudiante/barra-estado.png)
@@ -147,12 +173,14 @@ La ventana tiene tres partes:
 | Sección | Botones |
 |---|---|
 | **Sala de Espera** | **AGENDA**, **Bandeja de entrada** y **Mis pacientes** |
-| **Box Audiología** | **OT** otoscopía · **AC** acumetría · **A** audiómetro · **Z** impedanciómetro |
+| **Box Audiología** | **OT/AC** otoscopía y acumetría · **A** audiómetro · **Z** impedanciómetro |
 | **Box Electrofisiología** | **ABR** potencial evocado de tronco · **AABR** tamizaje automatizado · **VEMP** potenciales vestibulares · **EOAS** emisiones otoacústicas |
+| **Box Rinología** | **RS** rinoscopía · **RM** rinomanometría anterior · **RA** rinometría acústica · **OLF** olfatometría · **PRICK** prick test · **ESP** espirometría |
+| **Laboratorio de sueño** | **PSG** polisomnografía y poligrafía · **CPAP** CPAP y avance mandibular |
 
-Los botones de los equipos llevan su sigla; al dejar el mouse encima aparece el nombre completo. Solo ves los equipos que tu curso tiene habilitados.
+Los botones de los equipos llevan su sigla; al dejar el mouse encima aparece el nombre completo. Si la ventana es angosta (menos de 1280 px), los botones de la derecha pierden el texto y quedan solo con el ícono: el nombre aparece al dejar el mouse encima. Lo que todavía está en desarrollo se ve gris o no aparece.
 
-Cada equipo se abre como una ventana dentro de LabSim, con su nombre arriba y una **✕** para cerrarla. Cerrar una ventana no borra lo que hiciste: al volver a abrirla está igual. **Cerrar ventanas** las cierra todas de una vez (útil si una quedó tapada o corrida).
+Los exámenes se abren a pantalla completa y sin barra propia; el resto (agenda, conversación, ficha, evolución, bandeja) se abre como una ventana dentro de LabSim, con su nombre arriba y una **✕**. A la derecha de la barra de botones, la **✕** junto al nombre de la **ventana activa** la cierra. Cerrar una ventana no borra lo que hiciste: al volver a abrirla está igual. Si una ventana quedó tapada, ábrela otra vez con su botón o ciérrala con esa ✕.
 
 ## 4. La sesión
 
@@ -170,9 +198,9 @@ Lo que hiciste queda guardado en el computador y se sube solo cuando vuelves a e
 
 ### 4.3 Actualizaciones y conexión
 
-- Cuando hay una versión nueva, LabSim la ofrece al abrir (*«Actualización disponible»*) y se reinicia solo al terminar. En los computadores del laboratorio se actualiza sin preguntar.
+- Cuando hay una versión nueva, LabSim la ofrece al abrir (*«Actualización disponible»*) y se reinicia solo al terminar. El botón **Buscar actualizaciones** (arriba a la izquierda) la consulta cuando quieras: dice *«LabSim está al día (…)»* o avisa si no pudo consultar. En los computadores del laboratorio se actualiza sin preguntar.
 - Si LabSim abre sin conexión, el título dice *«sin conexión»*. Para **abrir** una atención hace falta internet; una vez abierta, se puede trabajar sin red y lo hecho se sube cuando vuelve.
-- Si la vez anterior LabSim se cerró de forma inesperada, al abrir pregunta si quieres enviar el registro para encontrar la causa. No se envía nada de lo que hiciste en los exámenes.
+- Si la vez anterior LabSim se cerró de forma inesperada, al abrir pregunta si quieres enviar el registro para encontrar la causa, con los botones **No enviar** y **Enviar registro**. No se envía nada de lo que hiciste en los exámenes.
 
 ---
 
@@ -182,43 +210,59 @@ Esta parte recorre una atención completa: encontrar al paciente, abrir la atenc
 
 ## 5. La agenda
 
-![La agenda del día: Tomás ya atendido (verde) y Carolina en atención (celeste)](img/estudiante/agenda.png)
+![La agenda del día: Tomás atendido, Carolina en atención y los demás pacientes en distintos estados](img/estudiante/agenda.png)
 
-**AGENDA** (en *Sala de Espera*) muestra tus citas del día elegido. Las columnas son *Fecha*, *Hora*, *Rut*, *Nombre*, *Apellidos*, *Fecha de nacimiento* y *Procedimientos*.
+**AGENDA** (en *Sala de Espera*) muestra tus citas del día elegido. Arriba hay dos botones tipo pestaña, **Mi agenda** y **Práctica libre** (sección 6). La tabla tiene una primera columna solo con el ícono del estado y después *Fecha*, *Hora*, *RUT*, *Nombre*, *Apellidos*, *Nacimiento* y *Procedimiento*. Sobre la tabla, cuatro contadores: *Por atender*, *En atención*, *Atendido* y *No se presentó*.
 
 | Control | Para qué |
 |---|---|
-| **Buscar por RUT, nombre o apellido...** | Filtra la lista (también por fecha de nacimiento y procedimiento) |
-| **Fecha** | Elige el día; los feriados salen en rojo en el calendario |
+| **Buscar por RUT, nombre, apellido o examen (ASSR, EOA, VEMP...)** | Filtra la lista |
+| **‹** / **›** (*Día anterior* / *Día siguiente*), el selector de fecha y **Hoy** | Eligen el día; los feriados salen en rojo en el calendario |
 | **Ver todas las citas habilitadas** | Muestra todas tus citas, de cualquier día |
-| **Práctica libre** | Cambia a la lista de práctica (sección 6) |
-| **Ver ficha** | Abre la ficha clínica del paciente seleccionado |
+| **Ver ficha** | Abre la ficha clínica del paciente seleccionado; mientras está abierta dice **Cerrar ficha** |
 | **Atender** | Abre la atención del paciente seleccionado |
 | **No se presentó** | Marca la inasistencia; se habilita cuando ya pasó la hora de la cita |
 
-El color de cada fila dice en qué está:
+Abajo, el **panel del paciente seleccionado** muestra su nombre, sus datos, su estado, una pista de qué hacer y los tres pasos de la atención: *Revisa la ficha*, *Atiende al paciente* y *Registra la evolución*.
 
-| Color | Estado |
+![Un paciente que ya está en la sala de espera](img/estudiante/agenda-en-sala.png)
+
+### 5.1 Tu horario y la sala de espera
+
+La hora de tu agenda se calcula desde que ingresas ese día: tu docente fijó el orden y cuánto dura cada atención, y la columna *Hora* muestra **tu turno**. El primer turno parte en el siguiente múltiplo de 5 minutos después de tu ingreso y cada uno sigue donde termina el anterior. Cada paciente llega a la sala de espera en un momento al azar dentro de los 15 minutos anteriores a su turno.
+
+Cada fila lleva un ícono y un texto de estado:
+
+| Estado | Qué significa |
 |---|---|
-| Celeste | En atención |
-| Verde | Atendido |
-| Rojo claro | No se presentó |
+| **Aún no llega** | Todavía no está en la sala de espera; **Atender** queda deshabilitado |
+| **En sala de espera** | Ya llegó; se puede atender |
+| **Esperando, atrasado** | Su turno ya empezó y sigue esperando |
+| **Pendiente, horario libre** | Una continuación o un paciente que quedó sin atender: se atiende cuando quieras, hasta un plazo |
+| **Pendiente, fuera de plazo** | Pasó el plazo del pendiente |
+| **Por atender** / **Hora pasada** | Citas de hora fija: antes y después de la hora de la cita |
+| **En atención** | Hay una atención abierta de ese paciente |
+| **Atendido** | La atención ya está cerrada |
+| **No se presentó** | Se marcó la inasistencia |
 
-El botón principal cambia según el paciente elegido: **Atender** para abrir la atención; **Cerrar/Evolucionar** si es el paciente que estás atendiendo; y **Atender** otra vez para **retomar** una atención que quedó abierta (por ejemplo, si cerraste LabSim). Una atención ya cerrada no se puede volver a abrir.
+El botón principal cambia según el paciente elegido: **Atender** para abrir la atención (también para **retomar** una que quedó abierta, por ejemplo si cerraste LabSim); **Cerrar/Evolucionar** si es el paciente que estás atendiendo; y **Ir a buscarlo** justo después de cerrar (sección 8). Una atención ya cerrada no se puede volver a abrir.
 
-> Solo puedes tener **una atención abierta a la vez**. Si intentas atender a otro, LabSim te pide cerrar primero la que tienes.
+> Solo puedes tener **una atención abierta a la vez**. Si intentas atender a otro, aparece el aviso **Atención abierta**, que trae el botón **Cerrar/Evolucionar** para cerrar desde ahí la que tienes.
 
 ## 6. Práctica libre
 
-![La lista de práctica: intentos y último intento de cada paciente](img/estudiante/practica-libre.png)
+![La lista de práctica: carpetas por capítulo, tu avance en el libro y los intentos de cada paciente](img/estudiante/practica-libre.png)
 
 **Práctica libre** cambia la agenda por la lista de pacientes que tu docente dejó para practicar. Puedes atenderlos cuando quieras y las veces que quieras: cada vez es un **intento** nuevo, separado de los demás.
 
+A la izquierda hay un **árbol de carpetas**: el libro es la carpeta y cada capítulo, una subcarpeta. Encima, la tarjeta **Tu avance en el libro** cuenta los casos practicados sobre el total, con una barra. Los contadores son *Sin intentos*, *En curso* y *Practicado*.
+
 | Columna | Qué dice |
 |---|---|
+| **Procedimiento** | Qué exámenes se esperan |
 | **Intentos** | Cuántas veces cerraste una atención de ese paciente |
-| **Último** | Fecha de tu último intento cerrado |
-| **Procedimiento** | Qué exámenes se esperan (deja el mouse encima para ver el curso) |
+
+El panel de abajo dice cuándo fue tu último intento cerrado.
 
 - **Practicar** abre un intento nuevo. Desde ahí es igual que una cita: ficha, conversación, exámenes y cierre.
 - Si dejaste un intento a medias, el botón dice **Retomar**: vuelve al mismo intento.
@@ -242,18 +286,46 @@ Los intentos de práctica no aparecen como citas en la agenda ni cuentan como pr
 
 ![La entrevista: el paciente viene con su esposa, y contesta quien corresponda](img/estudiante/chat.png)
 
-- Si el paciente viene **acompañado** (un niño con su madre, un adulto mayor con su esposa), el encabezado dice a quiénes estás atendiendo. No eliges a quién le hablas: nómbralo al escribir y contesta quien corresponda.
+- Si el paciente viene **acompañado** (un niño con su madre, un adulto mayor con su esposa), el encabezado dice *«Atendiendo a…»* con los nombres, y cada globo lleva el nombre de quien habla. No eliges a quién le hablas: nómbralo al escribir y contesta quien corresponda.
 - Mientras se prepara la respuesta aparece *«Pensando la respuesta…»*.
-- Si no llega (sin conexión, o el servidor no respondió), abajo aparece *«No hubo respuesta. Puedes reintentar.»* y el botón **Reintentar**, que vuelve a enviar la misma pregunta: no hay que escribirla de nuevo.
+- Si no llega, LabSim reintenta una vez por su cuenta (*«Sin respuesta todavía, reintentando…»*). Si tampoco llega, abajo aparece *«No hubo respuesta. Puedes reintentar.»* y el botón **Reintentar**, que vuelve a enviar la misma pregunta: no hay que escribirla de nuevo.
 - La conversación queda guardada con la atención; tu docente la lee y puede dejarte comentarios.
 
 ![Cuando no llega la respuesta: Reintentar](img/estudiante/chat-reintentar.png)
 
-### 7.3 Los avisos de la secretaria
+### 7.3 Los exámenes que trae el paciente
 
-Mientras atiendes, **Karime**, la secretaria del centro, aparece abajo a la derecha para apurarte, como pasa en una consulta real: que el siguiente paciente ya llegó o que se está haciendo tarde. Los avisos se cierran solos.
+Algunos pacientes llegan con exámenes ya hechos. La ficha dice **qué** se hizo (por ejemplo, *«EOA. Informe no adjunto.»*), pero el informe en sí lo tiene el paciente (o quien lo acompaña): sale en la ficha recién cuando te lo entrega.
+
+![La ficha: el examen figura, pero el informe no está adjunto](img/estudiante/ficha-informe-no-adjunto.png)
+
+Para tenerlo hay que pedírselo en la conversación. Cuando lo entrega, en el chat aparece un recuadro **Te entrega su informe** (o **sus informes**) con un botón por examen, y en la ficha el texto pasa a *«Trae el informe.»* con el enlace **Ver informe**.
+
+![El recuadro de entrega en la conversación](img/estudiante/chat-informe-entregado.png)
+
+Un clic en el botón (o en **Ver informe**) abre la ventana **Examen que trae el paciente**, con la hoja del informe:
+
+![La hoja del examen que trae el paciente](img/estudiante/examen-previo.png)
+
+Sin cuenta no hay conversación: los informes salen en la ficha desde el principio.
+
+### 7.4 El paciente llega despierto
+
+En cada atención el paciente llega **despierto**. En el ABR, la electrococleografía, el AABR, el ASSR y en el monitor de EEG, el registro de un paciente despierto trae más ruido y más movimiento. Para que baje hay que **pedirlo en la conversación**: al propio paciente o, si es un bebé, a quien lo acompaña. Cuando acepta, el chat lo da por hecho y el registro cambia. Si no lo pides, no se duerme. Los potenciales de latencia media y tardía no dependen de esto.
+
+![Pidiéndole al paciente que se duerma](img/estudiante/chat-dormir.png)
+
+Sin cuenta (sin conversación) el paciente llega dormido.
+
+### 7.5 Los avisos de la secretaria
+
+Mientras atiendes, **Karime**, la secretaria del centro, aparece abajo a la derecha para apurarte, como pasa en una consulta real. Los avisos son de cuatro tipos: que el siguiente paciente ya llegó, que tu turno va atrasado, que la atención se pasó de su duración y que el box se pasó de su bloque. Los avisos se cierran solos.
 
 ![Un aviso de Karime](img/estudiante/karime.png)
+
+Cuando la atención se pasa de su duración, el aviso trae dos botones y dura más (45 segundos): **Me paso** lo cierra y sigues; **Citar para terminar** abre la evolución con la casilla de continuación marcada (sección 8).
+
+![El aviso con sus dos botones](img/estudiante/karime-citar.png)
 
 ## 8. Cerrar la atención
 
@@ -268,6 +340,12 @@ Al guardar, LabSim sube los informes de los exámenes y recién después marca l
 
 Si no se pudo cerrar (sin conexión, sesión vencida), LabSim lo dice: tus exámenes y lo que escribiste quedan guardados en el computador y la atención sigue abierta. Vuelve a guardar la evolución cuando se resuelva.
 
+**Queda incompleta: citar para terminar.** En las citas de la agenda aparece, bajo el texto, esta casilla (*«escribe arriba qué quedó hecho y qué falta»*). Si la marcas, al cerrar se crea una continuación en horario libre, que aparece en tu agenda como *Pendiente, horario libre*.
+
+![La evolución con la casilla de continuación marcada](img/estudiante/evolucion-citar.png)
+
+**Ir a buscarlo.** Durante los **5 minutos** siguientes al cierre, el botón de la agenda de ese paciente pasa a **Ir a buscarlo**: reabre la atención recién cerrada, con la evolución escrita, para completarla. La pista del panel dice hasta qué hora se alcanza. Pasados los 5 minutos, **Atender** queda deshabilitado.
+
 ### 8.1 Lo que queda guardado
 
 No hay botón **Guardar** en ningún equipo. Cada informe se guarda solo mientras atiendes: cada pocos minutos si cambió algo, al cerrar la ventana del equipo y al cerrar la atención. Bajo cada equipo, una línea dice cómo va:
@@ -281,7 +359,7 @@ No hay botón **Guardar** en ningún equipo. Cada informe se guarda solo mientra
 
 ## 9. Bandeja de entrada
 
-**Bandeja de entrada** (en *Sala de Espera*) junta los mensajes de tu docente y los de la **OIRS simulada**. El botón muestra entre paréntesis cuántos tienes sin leer.
+**Bandeja de entrada** (en *Sala de Espera*) junta los mensajes de tu docente y los de la **OIRS simulada**. El botón muestra entre paréntesis cuántos tienes sin leer. Funciona como un correo: a la izquierda la lista, con el remitente, el asunto y el comienzo de cada mensaje, y al lado la lectura. Arriba, el filtro **Todos / Sin leer** y el botón **Marcar todo como leído**; con las flechas pasas de un mensaje al siguiente.
 
 ![Un mensaje de la OIRS simulada](img/estudiante/bandeja-oirs.png)
 
@@ -289,26 +367,28 @@ La OIRS es parte del ejercicio: después de la atención, el paciente virtual pu
 
 ## 10. Mis pacientes
 
-**Mis pacientes** (en *Sala de Espera*) muestra las atenciones que ya cerraste. Los intentos de práctica llevan *· práctica* junto al procedimiento.
+**Mis pacientes** (en *Sala de Espera*) muestra las atenciones que ya cerraste, con un buscador (*Buscar paciente o procedimiento…*). Los intentos de práctica llevan la etiqueta **Práctica deliberada** o *práctica*.
 
 ![Resumen de una atención: tu evolución y el comentario de tu docente](img/estudiante/mis-pacientes.png)
 
 | Pestaña | Qué tiene |
 |---|---|
-| **Resumen** | Horarios, cómo trabajaste (bloques de actividad, pausas, mensajes), tu evolución y los comentarios de tu docente |
+| **Resumen** | Horarios y tarjetas de cómo trabajaste (duración total, bloques de actividad, mensajes con el paciente, pausas largas, acciones sin pausa y tiempo entre acciones), tu evolución y los comentarios de tu docente |
 | **Conversación** | La entrevista completa; los globos amarillos son comentarios de tu docente sobre ese turno |
 | **Ficha clínica** | La ficha del paciente |
-| **Exámenes** | Los informes guardados. El ABR se puede abrir con **Ver en el ABR**, solo para mirarlo |
+| **Exámenes** | Los informes guardados. El ABR se puede abrir con **Ver en el ABR**, solo para mirarlo; **Ficha de estudio (PDF)** en los intentos de práctica |
+
+Bajo cada comentario de tu docente hay una caja (*«Responde a tu docente: qué entendiste, qué harás distinto o qué no te queda claro.»*) y el botón **Responder** (hasta 2000 caracteres). Tu docente puede replicar y el hilo queda debajo. Si no se pudo enviar, la respuesta sigue en la caja para que lo intentes otra vez.
 
 ![Los exámenes guardados de una atención](img/estudiante/mis-pacientes-examenes.png)
 
-El informe en PDF de cada examen y el resultado de tu técnica de audiometría se ven en la web, desde la actividad del curso: *Ver mis pacientes* (parte III).
+El informe en PDF de cada examen y el resultado de tu técnica se ven en la web, desde la actividad del curso: *Ver mis pacientes* (parte III).
 
 ---
 
 # Parte III — Tu avance en la web
 
-Lo que haces en LabSim también se ve en la web, desde la actividad del curso: tus pacientes atendidos, cómo va tu técnica, los comentarios de tu docente y los informes en PDF. No hace falta tener LabSim abierto y se puede mirar desde el celular.
+Lo que haces en LabSim también se ve en la web, desde la actividad del curso: tus pacientes atendidos, cómo va tu técnica en cada examen, los comentarios de tu docente y los informes en PDF. No hace falta tener LabSim abierto y se puede mirar desde el celular.
 
 ## 11. Entrar a la web
 
@@ -319,7 +399,8 @@ La misma página de la actividad LabSim que te da el código de ingreso muestra,
 | Parte | Qué dice |
 |---|---|
 | **Tu actividad** | Pacientes atendidos (los intentos de práctica libre van aparte, entre paréntesis) y los minutos en total |
-| **Tu última atención** | Si fue una audiometría, el logro de tu técnica en gráficos: el anillo con el porcentaje de esa atención; al lado, tu logro en cada audiometría, en orden, con esa atención marcada (verde desde 85 %, ámbar desde 60 %), y debajo un cuadrito por cada paso de la técnica (verde si lo cumpliste, rojo si no), agrupados por prueba: → orden, O X aéreos, < > óseos. Con el mouse encima, cada cuadrito dice qué paso es |
+| **Tu avance en el libro** | Cuántos casos del libro has practicado sobre el total y cuántos capítulos están completos, con una barra; **Ver por capítulo** la despliega |
+| **Tu última atención** | Si fue una audiometría, el logro de tu técnica en gráficos: el anillo con el porcentaje de esa atención; al lado, tu logro en cada audiometría, en orden, con esa atención marcada (verde desde 85 %, ámbar desde 60 %), y debajo un cuadrito por cada paso de la técnica (verde si lo cumpliste, rojo si no), agrupados por prueba. Con el mouse encima, cada cuadrito dice qué paso es |
 
 **Ver mis pacientes** abre tu página personal, *Mis pacientes atendidos*. El botón de arriba a la izquierda (☀) cambia entre tema claro y oscuro.
 
@@ -338,7 +419,7 @@ La primera parte de *Mis pacientes* resume tu avance:
 | Tarjeta | Qué cuenta |
 |---|---|
 | **Pacientes atendidos** | Las atenciones de los prácticos que cerraste; debajo, los intentos de práctica libre |
-| **Tu técnica de audiometría** | El logro promedio de tu técnica y cuántos puntos subiste desde tus primeras audiometrías |
+| **Tu técnica** | El promedio del logro de tu técnica, sumando todos los exámenes de cada atención, y cuántos puntos subiste frente a tus compañeros con los mismos pacientes desde tus primeras atenciones |
 | **Tiempo por paciente** | Lo que demoras normalmente, desde *Atender* hasta cerrar |
 | **Preguntas al paciente** | Las que haces normalmente en la anamnesis |
 | **Informes entregados** | Cuántos informes guardaste, por examen |
@@ -350,13 +431,15 @@ La primera parte de *Mis pacientes* resume tu avance:
 
 Si tu docente fijó objetivos para el curso, aparecen aquí con tu avance: **✓** cuando ya lo cumpliste y un círculo vacío mientras no. Los objetivos que LabSim no puede medir (por ejemplo, explicar el examen al paciente) aparecen solo como texto: esos los revisa tu docente.
 
-### 12.2 Tu técnica, atención por atención
+### 12.2 Tu técnica, atención por atención y por examen
 
 ![Tu técnica de audiometría en cada atención y los pasos que más se te pasan](img/estudiante/web-tecnica-grafico.png)
 
-Cada punto del gráfico es una audiometría, en orden: **verde** desde 85 % de logro, **ámbar** desde 60 % y **rojo** bajo eso. Los huecos son intentos de práctica libre. Pincha un punto para ver qué pasos cumpliste en esa atención.
+Cada punto del gráfico es una atención, en orden, con el logro de todos los exámenes que hiciste: **verde** desde 85 %, **ámbar** desde 60 % y **rojo** bajo eso. Los huecos son intentos de práctica libre. Pincha un punto para ver qué pasos cumpliste en esa atención.
 
-Debajo, **En qué fijarte** junta los pasos de la técnica que más se te pasan y en cuántas audiometrías: *3 de 5* quiere decir que ese paso faltó en 3 de las 5 audiometrías en que correspondía.
+**Por examen** muestra un gráfico chico por cada examen: un punto por cada vez que lo hiciste y cuánto cambió desde la vez anterior.
+
+Debajo, **En qué fijarte** junta los pasos de la técnica que más se te pasan, con la cuenta de en cuántas atenciones faltaron: *5 de 5* quiere decir que ese paso faltó en 5 de las 5 atenciones en que correspondía. Las etiquetas dicen *se repite* (se te pasó en las últimas atenciones) o *mejoró* (lo hiciste bien en las dos últimas).
 
 ## 13. Tus atenciones
 
@@ -364,7 +447,7 @@ Debajo, **En qué fijarte** junta los pasos de la técnica que más se te pasan 
 
 ![Los pacientes que has atendido](img/estudiante/web-lista-atenciones.png)
 
-**Pacientes que has atendido** muestra tus atenciones de los prácticos, de la más nueva a la más antigua. Cada una dice el procedimiento, los minutos con el paciente, las preguntas que le hiciste y el logro de tu técnica, y lleva etiquetas para los informes guardados (*ABR*, *Otoscopia*…), los comentarios de tu docente (*Tu docente comentó (N)*) y los mensajes de la OIRS simulada (*Felicitación* o *Sugerencia de mejora*).
+**Pacientes que has atendido** muestra tus atenciones de los prácticos, de la más nueva a la más antigua. Cada una dice el procedimiento, los minutos con el paciente, las preguntas que le hiciste y el logro de tu técnica (*Técnica N %*, con todos los exámenes de la atención), y lleva etiquetas para los informes guardados (*ABR*, *Otoscopia*…), los comentarios de tu docente (*Tu docente comentó (N)*), los mensajes de la OIRS simulada (*Felicitación* o *Sugerencia de mejora*) y, si corresponde, **⚠ Falta grave** (sección 13.3).
 
 ![La práctica libre: cada intento por separado](img/estudiante/web-practica-libre.png)
 
@@ -376,19 +459,21 @@ Pincha una atención para ver el detalle.
 
 ![Datos de la atención y tu evolución, con los comentarios de tu docente](img/estudiante/web-atencion-datos.png)
 
-**Datos de la atención** tiene el procedimiento, la cita, el tiempo con el paciente y las preguntas que le hiciste. **Tu evolución registrada** es la evolución que escribiste al cerrar. Bajo cada una, en amarillo, los comentarios de tu docente.
+**Datos de la atención** tiene el procedimiento, la cita, el tiempo con el paciente, las preguntas que le hiciste y la línea **Técnica: N %**, con un chip por examen (por ejemplo, *Otoscopía 80 %*); un clic en el chip salta a ese examen en *Pasos de la técnica*. **Tu evolución registrada** es la evolución que escribiste al cerrar. Bajo cada una, en amarillo, los comentarios de tu docente, y debajo de los comentarios una caja **Responder** (*«Responde a tu docente: …»*): lo que escribes le llega a tu docente, igual que en *Mis pacientes* de la app.
 
-### 13.3 Pasos de la técnica de audiometría
+### 13.3 Falta grave y pasos de la técnica
 
-Si la atención tuvo audiometría, esta tarjeta dice qué pasos de la técnica cumpliste: el logro total y, debajo, cada prueba con su porcentaje.
+Si en la atención hiciste algo que no se hace nunca, aparece un recuadro rojo **⚠ Falta grave**, entre tu evolución y los pasos de la técnica. Dice *«En esta atención hiciste algo que no se hace nunca. No descuenta del porcentaje de la técnica: va aparte, y es lo primero que hay que corregir.»* y lista lo que ocurrió, con la hora. Si no hubo ninguna, el recuadro no aparece.
 
-![Los pasos de la técnica, cerrados](img/estudiante/web-atencion-tecnica.png)
+La tarjeta **Pasos de la técnica** dice qué pasos cumpliste: *«Solo de los exámenes que hiciste con el paciente. Abre cada uno para ver qué pasos cumpliste.»* Arriba va el logro total de la atención y debajo un plegable por examen, con su porcentaje. Los exámenes son: ficha del paciente, entrevista, otoscopía, diapasones, audiometría, impedanciometría, emisiones otoacústicas, PEATC (ABR), AABR, ASSR, ECochG, latencia media (MLR), corticales (CAEP), P300, MMN, cVEMP, oVEMP y polisomnografía; solo aparecen los que hiciste.
 
-Pincha una prueba para abrirla:
+![Los pasos de la técnica, con un plegable por examen](img/estudiante/web-atencion-tecnica.png)
 
-![Una prueba abierta: cada paso, lo que hiciste y los umbrales que obtuviste](img/estudiante/web-atencion-tecnica-abierta.png)
+Pincha un examen para abrirlo:
 
-Cada paso lleva **✓** si lo cumpliste o **!** si hay que revisarlo y, en gris, lo que hiciste (por ejemplo, *Se partió en 1 kHz a 40 dB HL* o *No se repitió 1 kHz*). Las reglas por oído van bajo **OD** y **OI**. La tabla final compara cada umbral que obtuviste con la audición del paciente:
+![Un examen abierto: cada paso y lo que hiciste](img/estudiante/web-atencion-tecnica-abierta.png)
+
+Cada paso lleva **✓** si lo cumpliste o **!** si hay que revisarlo y, en gris, lo que hiciste (por ejemplo, *Tasa de estimulación (est/s): 21,1 | 81,1. Las 3 curvas.*). La audiometría se divide en secciones: *Orden de las pruebas*, *Pruebas que correspondían*, *Umbrales aéreos*, *Umbrales óseos*, *Enmascaramiento*, *Tinnitumetría*, *Logoaudiometría*, *LDL (umbral de molestia)*, *Reclutamiento (SISI, Fowler, Reger, IWA)*, *Deterioro tonal* y *Stenger*; las reglas por oído van bajo **OD** y **OI**. La tabla final de la audiometría compara cada umbral que obtuviste con la audición del paciente:
 
 | Resultado | Qué significa |
 |---|---|
@@ -398,6 +483,8 @@ Cada paso lleva **✓** si lo cumpliste o **!** si hay que revisarlo y, en gris,
 | **No verificó 2/3 ni 3/5** | No confirmaste el umbral antes de cambiar de frecuencia |
 
 ### 13.4 Informes, mensajes, ficha y conversación
+
+Las tarjetas siguen este orden: *Ficha de estudio* (solo en práctica), *Datos de la atención*, *Tu evolución registrada*, *Falta grave* (si hubo), *Pasos de la técnica*, *Tus informes*, *Mensajes recibidos*, *Ficha clínica* y *Conversación con el paciente*.
 
 ![Tus informes, con su PDF](img/estudiante/web-atencion-informes.png)
 
@@ -411,7 +498,7 @@ Cada paso lleva **✓** si lo cumpliste o **!** si hay que revisarlo y, en gris,
 
 ![La conversación, con un comentario de tu docente en amarillo](img/estudiante/web-atencion-conversacion.png)
 
-**Conversación con el paciente** es la entrevista completa. Los globos amarillos son comentarios de tu docente sobre ese turno en particular.
+**Conversación con el paciente** es la entrevista completa. Los globos amarillos son comentarios de tu docente sobre ese turno en particular. Si el paciente venía acompañado, cada globo lleva el nombre de quien habló.
 
 En un intento de **práctica libre**, la primera tarjeta es la **Ficha de estudio**, si tu docente la dejó disponible:
 
@@ -419,7 +506,7 @@ En un intento de **práctica libre**, la primera tarjeta es la **Ficha de estudi
 
 ## 14. Los informes y la ficha de estudio en PDF
 
-Cada informe en PDF tiene los datos del paciente, quién lo hizo (*Evaluador*) y la fecha, y después lo que guardaste en el equipo: las curvas y sus valores, los hallazgos y tu conclusión.
+Cada informe en PDF (ABR, otoscopía y diapasones, ASSR, corticales, los equipos de nariz, la polisomnografía y el CPAP, entre otros) tiene los datos del paciente, quién lo hizo (*Evaluador*) y la fecha, y después lo que guardaste en el equipo: las curvas y sus valores, los hallazgos y tu conclusión.
 
 ![Informe de ABR](img/estudiante/web-informe-abr.png) ![Informe de otoscopía](img/estudiante/web-informe-otoscopia.png)
 
@@ -431,7 +518,7 @@ La **ficha de estudio** tiene los resultados del caso, para comparar con lo que 
 
 # Parte IV — Box Audiología
 
-Los equipos de la audiología: **A** audiómetro, **AC** acumetría, **OT** otoscopía y **Z** impedanciómetro.
+Los equipos de la audiología: **OT/AC** otoscopía y acumetría, **A** audiómetro y **Z** impedanciómetro.
 
 ![Los botones del Box Audiología, con una atención abierta](img/estudiante/barra-audiologia.png)
 
@@ -475,13 +562,20 @@ El audiómetro tiene **dos canales**: el **canal 1** a la izquierda y el **canal
 
 Los límites de intensidad son los del equipo: la vía aérea va de -15 a 100 dB HL (120 con *Ext. Rango*) y la vía ósea tiene máximos más bajos en los graves.
 
+Los botones **Simultáneo** (en *Salida*) y **C. libre** (en *Transductor*) están deshabilitados: todavía no están disponibles.
+
+**Pacientes menores de 3 años.** Con un paciente de menos de 3 años el audiómetro no se abre: en su lugar aparece **Audiometría no realizable**, con el texto *«El paciente tiene {edad}. Un bebé no levanta la mano ni repite palabras ni dice dónde escucha un sonido: la audiometría no se puede realizar.»* El intento queda registrado.
+
+![El aviso de un bebé](img/estudiante/audiometro-bebe.png)
+
+
 ## 16. Las instrucciones al paciente
 
 El paciente responde según la **última instrucción** que le diste. Las instrucciones están a la **izquierda del audiómetro**, en la misma ventana, y se le dicen con **Talkback**.
 
 ![El audiómetro con los comandos de voz a la izquierda](img/estudiante/audiometro-con-comandos.png)
 
-1. Elige la instrucción. Debajo de cada una dice en qué prueba se usa (*Carhart*, *SISI*, *LDL*...). También puedes buscarla por la prueba: escribe *sisi* en **Buscar frase** y aparece *Cambie de volumen*.
+1. Elige la instrucción. Las frases están en tres grupos: **PREPARAR**, **INSTRUCCIONES** y **PREGUNTAS**. A la derecha de cada una dice en qué prueba se usa (*Carhart*, *SISI*, *LDL*...). También puedes buscarla por la prueba: escribe *sisi* en **Buscar frase…** y aparece *Cambie de volumen*. Arriba se ve la frase elegida y, al lado, **Silencio**.
 2. Presiona **Talkback** en el audiómetro. Recién ahí el paciente recibe la instrucción.
 3. **Silencio** suelta la instrucción elegida.
 
@@ -503,6 +597,8 @@ El paciente responde según la **última instrucción** que le diste. Las instru
 | **Igual de fuerte que su ruido** | Tinnitumetría: intensidad | Levanta la mano cuando el sonido suena igual de fuerte que su acúfeno |
 | **Solo escuche el mío** | Tinnitumetría: NME (y de ahí la inhibición residual) | Dice *«Ahora solo escucho el suyo»* cuando el sonido le tapa el acúfeno: ese nivel es el NME |
 | **Un minuto de sonido**, luego **¿Cómo está su ruido?** | Tinnitumetría: inhibición residual | Con el sonido ya apagado, dice cómo quedó su acúfeno |
+
+Las **preguntas** (*¿Escucha?*, *¿Dejó de escuchar?*, *¿Muy fuerte?*, entre otras) se contestan sin reemplazar la instrucción vigente.
 
 > Cualquier otra instrucción **reemplaza** la anterior. Las **preguntas** y el aviso **Ruido en el otro oído** no: el paciente sigue con la instrucción que tenía. Si después de *Pitos fuertes* le preguntas *Molesto ¿o?*, contesta y sigue respondiendo a la LDL.
 
@@ -551,69 +647,110 @@ Todas se hacen con el audiómetro y la instrucción de la tabla de la sección 1
     - Un paciente sin acúfeno se extraña al terminar la instrucción (*«¿Qué ruido?»*), dice que no tiene con qué comparar y no levanta la mano.
 - **Stenger**: instrucción *Colocar fonos*, la misma de los umbrales (al paciente no se le anuncia nada distinto). Los dos canales en *Tono*, uno a cada oído, sonando a la vez. El paciente levanta la mano si oye un pito.
 
-## 20. Acumetría
+## 20. Otoscopía y diapasones (OT/AC)
 
-**AC** abre la acumetría con diapasones de **500 Hz** y **1000 Hz**. Abajo de cada prueba, un registro va mostrando lo que haces y lo que contesta el paciente.
+**OT/AC** abre una sola ventana, a pantalla completa, con dos pestañas arriba: **Examen** e **Informe**.
 
-![Rinne: mastoides, pabellón y la pregunta](img/estudiante/acumetria-rinne.png)
+![La pestaña Examen: las frases a la izquierda, la cabeza del paciente al centro y el panel a la derecha](img/estudiante/ot-ac-otoscopio.png)
 
-**Rinne** (pestaña *Rinne*):
+En **Examen** hay tres áreas:
 
-1. Elige el **diapasón** y el **oído**.
-2. **Apoyar en mastoides (vía ósea)**.
-3. **Presentar frente al pabellón (vía aérea)**.
-4. **Preguntar: ¿dónde lo escuchas más fuerte?**
+- **Izquierda**: las frases que le dices al paciente, en tres grupos (*PREPARAR*, *INSTRUCCIONES* y *PREGUNTAS*). Tocar una frase la dice, sin pasar por Talkback. La prueba a la que sirve cada frase va a la derecha de la frase.
+- **Centro**: la **cabeza** del paciente. Abajo, las herramientas **Girar**, **Traccionar**, **Otoscopio** y **Diapasón**, las vistas **Frente**, **Oído derecho**, **Oído izquierdo**, **Arriba** y **Atrás**, y una línea de pista que dice qué hace la herramienta elegida. Con **Girar**, arrastras la cabeza para darle vuelta.
+- **Derecha**: el panel de lo que estás haciendo, con las secciones **ESPÉCULO**, **PABELLÓN**, **OTOSCOPIO**, **DIAPASÓN** y **CONVERSACIÓN**.
 
-**Weber** (pestaña *Weber*): elige el diapasón y **Apoyar en la frente / vértex**. El paciente dice en qué oído lo escucha más fuerte, o si lo escucha igual.
+### 20.1 Otoscopía
 
-![Weber](img/estudiante/acumetria-weber.png)
+1. Elige la herramienta **Otoscopio**. *«Lleva el mouse al conducto: lo que se ve aparece ahí. Muévelo un poco para recorrer.»*
+2. En **ESPÉCULO**, elige **Pediátrico** o **Adulto**. El de adulto no entra en el conducto de un niño pequeño (*«El espéculo de adulto no entra en este conducto.»*).
+3. Con el mouse sobre el conducto, el otoscopio aparece en la oreja y, en un disco, lo que se ve por él. Al moverte un poco recorres el campo; el panel dice *«En el conducto derecho/izquierdo»* o *«Fuera del oído»*.
+4. Con la herramienta **Traccionar**, arrastras desde la oreja hacia donde quieras tirar del pabellón. El panel dice *«Tirando del pabellón…»* mientras lo mantienes y *«Suelto»* al soltarlo; **Soltar el pabellón** lo suelta. Según cómo tires del pabellón, cambia cuánto del campo tapa la pared del conducto.
+5. Las frases de otoscopía son *Explicar la otoscopía*, *Quédese quieto*, *Incline la cabeza* y *Avíseme si le molesta*.
 
-LabSim no te da el resultado: la interpretación la concluyes tú con lo que contestó el paciente.
+### 20.2 Diapasones
 
-## 21. Otoscopía
+![El diapasón apoyado en la mastoides, con la barra de vibración](img/estudiante/ot-ac-diapason.png)
 
-**OT** abre el otoscopio, con un visor para cada oído.
+No hay botones de Rinne ni de Weber: la prueba la haces tú con **dónde** pones el diapasón y **qué** le dices al paciente.
 
-- Mueve el mouse sobre el visor para **mirar por el otoscopio**: se ve un círculo de luz que sigue al cursor; fuera del visor, todo queda negro.
-- **Cono pediátrico** o **Cono adulto** cambia el tamaño del campo que se ve.
+1. En **DIAPASÓN**, elige **512 Hz** o **1024 Hz**.
+2. **Golpear el diapasón**: suena y vibra. La barra de vibración se vacía con el tiempo y el panel dice *«Quieto, sin golpear.»*, *«Vibrando · N s desde el golpe»* o *«Ya no vibra: hay que golpearlo de nuevo.»*
+3. Elige la herramienta **Diapasón** y haz clic en la piel: ahí se apoya. Sobre la mastoides se apoya en el hueso; frente a la oreja, sin tocar, queda frente al pabellón; en la frente o el vértex, queda en la línea media.
+4. Dile al paciente la frase que corresponda: *Explicar los diapasones* (PREPARAR); *Avíseme si lo escucha*, *Compare dónde suena más fuerte*, *Dígame dónde lo escucha* (INSTRUCCIONES); *¿Lo escucha?*, *¿Lo sigue escuchando?*, *¿Lo escucha o lo siente vibrar?*, *¿Dónde lo escuchó más fuerte?*, *¿Igual en los dos oídos?* (PREGUNTAS).
+5. **Retirar el diapasón** lo saca de la piel. Se puede preguntar también después de retirarlo.
 
-![El otoscopio: con el mouse sobre cada visor se ve la membrana de ese oído](img/estudiante/otoscopio.png)
+Sin una instrucción, el paciente dice *«¿Y qué tengo que hacer?»*. Con la instrucción de Rinne o de Weber, no habla solo: contesta cuando se le pregunta. En **CONVERSACIÓN** queda lo que le dijiste y lo que contestó.
 
-En la pestaña **Informe** marcas lo que viste:
+### 20.3 El informe
 
-![El informe de otoscopía: hallazgos por cuadrante y conducto](img/estudiante/otoscopia-informe.png)
+![La pestaña Informe: otoscopía por oído y diapasones](img/estudiante/ot-ac-informe.png)
 
-1. Elige el hallazgo (**Retracción**, **Perforación**, **Efusión**, **Timpanoesclerosis**, **Colesteatoma**, **Inflamación**, **Tubo**, **Miringitis**).
+La pestaña **Informe** tiene dos secciones, una debajo de la otra.
+
+**Otoscopía**, con un panel para el **Oído derecho** y otro para el **Oído izquierdo**:
+
+1. Elige el hallazgo en **HALLAZGO A MARCAR** (**Retracción**, **Perforación**, **Efusión**, **Timpanoesclerosis**, **Colesteatoma**, **Inflamación**, **Tubo**, **Miringitis**).
 2. Haz clic en el cuadrante del esquema donde lo viste (AS, AI, PI, PS o la pars flácida, PF). Puedes poner varios hallazgos en un cuadrante; otro clic con el mismo hallazgo lo quita. Sin hallazgo elegido, el clic vacía el cuadrante.
 3. Marca el **conducto auditivo externo** (*Normal*, *Cerumen*, *Edema*, *Otorrea*, *Exostosis*) y escribe tus **observaciones**.
 
 **Limpiar marcas** borra el esquema de ese oído.
 
-## 22. Impedanciómetro
+**Diapasones**: una grilla **RINNE**, con una casilla por oído y por diapasón (un clic la cicla: vacía → (+) → (−) → FN → vacía; el tooltip dice *«Clic: (+), otra vez (−), otra vez FN (falso negativo), otra vez vacío»*), y otra **WEBER**, con flechas izquierda, centro y derecha por diapasón (una sola marcada).
 
-**Z** abre el impedanciómetro. Las teclas bajo la pantalla cambian de función según la pantalla; su nombre aparece en la fila de abajo de la pantalla.
+LabSim no te da el resultado: la interpretación la concluyes tú con lo que contestó el paciente.
 
-### 22.1 Timpanometría
+### 20.4 Pacientes menores de 3 años
 
-![Un timpanograma: compliance, presión, volumen y gradiente](img/estudiante/impedanciometro-timpanograma.png)
+La acumetría no se hace en un bebé: en vez de las secciones de diapasón aparece **Acumetría no realizable**. La otoscopía sí se puede hacer.
 
-1. Elige la sonda (**226 Hz** o **1000 Hz**) y el oído con **OD/OI**.
+## 21. Impedanciómetro
+
+**Z** abre el impedanciómetro a pantalla completa, en tres partes: las **instrucciones al paciente** a la izquierda, el **equipo** al centro y el **paciente** a la derecha. Las teclas bajo la pantalla cambian de función según la pantalla; su nombre aparece en la fila de abajo de la pantalla. La perilla rotula lo que mueve: **Leak** (timpanograma), **dB** (reflejos y decay) o **daPa** (ETF).
+
+![El impedanciómetro con la sonda en el OD y el fono en el otro oído](img/estudiante/impedanciometro-timpanograma.png)
+
+### 21.1 Montar al paciente
+
+Antes de medir hay que montarlo, en este orden:
+
+1. **Elige la oliva.** En **OLIVAS DE LA SONDA** hay un set de siete tamaños (7, 9, 11, 13, 15, 17 y 19 mm). La sonda no entra sin oliva.
+2. **Pon la sonda en el oído** a medir: elige la herramienta **Sonda** y haz clic en el conducto (*«Clic en el conducto: ahí va la sonda.»*).
+3. **Pon el fono contralateral** en el otro oído: herramienta **Fono** y clic en la oreja (*«Clic en la oreja: ahí va el fono; el cintillo apoya en la otra sien.»*).
+4. Mide; después da vuelta la sonda y mide el otro oído. Para cambiar la oliva hay que sacar la sonda del oído (**✕ Sacar**, en la sección **PUESTO**, que lista *Sonda* y *Fono contra*).
+
+Las vistas **Derecho**, **Frente** e **Izquierdo** y la herramienta **Girar** mueven la cabeza. Las instrucciones al paciente son *Explicar el examen*, *Colocar sonda*, *Colocar fono contralateral* (PREPARAR); *No hablar ni tragar*, *Sonidos fuertes*, *Sonido largo*, *Trague tres veces*, *Trague una vez* (INSTRUCCIONES); *¿Le molesta la presión?*, *¿Tragó recién?*, *¿Está bien?* (PREGUNTAS). Tocar la frase la dice.
+
+El **oído que se mide es el de la sonda**: al meterla en un oído, el equipo pasa a ese oído. Si falta algo, la pantalla lo dice y no mide:
+
+![SONDA ABIERTA: la sonda no está en el oído](img/estudiante/z-sonda-abierta.png)
+
+| Pantalla | Qué falta |
+|---|---|
+| **SONDA ABIERTA** (*la sonda no está en el oído*) | Poner la sonda, con una oliva, en el oído |
+| **FUGA** (*la oliva no sella el conducto*) | Cambiar la oliva por otra que selle |
+| Reflejo contralateral sin respuesta | Poner el fono contralateral en el otro oído |
+
+Si metes la sonda (o el auricular) en un oído que el caso marca como no realizable, la pantalla muestra el aviso **FALTA GRAVE** con el detalle. El equipo queda fuera de uso en esa atención.
+
+### 21.2 Timpanometría
+
+1. Elige la sonda (**226 Hz** o **1000 Hz**). El oído lo define la sonda puesta.
 2. **Estimulo** (o la tecla **V**): la curva se dibuja con el tono de la sonda. Otro clic la detiene.
 3. Ajusta el pico con las teclas **<--** y **-->**: la presión, la compliance y el gradiente se recalculan.
 
 Las otras teclas cambian la dirección del barrido, la escala (en cc) y los límites del barrido (en daPa). A la derecha de la curva: *Compliance*, *Presure*, *Volume* y *Gradient*.
 
-### 22.2 Reflejos
+### 21.3 Reflejos
 
 ![Un reflejo ipsilateral del OD a 500 Hz, presente a 90 dB](img/estudiante/impedanciometro-reflejos.png)
 
 1. **Reflejos**, y elige **IPSI** o **CONTRA** (también con un clic sobre la pantalla).
 2. Elige la frecuencia con la primera tecla (*NBN* solo existe en CONTRA).
-3. Ajusta la intensidad con la perilla (de a 5 dB) y presiona **Inicio**: se dibuja la respuesta.
+3. Ajusta la intensidad con la perilla (de a 5 dB) y presiona **Inicio**: se dibuja la respuesta. Los botones **Presión** mueven la presión del conducto de a 10 daPa.
 
 Cuando hay reflejo, la curva baja mientras dura el tono y vuelve a la línea base al terminar, y el equipo anota en la tabla (*Threshold*) la intensidad que usaste. Sin reflejo, la curva queda plana.
 
-### 22.3 Tone Decay
+### 21.4 Tone Decay
 
 ![Tone Decay: la contracción durante los 10 s y lo que queda de ella](img/estudiante/impedanciometro-decay.png)
 
@@ -623,9 +760,9 @@ Cuando hay reflejo, la curva baja mientras dura el tono y vuelve a la línea bas
 
 La curva muestra la contracción durante los 10 s y, a la derecha, cuánto de la amplitud inicial queda a los **5 s** y a los **10 s**. Si no hay reflejo a esa intensidad, la curva queda plana y no hay porcentaje.
 
-### 22.4 Función tubaria (ETF)
+### 21.5 Función tubaria (ETF)
 
-La pantalla **ETF** tiene dos pruebas; la primera tecla (**Prueba**) cambia entre ellas. Cuál corresponde lo decides tú, según lo que viste en la otoscopía y en el timpanograma.
+La pantalla **ETF** tiene dos pruebas; la primera tecla (**Prueba**) cambia entre ellas. Cuál corresponde lo decides tú, según lo que viste en la otoscopía y en el timpanograma. La perilla rotula **daPa**.
 
 **Membrana íntegra.** Se comparan timpanogramas antes y después de tragar con el conducto presurizado:
 
@@ -635,11 +772,11 @@ La pantalla **ETF** tiene dos pruebas; la primera tecla (**Prueba**) cambia entr
 2. **+400 trag**: el equipo presuriza el conducto a +400 daPa, el paciente traga y se repite el timpanograma (amarillo).
 3. **-400 trag**: lo mismo con -400 daPa (verde).
 
-A la derecha queda la presión del pico de cada timpanograma. Las diferencias son de pocos daPa: compáralas con cuidado.
+A la derecha quedan la presión del pico de cada timpanograma y una fila **Dif. máx**. Las diferencias son de pocos daPa: compáralas con cuidado.
 
 **Membrana perforada (o con tubo).** Se presuriza el conducto y el paciente traga:
 
-1. Con la perilla, elige la presión (por ejemplo, -200 o +200 daPa).
+1. Con la perilla, elige la presión (de -400 a +200 daPa; por ejemplo, -200 o +200). Sin presión la prueba no arranca: la pantalla dice **PRESURICE EL CONDUCTO** y pide girar el dial y volver a **Inicio**.
 2. **Inicio**: durante 10 s el paciente traga tres veces (las líneas *trague*).
 
 ![ETF con membrana perforada: la presión del conducto con cada deglución](img/estudiante/impedanciometro-etf-perforada.png)
@@ -654,48 +791,74 @@ Los equipos de electrofisiología: **ABR**, **AABR**, **VEMP** y **EOAS**. Estos
 
 ![Los botones del Box Electrofisiología](img/estudiante/barra-electrofisiologia.png)
 
-## 23. ABR
+## 22. ABR
 
-![El ABR: parámetros a la izquierda, curvas al centro, valores a la derecha y el registro abajo](img/estudiante/abr.png)
+La ventana del ABR tiene cuatro pestañas principales: **Electrodos**, **Gráficos**, **Latencia/Intensidad** y **Conclusiones**. Al abrir un paciente, parte en **Electrodos**: sin electrodos puestos no hay registro. El panel de la izquierda tiene dos fichas, **Configuración** y **Marcas**; abajo, el monitor **PRUEBA** (EEG y FSP), que se muestra u oculta con **Mostrar monitor ▴ / Ocultar monitor ▾**.
 
-La ventana del ABR tiene:
+![El ABR: configuración a la izquierda, curvas al centro y la pestaña Latencia/Intensidad arriba](img/estudiante/abr.png)
 
-- **Parámetros** (izquierda): la prueba, el estímulo, la polaridad, la intensidad, el masking, la tasa, los filtros, las promediaciones y el lado.
-- **Gráficos** (centro): las curvas de OD (rojo) y OI (azul). Cada curva nueva se apila debajo de la anterior, con su intensidad al costado.
-- **Valores** (derecha): las latencias y amplitudes que marcas, y los interpicos que se calculan solos.
-- **Prueba** (abajo): el **EEG** en vivo, el **FSP** y el ruido residual de la curva que se está registrando.
+### 22.1 El montaje: la pestaña Electrodos
 
-### 23.1 Configurar el equipo
+![La pestaña Electrodos: la cabeza del paciente, el panel de electrodos, fonos e impedancias](img/estudiante/abr-electrodos.png)
 
-El equipo **no viene configurado**: la tasa y las promediaciones arrancan al azar, y configurarlo es parte del examen.
+Se ve la **cabeza** del paciente, que se gira arrastrando con **Girar**, y un panel a la derecha. Debajo de la cabeza están las herramientas **Girar**, **Alcohol**, **Gel exfoliante**, **Electrodo** y **Fono**, y las vistas **Frente**, **Derecha**, **Izquierda**, **Arriba** y **Atrás**. Una línea de pista dice qué hace la herramienta elegida (por ejemplo, *«Pasa el algodón con alcohol: arrastra sobre la piel.»* o *«Clic en la piel pone el electrodo elegido.»*).
 
-- **Prueba**: **ABR** o **ECochG** (sección 24). Las demás aparecen como *en desarrollo*.
-- **Estímulo**: *Click*, *CE-Chirp*, *CE-Chirp LS*, *NB CE-Chirp LS* (500 Hz a 4 kHz) y *Burst* (500 Hz a 4 kHz).
+El panel de la derecha tiene:
+
+| Sección | Qué hace |
+|---|---|
+| **CANALES** | **1 canal** o **2 canales** |
+| **ELECTRODO** | **Activo (+)**, **Referencia (−)**, **Ref. derecha (−)**, **Ref. izquierda (−)** y **Tierra**: eliges cuál vas a poner. Cada uno tiene su **✕** para sacarlo |
+| **FONOS DE INSERCIÓN** | **Rojo (OD)** y **Azul (OI)**, cada uno con el selector de oliva **Adulto / Infantil**, el botón **Comprimir** (se mantiene apretado para enrollar la espuma) con una barra de cuánto va enrollada, y su **✕** |
+| **NORMA** | **10-20** o **10-10**, y **Ver puntos** |
+| **IMPEDANCIAS** | **Medir**; por electrodo, el valor en kΩ, una barra y **Sacar** (saca el electrodo para volver a preparar la piel) |
+
+Para cada electrodo, el orden es: preparar la piel (**Alcohol**, **Gel exfoliante**, arrastrando sobre la piel), elegir el electrodo, ponerlo con un clic y **Medir**. Para un fono: elegir **Rojo** o **Azul** y la oliva, mantener apretado **Comprimir** y hacer clic en el conducto antes de que la espuma se expanda. El pie de la sección de impedancias dice el límite del equipo (*«Cada electrodo bajo N kΩ y entre ellos menos de M kΩ de diferencia.»*) y, tras medir, la diferencia y si quedó *«Listo para registrar»* o *«Fuera de norma»*.
+
+- **Sacar todos** saca todos los electrodos. **Volver a empezar** (se habilita después de preparar, poner y medir) pregunta si seguir, deja la piel nueva y queda registrado; al tercer intento, LabSim deja los electrodos puestos sobre piel preparada y los fonos los pones tú.
+- Si pones una oliva de adulto a un bebé (menos de 3 años), aparece **¡El bebé está llorando!**: el fono no entra y el bebé se despierta; hay que usar la oliva infantil y volver a pedir que lo duerman (sección 7.4).
+- Lo puesto se guarda solo con la atención y viaja en el informe. Si tu docente reinicia el montaje, aparece un aviso: *«El docente reinició el montaje: la piel está nueva y sin electrodos ni fonos.»*
+
+### 22.2 Configurar el equipo
+
+El equipo **no viene configurado**: la tasa y las promediaciones arrancan al azar, y configurarlo es parte del examen. La ficha **Configuración** tiene:
+
+- **Prueba**: **ABR**, **ASSR**, **MLR**, **P300**, **MMN**, **ECochG** y **CAEP** (el *Stacked ABR* no está disponible). Cada prueba deja habilitados solo los controles que usa; los demás se ven grises. ASSR y los corticales están en las secciones 22.6 y 22.7; la electrococleografía, en la sección 23.
+- **Estímulo**: *Click*, *CE-Chirp*, *CE-Chirp LS*, *NB CE-Chirp LS* (500 Hz, 1, 2 y 4 kHz) y *Burst* (500 Hz, 1, 2 y 4 kHz).
 - **Polaridad**: *Alternada*, *Condensación* o *Rarefacción*.
-- **Archivo → Párametros Avanzados**: el transductor, el montaje, la ventana, la ganancia, los filtros y, en la pestaña *Registro*, los **electrodos**: la posición y la impedancia de cada uno (activo, referencias y tierra).
+- La intensidad, el masking, la tasa, los filtros (*Pasa Bajo*, *Pasa Alto*), las promediaciones y el lado. **Pinzar tubo**, **Atenuador**, **Iniciar** y **Detener**.
+- **Parámetros avanzados…**, al pie de la ficha: abre un diálogo con tres pestañas.
 
-![Parámetros avanzados: la pestaña Registro con los electrodos](img/estudiante/abr-avanzados-2.png)
+![Parámetros avanzados: la pestaña Estímulo](img/estudiante/abr-avanzados-1.png)
 
-### 23.2 Registrar
+| Pestaña | Qué tiene |
+|---|---|
+| **Estímulo** | Duración del click, envolvente y ventana del burst, unidad de nivel, jitter, presentación, ruido y offset de enmascaramiento, oddball |
+| **Registro** | Transductor, *Electrodo del ECochG* (solo en ECochG), ventana, ganancia, notch, pendiente del filtro, muestreo |
+| **Promediación** | Rechazo de artefacto, ruido residual objetivo, criterio de detección, tipo de promediación, parada automática, ventana del FSP, suavizado |
+
+Los electrodos no se ponen aquí: se ponen en la pestaña **Electrodos** (sección 22.1).
+
+### 22.3 Registrar
 
 1. **Iniciar**. La curva se registra en vivo; la línea de arriba dice cuántos barridos van, el FSP, el ruido y si hay rechazo.
 2. **Pausar** / **Continuar** o **Detener**; si no, termina sola.
 3. Cambia la intensidad (o el lado) y vuelve a **Iniciar** para la siguiente curva.
 
-Mira el **EEG** abajo: si el paciente está inquieto o un electrodo está mal, se nota ahí antes de promediar.
+Mira el **EEG** abajo: si el paciente está inquieto o un electrodo está mal, se nota ahí antes de promediar. Las curvas de OD son rojas y las de OI azules; cada curva nueva se apila debajo de la anterior, con su intensidad al costado. Los botones **+** y **-** agrandan o achican las curvas.
 
-### 23.3 Marcar las ondas
+### 22.4 Marcar las ondas
 
 Cada gráfico tiene dos banderas verticales que se arrastran: **A** y **A'**.
 
 1. Elige la curva con un clic en **su etiqueta de intensidad** (el recuadro a la derecha de la curva).
 2. Lleva la bandera **A** al pico de la onda.
-3. En la tabla **Valores**, haz clic en la celda **Latencia** de esa onda: se escribe la latencia y aparece la flecha sobre la curva.
+3. En la tabla de la ficha **Marcas**, haz clic en la celda **Latencia** de esa onda: se escribe la latencia y aparece la flecha sobre la curva.
 4. Para la amplitud, deja **A** en el pico y **A'** en el valle siguiente, y haz clic en **Amplitud**.
 
-Los interpicos (I-V, III-V, I-III) y la relación V/I se calculan solos; lo que queda fuera de la norma se pinta en rojo. Con el botón derecho sobre el gráfico: *Eliminar curva*, *Eliminar marcas* y *Suavizar*. Los botones **+** y **-** agrandan o achican las curvas.
+Los interpicos (I-V, III-V, I-III) y la relación V/I se calculan solos; lo que queda fuera de la norma se pinta en rojo. Con el botón derecho sobre el gráfico: *Eliminar curva*, *Eliminar marcas* y *Suavizar*.
 
-### 23.4 Latencia/intensidad y conclusiones
+### 22.5 Latencia/intensidad y conclusiones
 
 La pestaña **Latencia/Intensidad** grafica las latencias que marcaste contra la intensidad, sobre la banda normal.
 
@@ -705,9 +868,34 @@ En **Conclusiones** escribes la **Descripción** y la **Conclusión** del examen
 
 Si el paciente tiene un ABR de una atención anterior, arriba aparece **Sesión:** con las sesiones anteriores: elegir una la muestra **solo para mirar**.
 
-## 24. Electrococleografía
+### 22.6 ASSR
 
-La electrococleografía vive dentro del ABR: en **Prueba**, elige **ECochG**. El equipo cambia a un montaje timpánico y una ventana de 10 ms, y la tabla de valores cambia a la del ECochG.
+En **Prueba**, elige **ASSR**. Los gráficos de curvas se reemplazan por un panel propio:
+
+![El ASSR: tabla por portadora, rastro, espectro, vectores y audiograma estimado](img/estudiante/abr-assr.png)
+
+- Una **tabla** con una fila por oído y portadora: *Oído*, *Portadora*, *Mod. (Hz)*, *Nivel (dB HL)*, *Épocas*, *Amp. (nV)*, *Ruido (nV)*, *F*, *p* y *Estado*.
+- Cuatro gráficos: **Rastro** (con el selector *Promedio y componente / Época cruda (última)*), **Espectro (FFT)**, **Vectores de la portadora elegida** y **Audiograma estimado (dB eHL)**.
+- **Niveles automáticos**: baja 10 dB tras una respuesta y sube 10 dB tras un «sin respuesta» concluyente, por portadora. **Reiniciar registro** vuelve a empezar.
+- **Corrección a eHL (dB)**, por frecuencia, y la fila **Umbral estimado (dB eHL)**.
+
+El panel avisa el estado del registro: *«SIN ELECTRODOS · no entra ninguna época»*, *«todas las portadoras terminaron»* o *«se llegó al límite de épocas»*. En una sesión anterior dice *«Registro guardado, solo lectura»*. La pestaña **Latencia/Intensidad** pasa a llamarse **Umbrales**.
+
+### 22.7 Latencia media y tardía: MLR, CAEP, P300 y MMN
+
+En **Prueba**, elige **MLR**, **CAEP**, **P300** o **MMN**. Las ventanas son más largas (MLR hasta 200 ms, CAEP y MMN hasta 800 ms, P300 hasta 1000 ms) y los combos de filtros traen valores propios (pasa-alto 0,5 y 1 Hz; pasa-bajo 30, 100 y 300 Hz).
+
+![MLR: los tres canales de cada oído y las marcas Na, Pa, Nb y Pb](img/estudiante/abr-mlr.png)
+
+En **P300** y **MMN** aparece el selector **Tarea**: *Sin instrucción*, *Pasiva: video sin sonido*, *Contar los raros* y *Apretar botón con el raro*. La tarea elegida queda en el informe, junto con el conteo o los aciertos.
+
+![P300: el selector Tarea y las marcas N1, P2, N2 y P3](img/estudiante/abr-p300-tarea.png)
+
+Las marcas van en la ficha **Marcas**, con un botón por prueba (MLR: *Latencia Na-Pa* y *Amplitud Na-Pa*; CAEP: *Latencia N1-P2* y *Amplitud N1-P2*; P300: *N1-P2 y P3*; MMN: *MMN*). Se marcan como en la electrococleografía: bandera **A** más el botón. La tabla compara el **Efecto electrodo (C3/C4)** y el **Efecto oído (OD/OI)**.
+
+## 23. Electrococleografía
+
+La electrococleografía vive dentro del ABR: en **Prueba**, elige **ECochG**. El montaje se arma en la pestaña **Electrodos** (sección 22.1): el electrodo activo se pone donde lo dejes, y el registro sale de ahí. El combo **Electrodo del ECochG**, en *Parámetros avanzados → Registro*, dice cuál es. La tabla de valores cambia a la del ECochG.
 
 ![ECochG: la curva marcada y la tabla con la razón PS/PA](img/estudiante/ecochg.png)
 
@@ -719,19 +907,19 @@ La tabla calcula la amplitud del PS y del PA, la **razón PS/PA**, la razón de 
 
 Cambiar de prueba no borra nada: el ABR y el ECochG se guardan por separado.
 
-## 25. AABR
+## 24. AABR
 
 **AABR** es el equipo de tamizaje automatizado.
 
 ![El AABR después de tamizar un oído](img/estudiante/aabr.png)
 
-1. Revisa la **configuración del equipo** a la izquierda (oído, estímulo, nivel, criterio). **Restaurar valores de fábrica** la devuelve a la original.
-2. **Iniciar**. El equipo hace solo los cuatro pasos: **1 · Sonda**, **2 · Impedancias**, **3 · Registro** y **4 · Resultado**.
+1. Revisa la **configuración del equipo** a la izquierda: el oído (**OD** / **OI**), el transductor, el estímulo, el nivel y la tasa; el registro (*Barridos máx.*, *Criterio FSP*, *Rechazo*, *Pasa-alto*, *Pasa-bajo*) y la casilla **Parar al cruzar el criterio**. **Valores de fábrica** la devuelve a la original.
+2. **Iniciar**. El equipo hace solo los cuatro pasos: **Sonda**, **Impedancias**, **Registro** y **Resultado**. **Detener** lo interrumpe.
 3. El resultado sale en grande: **PASA** o **REFIERE**.
 
-Si la sonda no sella, se detiene en el paso 1: acomódala y vuelve a iniciar. En **Informe**, el resultado de cada oído queda precargado; completa las **observaciones del registro** y la **conducta**.
+Si la sonda no sella, se detiene en el primer paso: acomódala y vuelve a iniciar. En **INFORME** hay un combo por oído (**No realizado**, **PASA** o **REFIERE**) y los campos *Observaciones del registro* y *Conducta*.
 
-## 26. Emisiones otoacústicas
+## 25. Emisiones otoacústicas
 
 **EOAS** abre el emisor otoacústico, con una pestaña por prueba: **TEOAE**, **DPOAE**, **SOAE**, **SFOAE** e **Informe**.
 
@@ -754,7 +942,7 @@ Todas funcionan igual:
 
 En **Informe** escribes la descripción y la conclusión; las pruebas que capturaste se adjuntan solas.
 
-## 27. VEMP
+## 26. VEMP
 
 **VEMP** abre los potenciales vestibulares: **cVEMP** (cervical), **oVEMP** (ocular) y **mVEMP** (masetérico).
 
@@ -769,13 +957,132 @@ La tabla **Medidas** junta las curvas, y **Comparación entre oídos** calcula l
 
 ---
 
-# Parte VI — Ajustes y problemas
+# Parte VI — Box Rinología
 
-## 28. Configuración
+Los equipos de la nariz: **RS** rinoscopía, **RM** rinomanometría anterior, **RA** rinometría acústica, **OLF** olfatometría, **PRICK** prick test y **ESP** espirometría. Como los de electrofisiología, ocupan toda la ventana.
 
-**Configuración** (arriba a la derecha) tiene tres pestañas. Lo que guardes queda en tu perfil y te sigue a cualquier computador.
+![Los botones del Box Rinología](img/estudiante/barra-rinologia.png)
 
-### 28.1 Atajos de teclado
+Todos comparten la misma estructura: una **línea de mensaje** arriba, que dice qué hacer o qué pasó; a la izquierda, un panel con tarjetas (el paciente, los controles y los avisos); a la derecha, las pestañas del equipo y una pestaña **Informe** con los campos **Hallazgos** y **Conclusión** y la línea de guardado (sección 8.1). En RM, RA, PRICK y ESP hay una tarjeta **Simular error de técnica**: sus casillas provocan a propósito un error de la técnica (por ejemplo, una fuga en la máscara) para ver qué pasa en el registro. Cada acción que haces queda registrada con la atención. Estos equipos todavía no tienen puntaje de técnica en la web.
+
+## 27. Rinoscopía (RS)
+
+**RS** tiene dos pestañas, **Rinoscopio** e **Informe**.
+
+![La rinoscopía: el espéculo sobre la narina y lo que se ve por la fosa](img/estudiante/rs.png)
+
+1. El paciente se ve de frente. **El mouse es el espéculo**: aparece sobre la narina y, en un disco, lo que se ve dentro de la fosa. Al mover el mouse un poco dentro de la narina, recorres la fosa. La fosa la elige la narina: la derecha del paciente queda a la izquierda del examinador.
+2. A la derecha, los botones **▲** (*Echar la cabeza hacia atrás*) y **▼** (*Volver la cabeza*), que se mantienen apretados, y el rótulo **RECLINAR** con los grados de inclinación.
+3. Cada imagen tarda unos segundos en calcularse.
+4. En **Informe**, dos tarjetas, **Fosa derecha** y **Fosa izquierda**, con listas para marcar lo que viste, la casilla **Perforación septal**, **Observaciones** y la **Conclusión**.
+
+## 28. Rinomanometría anterior (RM)
+
+**RM** tiene las pestañas **Registro** e **Informe**.
+
+![La rinomanometría: máscara y adaptador puestos, curvas de presión y flujo y la tabla de resultados](img/estudiante/rm.png)
+
+La línea de mensaje guía el examen: *«Pon el adaptador con el tubo de presión en una narina (clic en la narina del paciente) y la máscara: verás su respiración. Cuando respire parejo, graba. Se mide la fosa contraria al adaptador; primero la derecha.»*
+
+1. En la tarjeta **PACIENTE**, haz clic en la narina para poner el adaptador con el tubo de presión; **Poner la máscara** y **Acomodarla** (el botón cambia a **Sacar la máscara**). **Vasoconstrictor…** abre un diálogo con **Fármaco**, **Fosa**, **Puff** y **Aplicar**.
+2. **INDICACIONES AL PACIENTE** tiene cuatro frases: *«Respire tranquilo por la nariz»*, *«Cierre bien la boca»*, *«Respire parejo, sin tragar ni hablar»* y *«Tome aire fuerte por la nariz»*. Tocar una la dice.
+3. En la barra del examen, **Comprobar sello**, **Grabar** y **Tiempo** (10, 15, 20, 30 o 60 s).
+4. Se dibujan **Presión y flujo** a lo largo del tiempo y, al lado, las pestañas **Presión-flujo** y **Resistencia según la presión**. En **PANTALLA**: *Ver los ciclos*, *Recta de referencia (0,4)* y *Lectura de Broms (radio 200)*.
+5. La tabla **RESULTADOS** va juntando las mediciones por fosa.
+
+## 29. Rinometría acústica (RA)
+
+**RA** tiene las pestañas **Registro** e **Informe**.
+
+![La rinometría acústica: el área-distancia de las dos fosas, los cursores MCA1 y MCA2 y los resultados](img/estudiante/ra.png)
+
+La línea de mensaje dice: *«Calibra con el tubo calibrador y mide cada fosa, primero la derecha: Iniciar, el paciente en apnea, y Detener cuando la banda quede angosta. Tres registros por fosa.»*
+
+1. En **EXAMEN**: **Calibrar**, **Iniciar FND**, **Iniciar FNI** (la fosa derecha y la izquierda) y **Aplicar vasoconstrictor**. Mientras se registra, el botón pasa a **Detener**.
+2. El gráfico **ÁREA-DISTANCIA** muestra el área según la distancia desde la narina. Los cursores **MCA1** y **MCA2** se arrastran: *«Arrastra cada cursor hasta su valle: el equipo lee el área donde lo dejes.»*
+3. En **PANTALLA**: el combo de qué registro llevan los cursores, **Área en escala logarítmica** y **Ver los tres registros**. Bajo el gráfico, las bandas de variabilidad (*Banda en MCA1*, *Banda en MCA2* y *Banda 0-5 cm*) y la tabla **RESULTADOS**.
+
+## 30. Olfatometría (OLF)
+
+**OLF** tiene las pestañas **Hoja** e **Informe**.
+
+![La olfatometría: la escalera del umbral y la hoja de registro](img/estudiante/olf.png)
+
+1. En la tarjeta **PACIENTE**: **Preguntar qué hizo en la última hora** y **Esperar una hora antes de empezar**. El paciente lleva una venda: se pone con un clic en los ojos.
+2. En **BOLÍGRAFOS**: **Prueba** (**Umbral**, **Discriminación** o **Identificación**), **Narina** (**Ambas narinas**, **Narina derecha** o **Narina izquierda**) y **Paso del trío**. **Presentar** presenta el trío de bolígrafos.
+3. El paciente elige; **Pedirle que elija igual**, **Anotar como error** y **Borrar el último** corrigen el registro.
+4. En la pestaña **Hoja**: **UMBRAL: LA ESCALERA** (un punto por trío, verde si acertó y una cruz roja si no), la **HOJA DE REGISTRO** y los **Puntajes**: LabSim cuenta los aciertos; el puntaje total lo calculas tú.
+
+## 31. Prick test (PRICK)
+
+**PRICK** tiene las pestañas **Antebrazo** e **Informe**.
+
+![El prick test: gotas marcadas y punciones en el antebrazo, la lupa con la regla y la hoja de registro](img/estudiante/prick.png)
+
+1. **Preguntar por los fármacos** (en la tarjeta **PACIENTE**).
+2. En **EXTRACTOS Y LANCETA**, elige el extracto de la lista y el modo: **Marcar** (pone la gota en el antebrazo con un clic), **Puncionar** o **Quitar**. **Lanceta nueva** cambia la lanceta (una lanceta usada no se reutiliza) y **Secar las gotas** limpia el antebrazo. La casilla **Secar arrastrando la gota** provoca un error de técnica.
+3. El **ANTEBRAZO VOLAR** lleva el cronómetro desde la última punción. Pasado el tiempo, la **LUPA Y REGLA** mide la pápula: *«Arrastra sobre la pápula para medir.»* Con **Anotar como mayor**, **Como perpendicular** o **Sin pápula** anotas la medida.
+4. La **HOJA DE REGISTRO** lista cada sitio con su punción, el diámetro mayor y el perpendicular y el resultado (*Positivo* / *Negativo* en los alérgenos; *Válido* / *No válido* en los controles).
+
+## 32. Espirometría (ESP)
+
+**ESP** tiene las pestañas **Registro** e **Informe**.
+
+![La espirometría: curvas flujo-volumen y volumen-tiempo y la tabla de maniobras](img/estudiante/esp.png)
+
+1. En la tarjeta **PACIENTE**: *Sexo de nacimiento*, *Edad*, *Talla*, *Peso* y *Valores teóricos* (GLI-2012); **Medir talla y peso** los toma. Ahí mismo, el **Broncodilatador**: **Dar**, y la espera entre las dos series.
+2. En **EQUIPO**: **Verificar con la jeringa de 3 L** y **Calibrar**.
+3. Pon la pinza nasal y la boquilla con filtro con un clic en la nariz y en la boca del paciente.
+4. Barra de la maniobra: **Iniciar**, **Terminar**, **Cancelar** y **Cero de flujo**, y cinco frases al paciente numeradas (teclas 1 a 5): *«respire tranquilo»*, *«tome todo el aire»*, *«¡sople de golpe!»*, *«¡siga, siga!»* y *«¡tome aire rápido!»*.
+5. Se dibujan **FLUJO-VOLUMEN** y **VOLUMEN-TIEMPO**. La tabla **MANIOBRAS** lista cada una; en la columna *Lo que viste* marcas lo que observaste (tos, fuga, etc.). Los **RESULTADOS** salen con el formato del manual SER 2024.
+
+---
+
+# Parte VII — Laboratorio de sueño
+
+Los equipos del sueño: **PSG** polisomnografía y poligrafía, y **CPAP** CPAP y avance mandibular. Los pacientes de sueño llegan a pasar la noche.
+
+![Los botones del Laboratorio de sueño](img/estudiante/barra-sueno.png)
+
+## 33. Polisomnografía y poligrafía (PSG)
+
+**PSG** tiene las pestañas **Registro** e **Informe**.
+
+### 33.1 Montar al paciente y registrar la noche
+
+La tarjeta **ESTUDIO Y MONTAJE** tiene el combo **Estudio** (*Polisomnografía (laboratorio)* o *Poligrafía respiratoria (domicilio)*) y una casilla por sensor: EEG, EOG, EMG mentoniano, sensor térmico oronasal, cánula de presión nasal, banda de tórax, banda de abdomen, oxímetro de pulso, micrófono de ronquido y sensor de posición. En la poligrafía solo están los últimos seis. **Registrar la noche** (*«Apagar la luz y registrar la noche con los sensores montados»*) pone a dormir al paciente.
+
+![La sala de control: la pieza del paciente, el intercomunicador y las señales de la noche](img/estudiante/psg-pieza.png)
+
+- **SALA DE CONTROL**: la cámara de la pieza (ventanilla y cámara infrarroja del techo; un clic amplía), el selector de velocidad (**Noche en N min**, **Tiempo real**, **×60**, **×120**, **×300**), **Pausa**, **Ver la próxima apnea** y **Hasta la mañana**.
+- **INTERCOMUNICADOR**: las frases al paciente, que se dicen al tocarlas. *NOCHE*: *Buenas noches*, *Explicar la calibración*, *¿Está cómodo?*, *No se levante solo*, *Apagar la luz*, *Buenos días*. *BIOCALIBRACIÓN*: una serie de pedidos (*Ojos abiertos 30 s*, *Ojos cerrados 30 s*, *Mire a los lados*, *Mire arriba y abajo*, *Parpadee*, *Apriete los dientes*, *Haga como que ronca*…), cada uno con el canal donde se ve. *POSICIÓN*: *De espaldas*, *Sobre el lado izquierdo*, *Sobre el lado derecho* (el paciente se da vuelta y se despierta un rato).
+- En la poligrafía en casa no hay técnico: el montaje es lo único que haces.
+
+### 33.2 Revisar la noche
+
+![La revisión: la noche entera arriba, la ventana con cada canal abajo y la puntuación a la derecha](img/estudiante/psg.png)
+
+Arriba se ve **LA NOCHE** entera, con la casilla **Selección en la noche**; abajo, la ventana con cada canal, que avanzas con **◀** y **▶**. A la derecha, la tarjeta **PUNTUACIÓN**: la **Regla de hipopnea**, un botón por tipo de evento (**AO**, **AM**, **AC**, **H**, **RERA**) y **Borrar**, **Excluir** y **Volver a la automática**. El programa propone una puntuación automática, con errores; tú la corriges: haz clic en un evento para elegirlo y cambiar su tipo; sin evento elegido, el tipo que presiones agrega uno con la selección gris (se arrastran sus bordes). **Excluir** saca esa selección del análisis. Los **Resultados (con tu puntuación)** salen en el informe.
+
+## 34. CPAP y avance mandibular (CPAP)
+
+**CPAP** tiene las pestañas **Monitor** e **Informe**.
+
+![El CPAP durante la titulación: la presión, las etapas, los eventos y la saturación](img/estudiante/cpap.png)
+
+1. En **INTERFAZ**, elige la interfaz y la talla (por ejemplo, mascarilla nasal) y la presión inicial, y **Apagar la luz y empezar**. La noche parte con 4 cmH₂O y corre acelerada.
+2. En **PRESIÓN**, **▼ 1 cmH₂O** y **▲ 1 cmH₂O** cambian la presión. Bajo los botones, un resumen de lo ocurrido desde el último cambio (apneas, hipopneas, RERA y minutos de ronquido). El combo de velocidad va de ×30 a ×300; **Pausa** detiene la noche y **Terminar la noche** la cierra.
+3. El gráfico **LA NOCHE DE TITULACIÓN** muestra las etapas, la presión, los eventos y la saturación; la tabla **Por presión** resume cada nivel.
+
+---
+
+# Parte VIII — Ajustes y problemas
+
+## 35. Configuración
+
+**Configuración** (el engranaje, arriba a la derecha, entre tu usuario y **Cerrar Sesión**) tiene una lista de secciones a la izquierda: **Atajos de teclado**, **Mouse** y **Reportar un problema**. Lo que guardes queda en tu perfil y te sigue a cualquier computador; sin cuenta, vale solo mientras practicas en ese computador.
+
+### 35.1 Atajos de teclado
 
 ![Los atajos del audiómetro y del impedanciómetro](img/estudiante/config-atajos.png)
 
@@ -794,35 +1101,42 @@ El audiómetro y el impedanciómetro se pueden manejar con el teclado. Las tecla
 
 Puedes cambiar cualquiera; **Restaurar teclas por defecto** vuelve a las de fábrica. Las teclas **5** y **E** están reservadas en el audiómetro. Los atajos funcionan mientras el equipo esté abierto, salvo cuando escribes en un campo de texto.
 
-### 28.2 El controlador LabSim
+### 35.2 El controlador LabSim
 
 En el laboratorio, el audiómetro se maneja con el **controlador LabSim**: botones, dos perillas (una por canal) y dos teclas de estímulo. Cuando está conectado, LabSim usa sus teclas y la pestaña lo indica; las teclas del controlador no se pueden cambiar.
 
-### 28.3 Mouse para zurdos
+### 35.3 Mouse para zurdos
 
-En la pestaña **Mouse**, **Mouse para zurdos** intercambia los botones izquierdo y derecho. Se aplica en los computadores del laboratorio; en otro computador, configúralo en el sistema.
+En la sección **Mouse**, **Mouse para zurdos** (*intercambia el botón izquierdo y el derecho*) intercambia los botones izquierdo y derecho. Se aplica en los computadores del laboratorio; en otro computador, configúralo en el sistema.
 
-## 29. Reportar un problema
+## 36. Reportar un problema
 
 Si LabSim se cerró solo, se colgó o algo no funcionó, avísalo desde **Configuración → Reportar un problema**:
 
 ![Reportar un problema](img/estudiante/config-reportar.png)
 
-1. Cuenta qué estabas haciendo y qué pasó.
+1. Cuenta qué estabas haciendo y qué pasó (el campo es opcional).
 2. Revisa en *Qué se envía* los datos del computador; **Ver el registro** muestra el registro de la app.
 3. Marca la casilla de aceptación y **Enviar reporte**. LabSim te da el número del reporte.
 
-## 30. Problemas frecuentes
+**Probar conexión**, junto a **Enviar reporte**, mide la red de este equipo hacia el servidor (sección 2.4) y el resultado se adjunta al reporte. Sin conexión, el reporte queda guardado en el equipo y se envía solo cuando vuelva.
+
+## 37. Problemas frecuentes
 
 | Problema | Qué hacer |
 |---|---|
 | El código de ingreso no sirve | Se usa una vez y vence en minutos: genera uno nuevo |
-| No aparece un equipo | Tu curso no lo tiene habilitado; consulta a tu docente |
+| No aparece un equipo | Los equipos que están en desarrollo no se muestran; sin cuenta tampoco están el Box Rinología ni el Laboratorio de sueño |
+| **Atender** está gris | El paciente figura *Aún no llega*: espera a que llegue a la sala de espera (sección 5.1) |
 | *Atención abierta* al querer atender | Cierra primero la atención que tienes (*Cerrar/Evolucionar*) |
 | El paciente no levanta la mano | Revisa que le diste la instrucción con **Talkback** y que el canal suena (indicador lila) |
 | No aparecen las listas de palabras | Primero elige **Habla** en un canal del audiómetro |
 | Una palabra de la lista está desactivada | Todavía no tiene su audio; usa otra |
-| Una ventana quedó tapada o fuera de la pantalla | **Cerrar ventanas** y vuelve a abrir el equipo |
+| Una ventana quedó tapada o fuera de la pantalla | Ciérrala con la **✕** junto al nombre de la ventana activa y vuelve a abrirla |
+| **SONDA ABIERTA** o **FUGA** en el impedanciómetro | Pon la sonda, con una oliva que selle, en el oído y el fono contralateral en el otro (sección 21.1) |
+| **¡El bebé está llorando!** en el ABR | La oliva era de adulto: usa la infantil y vuelve a pedir que lo duerman (sección 22.1) |
+| **Audiometría no realizable** o **Acumetría no realizable** | El paciente tiene menos de 3 años; esas pruebas no se hacen (secciones 15 y 20.4) |
+| **⚠ Falta grave** en la web | Aparece en el detalle de la atención (sección 13.3) |
 | *sin conexión* bajo un equipo | Sigue trabajando: se guarda en el computador y se sube cuando vuelva internet |
 | *Sesión vencida* | Vuelve a ingresar con un código nuevo; lo hecho no se pierde |
 | *No se pudo cerrar la atención* | Lo hecho quedó guardado; vuelve a guardar la evolución cuando haya conexión |

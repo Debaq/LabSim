@@ -26,9 +26,10 @@ en `TODO.md` es el 65.
 
 ## Manual del estudiante — hecho
 
-`manual-estudiante.md` → `manual-estudiante.pdf` (57 págs). Guía rápida y
-seis partes: I Entrar · II Atender · III Tu avance en la web · IV Box
-Audiología · V Box Electrofisiología · VI Ajustes y problemas.
+`manual-estudiante.md` → `manual-estudiante.pdf` (80 págs, al día al 2026-12-01). Guía rápida y
+ocho partes: I Entrar · II Atender · III Tu avance en la web · IV Box
+Audiología · V Box Electrofisiología · VI Box Rinología · VII Laboratorio de
+sueño · VIII Ajustes y problemas. El OSCE tiene su propia guía.
 
 Capturas:
 - App: `micromamba run -n labsim python docs/manual/capturas/capturar_app.py <grupo>`

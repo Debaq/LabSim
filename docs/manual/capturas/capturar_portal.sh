@@ -28,7 +28,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 CAPTURAS="$REPO/docs/manual/capturas"
-SALIDA="$REPO/docs/manual/img/estudiante"
+SALIDA="${LABSIM_CAPTURAS_SALIDA:-$REPO/docs/manual/img/estudiante}"
 TRABAJO="${1:-$(mktemp -d "${TMPDIR:-/tmp}/labsim_portal.XXXXXX")}"
 PUERTO="${2:-8795}"
 IMAGEN="docker.io/library/php:7.4-cli"

@@ -24,9 +24,9 @@ from PIL import Image
 dir_ = pathlib.Path(__file__).resolve().parent
 fuentes = dir_ / 'fuentes'
 MANUALES = {
-    'estudiante': {'kicker': 'Manual del estudiante', 'bajada': 'Simulador de evaluación auditiva y vestibular',
+    'estudiante': {'kicker': 'Manual del estudiante', 'bajada': 'Simulador clínico de audiología, electrofisiología, rinología y sueño',
                    'pie': 'LabSim · manual del estudiante', 'portada': 'img/portada-estudiante.svg'},
-    'docente': {'kicker': 'Manual del docente', 'bajada': 'Simulador de evaluación auditiva y vestibular',
+    'docente': {'kicker': 'Manual del docente', 'bajada': 'Simulador clínico de audiología, electrofisiología, rinología y sueño',
                 'pie': 'LabSim · manual del docente', 'portada': 'img/portada-docente.svg'},
 }
 cual = sys.argv[1] if len(sys.argv) > 1 else 'estudiante'
@@ -214,6 +214,7 @@ strong {{ color: #24101a; }}
 .paso.ancho > img.dibujo {{ max-height: 80mm; }}
 .paso > img:not(.dibujo) {{ width: 100%; height: auto; max-height: 95mm; object-fit: contain; }}
 .paso img.mini {{ max-height: 42mm; }}
+.paso > img.media {{ max-height: 56mm; }}   /* guía rápida: la agenda y el chat, para que entre en dos hojas */
 .paso p {{ margin: 0 0 1.5mm; }}
 .paso figure {{ margin: 0; }}
 .paso figcaption {{ font-style: normal; font-size: 8.4pt; color: #3a2630; margin: 1mm 0 2mm; }}

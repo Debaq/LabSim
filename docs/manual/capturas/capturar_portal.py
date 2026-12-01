@@ -225,7 +225,7 @@ async def main():
             await c.foto("web-mis-pacientes.png")
             await c.foto("web-como-vas.png", await c.rect("[document.querySelector('header'), titulo('Cómo vas'), document.querySelector('.kpis')]"))
             await c.foto("web-objetivos.png", await c.rect("[tarjeta('Objetivos de')]"))
-            await c.foto("web-tecnica-grafico.png", await c.rect("[tarjeta('Tu técnica de audiometría')]"))
+            await c.foto("web-tecnica-grafico.png", await c.rect("[tarjeta('Tu técnica, atención por atención')]"))
             await c.foto("web-lista-atenciones.png", await c.rect(
                 "[titulo('Pacientes que has atendido'), siguiente(titulo('Pacientes que has atendido'), '.atenciones')]"))
             await c.foto("web-practica-libre.png", await c.rect(
@@ -245,13 +245,19 @@ async def main():
             await c.foto("web-atencion.png")
             await c.foto("web-atencion-datos.png", await c.rect(
                 "[document.querySelector('a.back'), document.querySelector('main h1'), tarjeta('Datos de la atención'), tarjeta('Tu evolución registrada')]"))
-            await c.foto("web-atencion-tecnica.png", await c.rect("[tarjeta('Pasos de la técnica de audiometría')]"))
+            await c.foto("web-atencion-tecnica.png", await c.rect("[tarjeta('Pasos de la técnica')]"))
             # Solo la última prueba (los óseos) abierta: con las tres, la
             # tarjeta no cabe en una hoja del manual.
             await c.js("[...document.querySelectorAll('#tecnica details')].slice(-1).forEach(d => d.open = true)")
             await asyncio.sleep(0.3)
-            await c.foto("web-atencion-tecnica-abierta.png", await c.rect("[tarjeta('Pasos de la técnica de audiometría')]"))
+            await c.foto("web-atencion-tecnica-abierta.png", await c.rect("[tarjeta('Pasos de la técnica')]"))
             await c.js("document.querySelectorAll('#tecnica details').forEach(d => d.open = false)")
+            # Opcionales: solo salen si la atención sembrada los tiene.
+            for nombre, titulo in (("web-atencion-falta-grave.png", "⚠ Falta grave"),):
+                try:
+                    await c.foto(nombre, await c.rect(f"[tarjeta({json.dumps(titulo)}) || [...document.querySelectorAll('.card')].find(k => k.textContent.includes({json.dumps(titulo)}))]"))
+                except RuntimeError:
+                    print("   (sin", titulo + ")")
             await c.foto("web-atencion-informes.png", await c.rect("[tarjeta('Tus informes')]"))
             await c.foto("web-atencion-ficha.png", await c.rect("[tarjeta('Ficha clínica')]"))
             await c.foto("web-atencion-conversacion.png", await c.rect("[tarjeta('Conversación con el paciente')]"))
