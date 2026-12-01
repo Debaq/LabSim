@@ -334,7 +334,7 @@ function render_section_comments(string $section, string $label, string $text, a
 
 <div class="card chat-panel" id="conversacion">
     <h3>Conversación con el paciente <span class="help help--xs">(<?= count($log) ?> mensajes)</span></h3>
-    <p class="chat-legend">Globos amarillos = retroalimentación docente sobre ese turno puntual. Solo la ve el equipo docente, el alumno no la ve.</p>
+    <p class="chat-legend">Globos amarillos = retroalimentación docente sobre ese turno puntual. El alumno la ve en su portal, en el detalle de la atención.</p>
     <div class="chat-grid">
         <?php foreach ($log as $turn):
             $role = $turn['role'] === 'assistant' ? 'assistant' : 'user';

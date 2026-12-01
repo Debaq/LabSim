@@ -123,7 +123,7 @@ def _sin_red(exc) -> bool:
             return True
         if "Name or service not known" in str(causa) or "getaddrinfo failed" in str(causa):
             return True
-        causa = causa.__cause__ or causa.__context__
+        causa = getattr(causa, "__cause__", None) or getattr(causa, "__context__", None)
     return False
 
 

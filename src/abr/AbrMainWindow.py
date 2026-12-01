@@ -914,6 +914,11 @@ class AbrMainWindow(QMainWindow, Ui_MainWindow):
             # informe seria un cuadro en blanco con un titulo. Lo mismo los
             # corticales: se leen a un nivel, por canal.
             exporters.pop('lat_int')
+        else:
+            # El grafico solo se dibuja al abrir su pestaña: si el alumno no
+            # pasó por ella, el informe llevaba la banda normativa sin puntos.
+            self.graph_lat_int.clear_graph()
+            self.graph_lat_int.plot_data(self.memory)
         images = {}
         for suffix, exporter in exporters.items():
             path = os.path.join(temp_dir, f'{prefijo}_{suffix}.jpg')

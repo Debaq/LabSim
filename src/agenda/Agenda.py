@@ -112,27 +112,34 @@ class FichaClinicaWidget(QWidget):
 
         cabecera = QFrame(self)
         cabecera.setProperty("card", "true")
-        fila = QHBoxLayout(cabecera)
-        fila.setContentsMargins(14, 10, 14, 10)
+        col = QVBoxLayout(cabecera)
+        col.setContentsMargins(14, 10, 14, 10)
+        col.setSpacing(8)
+        fila = QHBoxLayout()
         fila.setSpacing(12)
         marca = QLabel()
         marca.setPixmap(iconos.pixmap("persona", tema.ACENTO, 34))
         textos = QVBoxLayout()
         textos.setSpacing(0)
+        # Nombre y datos pueden ir en dos líneas: la ventana mide 480 px y un
+        # nombre largo junto al botón se cortaba y la línea del RUT quedaba
+        # montada encima. El botón del chat va en su propia fila, abajo.
         self.lbl_nombre = QLabel("Ficha clínica")
         self.lbl_nombre.setProperty("role", "titulo")
+        self.lbl_nombre.setWordWrap(True)
         self.lbl_datos = QLabel("")
         self.lbl_datos.setProperty("role", "campo")
         self.lbl_datos.setWordWrap(True)
         textos.addWidget(self.lbl_nombre)
         textos.addWidget(self.lbl_datos)
-        fila.addWidget(marca)
+        fila.addWidget(marca, 0, Qt.AlignmentFlag.AlignTop)
         fila.addLayout(textos, 1)
+        col.addLayout(fila)
         self.btn_chat = BotonAccion("Hablar con el paciente", "mensaje", parent=self)
         self.btn_chat.setToolTip("Abre el chat con el paciente de este caso")
         self.btn_chat.clicked.connect(self._on_chat_clicked)
         self.btn_chat.hide()
-        fila.addWidget(self.btn_chat)
+        col.addWidget(self.btn_chat, 0, Qt.AlignmentFlag.AlignRight)
         raiz.addWidget(cabecera)
 
         # QTextBrowser y no QTextEdit: la audiometría que trae el paciente se

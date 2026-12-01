@@ -163,19 +163,24 @@ final class ReportPdfBuilder
         }
 
         // Imágenes: OD y OI lado a lado, Lat-Int abajo (todas opcionales).
-        $imgW = ($contentW - 20) / 2;
-        $imgH = $imgW * 0.6;
-        $drewSide = false;
+        // Con su proporción real: forzar una fija aplastaba las curvas (la
+        // captura del gráfico es más alta que ancha) y no se leían.
         $odPath = ReportFile::imagePath($reportId, '0');
         $oiPath = ReportFile::imagePath($reportId, '1');
+        $colW = ($contentW - 20) / 2;
+        [$imgW, $imgH] = self::encajar(is_file($odPath) ? $odPath : $oiPath, $colW, 300.0, 0.6);
+        $drewSide = false;
+        if (is_file($odPath) || is_file($oiPath)) {
+            $y = self::ensureSpace($pdf, $y, $imgH + 24);
+        }
         if (is_file($odPath)) {
             $pdf->text(self::MARGIN, $y, 'OD', 9, true);
             $pdf->image($odPath, self::MARGIN, $y + 4, $imgW, $imgH);
             $drewSide = true;
         }
         if (is_file($oiPath)) {
-            $pdf->text(self::MARGIN + $imgW + 20, $y, 'OI', 9, true);
-            $pdf->image($oiPath, self::MARGIN + $imgW + 20, $y + 4, $imgW, $imgH);
+            $pdf->text(self::MARGIN + $colW + 20, $y, 'OI', 9, true);
+            $pdf->image($oiPath, self::MARGIN + $colW + 20, $y + 4, $imgW, $imgH);
             $drewSide = true;
         }
         if ($drewSide) {
@@ -184,8 +189,8 @@ final class ReportPdfBuilder
 
         $latIntPath = ReportFile::imagePath($reportId, 'lat_int');
         if (is_file($latIntPath)) {
-            $latIntW = $contentW;
-            $latIntH = $latIntW * 0.35;
+            [$latIntW, $latIntH] = self::encajar($latIntPath, $contentW, 260.0, 0.35);
+            $y = self::ensureSpace($pdf, $y, $latIntH + 24);
             $pdf->text(self::MARGIN, $y, 'Latencia-Intensidad', 9, true);
             $pdf->image($latIntPath, self::MARGIN, $y + 4, $latIntW, $latIntH);
             $y += $latIntH + 24;
@@ -201,12 +206,16 @@ final class ReportPdfBuilder
             ? array_map('strval', $data['waves'])
             : ['I', 'III', 'V'];
         if (count($curvas) > 0) {
+            $y = self::ensureSpace($pdf, $y, 18 + 26);
             $pdf->text(self::MARGIN, $y, 'Latencias y amplitudes', 12, true);
             $y += 18;
             foreach ($curvas as $nombreCurva => $curva) {
                 if (!is_array($curva)) {
                     continue;
                 }
+                // Cada curva con su línea de registro: sin el salto, una
+                // serie larga seguía de largo bajo el borde de la hoja.
+                $y = self::ensureSpace($pdf, $y, 26);
                 $linea = self::formatCurveLine((string) $nombreCurva, $curva, $wavesDefault);
                 $pdf->text(self::MARGIN, $y, $linea, 9);
                 $y += 14;
@@ -860,6 +869,25 @@ final class ReportPdfBuilder
             return rtrim(rtrim(number_format($valor, 1, ',', ''), '0'), ',');
         }
         return (string) $valor;
+    }
+
+    /**
+     * [ancho, alto] para dibujar una imagen sin deformarla: el ancho
+     * disponible y, si así queda más alta que $maxH, se achica entera.
+     *
+     * @return array{0: float, 1: float}
+     */
+    private static function encajar(string $path, float $maxW, float $maxH, float $ratioPorDefecto): array
+    {
+        $info = is_file($path) ? @getimagesize($path) : false;
+        $ratio = ($info && $info[0] > 0) ? $info[1] / $info[0] : $ratioPorDefecto;
+        $w = $maxW;
+        $h = $w * $ratio;
+        if ($h > $maxH) {
+            $h = $maxH;
+            $w = $h / $ratio;
+        }
+        return [$w, $h];
     }
 
     /** Salta de página si no caben $need puntos; devuelve la Y a usar. */
