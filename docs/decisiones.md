@@ -5,6 +5,31 @@ este archivo no se mantienen**: lo pendiente vive en `TODO.md`, que enlaza acá
 por el título de cada sección. Una decisión nueva se agrega como sección al
 principio de este archivo; si deja algo pendiente, eso va además a `TODO.md`.
 
+## OSCE ETMP196 en dos ruedas (2026-12-03)
+
+El OSCE real de ETMP196 (4-dic, 10:50) tiene **15 alumnos**, no 17 como decía
+el plan. Las estaciones son de 10 min con 1 min de cambio.
+
+- **Rotación en rueda** (`labsim-backend` 5aecf6f): la cadena cerrada en
+  círculo. En el primer turno todas las estaciones parten llenas, más el
+  paciente de la limpieza: 7 alumnos a la vez con 6 estaciones. El grupo g
+  está en la estación i en el turno (g + i) mod grupos, así que los turnos
+  son tantos como grupos. Con 15 alumnos son 15 turnos (la cadena daba 20).
+  El paciente sigue siendo el grupo que limpia en el turno siguiente
+  (`Osce::turnoPaciente`, sin cambios), que está libre porque hay más grupos
+  que estaciones. Con menos grupos que eso, la rueda corre como cadena.
+- **Qué no acorta:** con un puesto por estación, cada estación tiene que
+  recibir a todos, así que el piso es alumnos × (estación + cambio).
+  Quitar una estación o doblar solo la limpieza no lo baja (doblar solo la
+  limpieza arma taco en la estación siguiente).
+- **Dos ruedas = dos OSCE** (ids 5 y 6 en prod, 8 + 7 tarjetas), clonados
+  del OSCE 3 de la demo con códigos y tokens nuevos. Son 8 turnos, de
+  10:50 a ~12:17. Se usan los 9 PC: 4 de la app por rueda y preguntas de
+  la rueda A; las preguntas de la rueda B van en cualquier equipo con
+  navegador. Además: 2 limpiezas con su equipo de impedancias y 2 docentes.
+- Configuración (amplitud, varios casos) y protocolo (un caso completo) no
+  se fusionaron: miden cosas distintas.
+
 ## Programa de ETMP196 y los ítems acotados a sus exámenes (2026-11-30)
 
 El docente pidió cargar en el sistema las competencias y todo lo necesario
