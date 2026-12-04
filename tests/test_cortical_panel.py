@@ -138,17 +138,41 @@ def test_marks_snap_to_peaks_and_troughs():
         return
     w = _ventana('MLR')
     _capturar(w)
-    curva = _marcar(w, 0, 'Cz', 'Pa', 27.0)
-    x, y = w.graph_r.data[curva]['ipsi_xy']
+    radio = cortical.SNAP_MS['MLR']
+
+    def picos(x, y, signo):
+        v = signo * np.asarray(y)
+        i = np.arange(1, len(v) - 1)
+        return np.asarray(x)[i[(v[i] >= v[i - 1]) & (v[i] > v[i + 1])]]
+
+    # La bandera 1,5 ms antes del pico (o valle) más alto de su zona: la
+    # marca va a ese pico, el verdadero más cercano a la bandera.
+    curva = [c for c in w.graph_r.data if c.endswith('.Cz')][-1]
+    x, y = (np.asarray(v) for v in w.graph_r.data[curva]['ipsi_xy'])
+
+    def mayor(signo, desde, hasta):
+        p = picos(x, y, signo)
+        p = p[(p >= desde) & (p <= hasta)]
+        return p[np.argmax(signo * y[np.searchsorted(x, p)])]
+
+    pa = mayor(1, 24.0, 38.0)
+    _marcar(w, 0, 'Cz', 'Pa', pa - 1.5)
     lat, amp = w.graph_r.marks[curva]['Pa']
-    cerca = np.abs(x - 27.0) <= cortical.SNAP_MS['MLR']
-    assert abs(amp - y[cerca].max()) < 1e-9
-    _marcar(w, 0, 'Cz', 'Na', 18.0)
-    _, amp_na = w.graph_r.marks[curva]['Na']
-    cerca = np.abs(x - 18.0) <= cortical.SNAP_MS['MLR']
-    assert abs(amp_na - y[cerca].min()) < 1e-9
+    assert abs(lat - pa) < 1e-9, (lat, pa)
+    na = mayor(-1, 14.0, 24.0)
+    _marcar(w, 0, 'Cz', 'Na', na + 1.5)
+    lat_na, amp_na = w.graph_r.marks[curva]['Na']
+    assert abs(lat_na - na) < 1e-9, (lat_na, na)
     medidas = w.table_cx_r.medidas['Cz']
     assert abs(medidas['amp']['Na-Pa'] - (amp - amp_na)) < 1e-9
+    # Con la bandera en una pendiente la marca no se va al borde del radio
+    # (antes saltaba justo 3 ms a un punto que no era pico de nada): o cae
+    # en un pico de verdad o se queda donde está la bandera.
+    g = w.graph_r
+    for bandera in np.arange(10.0, 70.0, 0.5):
+        for marca, signo in (('Pa', 1), ('Na', -1)):
+            pegada = g.snap_to_peak(bandera, marca, curva)
+            assert pegada == bandera or np.min(np.abs(picos(x, y, signo) - pegada)) < 1e-9, (marca, bandera, pegada)
 
 
 def test_marking_with_the_real_mouse():

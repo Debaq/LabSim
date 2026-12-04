@@ -680,13 +680,22 @@ class AbrGraph(GraphicsLayoutWidgetMod):
         xs, ys = datos['ipsi_xy']
         radio = (self.snap_ms.get(mark, self.SNAP_MS)
                  if isinstance(self.snap_ms, dict) else self.snap_ms)
+        # Al pico (o valle) VERDADERO más cercano al clic dentro del radio;
+        # si no hay ninguno, la marca queda donde se hizo clic. Antes se
+        # tomaba el extremo de la ventana: con el clic en una pendiente ese
+        # extremo era el BORDE del radio, y la marca saltaba justo 3 ms
+        # (MLR) o 0,4 ms (PA) a un punto que no era pico de nada. En una MLR
+        # real pasaba en 2 de cada 3 clics (aviso de 2026-12-03).
+        xs = np.asarray(xs, dtype=float)
+        v = np.asarray(ys, dtype=float)
+        if self.snap_sign.get(mark, -1) < 0:
+            v = -v
         cerca = np.where(np.abs(xs - x) <= radio)[0]
-        if not len(cerca):
+        cerca = cerca[(cerca > 0) & (cerca < len(v) - 1)]
+        picos = cerca[(v[cerca] >= v[cerca - 1]) & (v[cerca] > v[cerca + 1])]
+        if not len(picos):
             return x
-        valores = np.asarray(ys)[cerca]
-        if self.snap_sign.get(mark, -1) > 0:
-            return float(xs[cerca[int(np.argmax(valores))]])
-        return float(xs[cerca[int(np.argmin(valores))]])
+        return float(xs[picos[int(np.argmin(np.abs(xs[picos] - x)))]])
 
     def mark_at_cursor(self, mark):
         """Pone `mark` en la curva activa, en la latencia de la bandera A.
