@@ -146,7 +146,7 @@ def test_marks_snap_to_peaks_and_troughs():
         return np.asarray(x)[i[(v[i] >= v[i - 1]) & (v[i] > v[i + 1])]]
 
     # La bandera 1,5 ms antes del pico (o valle) más alto de su zona: la
-    # marca va a ese pico, el verdadero más cercano a la bandera.
+    # marca va a ese pico, el verdadero más marcado cerca de la bandera.
     curva = [c for c in w.graph_r.data if c.endswith('.Cz')][-1]
     x, y = (np.asarray(v) for v in w.graph_r.data[curva]['ipsi_xy'])
 
